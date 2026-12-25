@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+grep -qi '<title>.' public/index.html
+grep -qi '<h1>.' public/index.html
+if find public \( -type l -o -name '.*' -o -name '*.pem' -o -name '*.key' \) | grep -q .; then
+  echo "Remove hidden files, keys or symlinks from public" >&2
+  exit 1
+fi
