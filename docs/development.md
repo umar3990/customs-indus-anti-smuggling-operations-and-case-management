@@ -53,3 +53,7 @@ Review untracked files separately. For documentation, follow changed links and c
 ## Verify behavior
 
 For implementation changes, run relevant tests and broader checks where available. Cover the expected behavior and relevant failure cases. For bug fixes, reproduce the issue and verify the fix. If automated coverage is unavailable, record manual steps, expected results and observations.
+
+## Design preview
+
+See the [theme system](design-system.md) for reusable assets, configuration and browser tests.

@@ -1,0 +1,36 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Development workspace{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+  <link rel="stylesheet" href="{% static 'theme/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'theme/components.css' %}">
+  <script src="{% static 'theme/theme.js' %}"></script>
+  <script defer src="{% static 'theme/controls.js' %}"></script>
+  <script defer src="{% static 'htmx.min.js' %}"></script>
+  <script defer src="{% static 'chart.umd.js' %}"></script>
+</head>
+<body class="min-h-screen grid grid-rows-[auto_1fr]">
+  <header class="border-b border-[var(--line)] bg-[var(--surface)]">
+    <div class="mx-auto max-w-6xl px-6 py-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <strong>{% block heading %}Development workspace{% endblock %}</strong>
+        <label>Theme <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      </div>
+      <details class="customize">
+        <summary>Customize colors</summary>
+        <p>Adjust the current theme on this device. Accepted changes apply immediately.</p>
+        <div class="row" id="colors"></div>
+        <p role="status" id="feedback"></p>
+      </details>
+    </div>
+  </header>
+  <main class="w-full mx-auto max-w-6xl p-6">
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -28,3 +28,5 @@ With the legacy Compose executable, replace `docker compose` with `docker-compos
 - [Project status](docs/status.md) and [tasks](docs/tasks.md)
 - [Decision log](docs/decisions/README.md)
 - [Asset handling](Assets/README.md)
+
+- [Design system v1](docs/design-system.md) and [interactive preview](docs/design-preview.html)

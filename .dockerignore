@@ -5,6 +5,9 @@
 !tailwind.config.js
 !static/
 !static/app.css
+!static/theme/
+!static/theme/*.js
+!static/theme/*.css
 !templates/
 !templates/*.html
 !manage.py

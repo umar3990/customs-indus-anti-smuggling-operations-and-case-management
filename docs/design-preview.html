@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customs Indus · Design system v1</title>
+<link rel="stylesheet" href="../static/theme/tokens.css">
+<link rel="stylesheet" href="../static/theme/components.css">
+<link rel="stylesheet" href="design-system.css">
+<script src="../static/theme/theme.js"></script>
+<script defer src="../static/theme/controls.js"></script>
+<header><div class="wrap"><img src="../Assets/pakistan-customs-logo.png" alt="Pakistan Customs"><div><strong>Customs Indus</strong><small>Collectorate of Customs (Enforcement), Indus</small></div><span class="tag">DESIGN PREVIEW · FICTIONAL DATA</span></div></header>
+<main class="wrap">
+<div class="toolbar"><nav aria-label="Preview screen"><button aria-pressed="true" onclick="showView(false)">Headquarters</button><button aria-pressed="false" onclick="showView(true)">Warehouse tablet</button></nav>
+<label>Theme <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+<details class="customize">
+<summary>Customize colors</summary>
+<p>Adjust the current theme on this device. Accepted changes apply immediately.</p>
+<div class="row" id="colors"></div>
+<p role="status" id="feedback"></p>
+</details>
+<section id="hq">
+<h1>Operations overview</h1><p>All stations · Morning shift · 08:00–16:00 PKT</p>
+<div class="grid">
+<article><p>Open cases</p><b>128</b></article><article><p>Awaiting verification</p><b>12</b></article><article><p>Transfers in transit</p><b>8</b></article><article><p>Custody discrepancies</p><b>3</b></article>
+</div>
+<article><h2>Cases requiring attention</h2><p>Selected exceptions across stations</p>
+<div class="scroll"><table><thead><tr><th>Case reference</th><th>Origin</th><th>Issue</th><th>Next action</th><th>Responsible role</th></tr></thead><tbody>
+<tr><td>DEMO-0042</td><td>Station A</td><td><span class="badge stop">Quantity mismatch</span></td><td>Review receipt</td><td>Custodian</td></tr>
+<tr><td>DEMO-0037</td><td>Station B</td><td><span class="badge warn">Verification pending</span></td><td>Check memo</td><td>Verifying officer</td></tr>
+<tr><td>DEMO-0025</td><td>Station C</td><td><span class="badge">Correction requested</span></td><td>Compare versions</td><td>Approving officer</td></tr>
+</tbody></table></div></article></section>
+<section id="tablet" hidden><h1>Check incoming goods</h1><p>DEMO-0042 · Station A → Warehouse 1</p>
+<article><div class="row"><h2>Item 01 · Cartons</h2><span class="badge ok">Seal intact</span></div>
+<div class="grid"><div>Dispatched<b>24</b>cartons</div><div>Received<b>23</b>cartons</div></div>
+<span class="badge stop">1 carton missing</span><p style="margin-top:12px">Keep both counts on the receipt. Record the difference for review.</p>
+<div class="row"><button onclick="showView(false)">Back to overview</button><button class="primary" onclick="document.querySelector('dialog').showModal()">Review discrepancy</button></div></article>
+<dialog aria-labelledby="review"><h2 id="review">Discrepancy preview</h2><p>24 sent · 23 received · Difference of 1 carton</p><p>Preview only. No record was saved.</p><form method="dialog"><button>Close</button></form></dialog>
+</section>
+<footer><div class="row"><span><i style="background:var(--brand)"></i>Identity</span><span><i style="background:var(--action)"></i>Action</span><span><i style="background:var(--gold)"></i>Accent</span><span><i style="background:var(--canvas)"></i>Canvas</span><img style="margin-left:auto" width="84" src="../Assets/FBR%20Pakistan%20Glossy%20Emblem.png" alt="FBR Pakistan"></div></footer>
+</main>
+<script>
+const headings = document.querySelectorAll('th');
+document.querySelectorAll('td').forEach(cell => cell.dataset.label = headings[cell.cellIndex].textContent);
+function showView(tablet){
+  if (document.activeElement.closest('#tablet')) document.querySelector('nav button').focus();
+document.querySelector('#hq').hidden=tablet;
+document.querySelector('#tablet').hidden=!tablet;
+document.querySelectorAll('nav button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===Number(tablet))));
+}
+</script></html>

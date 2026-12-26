@@ -4,6 +4,7 @@ COPY package*.json ./
 RUN npm ci
 COPY tailwind.config.js ./
 COPY static/app.css static/
+COPY static/theme/ static/theme/
 COPY templates/ templates/
 RUN npm run build
 

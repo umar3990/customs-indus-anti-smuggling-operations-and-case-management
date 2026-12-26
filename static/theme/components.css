@@ -1,0 +1,21 @@
+body {margin:0;background:var(--canvas);color:var(--ink);font:1rem/1.5 var(--font);font-variant-numeric:tabular-nums}
+button,select {font:inherit;font-weight:600;min-height:var(--target);cursor:pointer;border-radius:7px;background:var(--surface);border:1px solid var(--control);color:var(--ink);padding:10px 16px}
+select {margin-left:8px}
+button:not(.primary):not([aria-pressed=true]):hover,select:hover {background:var(--info-bg)}
+button[aria-pressed=true],.primary {background:var(--action);border-color:var(--action);color:var(--on-action)}
+button[aria-pressed=true]:hover,.primary:hover {text-decoration:underline;text-underline-offset:4px}
+:focus-visible {outline:3px solid var(--focus);outline-offset:3px}
+.badge {display:inline-block;font-weight:650;font-size:.875rem;border-radius:5px;padding:4px 9px;background:var(--info-bg);color:var(--info)}
+.warn {background:var(--warning-bg);color:var(--warning)}
+.stop {background:var(--danger-bg);color:var(--danger)}
+.ok {background:var(--success-bg);color:var(--success)}
+summary {cursor:pointer;color:var(--info);padding:12px 0;min-height:var(--target);font-weight:600}
+#colors {margin:16px 0}
+#colors label {display:grid;gap:4px}
+input[type=color] {width:86px;height:var(--target);background:var(--surface);border:1px solid var(--control);cursor:pointer;border-radius:6px}
+#feedback:not(:empty) {padding-bottom:16px}
+@media print {.customize {display:none}}
+.panel {background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+a.primary {display:inline-flex;align-items:center;padding:10px 16px;min-height:var(--target);border-radius:7px;font-weight:600}
+#colors {display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+@media print {label:has(#theme) {display:none}}

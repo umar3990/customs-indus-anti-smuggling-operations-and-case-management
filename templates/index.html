@@ -1,25 +1,15 @@
-{% load static %}
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Development workspace</title>
-  <link rel="stylesheet" href="{% static 'app.css' %}">
-  <script defer src="{% static 'htmx.min.js' %}"></script>
-  <script defer src="{% static 'chart.umd.js' %}"></script>
-</head>
-<body class="bg-slate-950 text-white min-h-screen grid place-items-center p-6">
-  <main class="w-full max-w-lg">
-    <p class="font-mono text-sm text-teal-300">Development workspace</p>
-    <h1 class="text-4xl font-semibold tracking-tight my-5">Django is running.</h1>
-    <p class="text-slate-300">Database status · <span id="status" hx-get="/health/" hx-trigger="load">Checking…</span></p>
-    <a class="inline-block mt-8 underline underline-offset-4" href="/admin/">Open administration</a>
-  </main>
+{% extends "base.html" %}
+{% block content %}
+<section class="panel mx-auto mt-8 max-w-lg">
+  <h1 class="text-3xl font-semibold tracking-tight mb-4">Django is running.</h1>
+  <p>Database status · <span id="status" role="status" hx-get="/health/" hx-trigger="load">Checking…</span></p>
+  <a class="primary mt-8" href="/admin/">Open administration</a>
+</section>
+{% endblock %}
+{% block scripts %}
   <script>
     document.body.addEventListener("htmx:responseError", () => {
       document.getElementById("status").textContent = "Unavailable";
     });
   </script>
-</body>
-</html>
+{% endblock %}
