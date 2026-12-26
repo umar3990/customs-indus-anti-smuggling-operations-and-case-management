@@ -1,0 +1,185 @@
+from functools import wraps
+
+from django.contrib import messages
+from django.contrib.auth import get_user_model, update_session_auth_hash
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
+from django.db import IntegrityError, transaction
+from django.db.models import Q, Value
+from django.db.models.functions import Concat
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.debug import sensitive_post_parameters
+from django.views.decorators.http import require_http_methods, require_POST
+
+from .forms import ChangePasswordForm, CreateAccountForm, ProfileForm, ResetPasswordForm
+from .models import AccessState
+
+User = get_user_model()
+
+
+def administrator(view):
+    @login_required
+    @wraps(view)
+    def protected(request, *args, **kwargs):
+        if not request.user.is_superuser:
+            raise PermissionDenied
+        return view(request, *args, **kwargs)
+
+    return protected
+
+
+def ordinary(pk, lock=False):
+    users = User.objects.filter(is_superuser=False, is_staff=False)
+    return get_object_or_404(users.select_for_update() if lock else users, pk=pk)
+
+
+def editor(request, title, form, action, target=None, note=""):
+    return render(
+        request,
+        "account_form.html",
+        {
+            "title": title,
+            "form": form,
+            "action": action,
+            "target": target,
+            "note": note,
+        },
+    )
+
+
+@administrator
+def directory(request):
+    users = User.objects.filter(is_superuser=False, is_staff=False).order_by("username")
+    query = request.GET.get("q", "").strip()[:150]
+    status = request.GET.get("status", "")
+    if query:
+        users = users.annotate(full=Concat("first_name", Value(" "), "last_name")).filter(
+            Q(username__icontains=query) | Q(full__icontains=query)
+        )
+    if status in ("active", "inactive"):
+        users = users.filter(is_active=status == "active")
+    return render(
+        request,
+        "directory.html",
+        {
+            "page": Paginator(users, 20).get_page(request.GET.get("page")),
+            "query": query,
+            "status": status,
+        },
+    )
+
+
+@sensitive_post_parameters()
+@administrator
+@require_http_methods(["GET", "POST"])
+def create(request):
+    form = CreateAccountForm(request.POST if request.method == "POST" else None)
+    if form.is_valid():
+        try:
+            with transaction.atomic():
+                user = form.save()
+                AccessState.objects.create(user=user, temporary=True)
+        except IntegrityError:
+            if not User.objects.filter(username=form.cleaned_data["username"]).exists():
+                raise
+            form.add_error("username", "This username is already in use.")
+        else:
+            messages.success(request, "Account created. Share the temporary password privately.")
+            return redirect("detail", pk=user.pk)
+    return editor(
+        request,
+        "Create account",
+        form,
+        "Create account",
+        note="The officer must replace the temporary password on first sign-in.",
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def profile(request, pk=None):
+    if pk is not None and not request.user.is_superuser:
+        raise PermissionDenied
+    posting = request.method == "POST"
+    user = ordinary(pk, posting) if pk is not None else request.user
+    form = ProfileForm(request.POST if posting else None, instance=user)
+    if form.is_valid():
+        user.save(update_fields=ProfileForm.Meta.fields)
+        messages.success(request, "Changes saved.")
+        return redirect(request.path)
+    return editor(
+        request,
+        "Account details" if pk else "My profile",
+        form,
+        "Save changes",
+        target=user if pk else None,
+    )
+
+
+@administrator
+@require_POST
+@transaction.atomic
+def status(request, pk, active):
+    user = ordinary(pk, True)
+    if user.is_active != active:
+        state, _ = AccessState.objects.get_or_create(user=user)
+        state.generation += 1
+        state.save(update_fields=["generation"])
+        user.is_active = active
+        user.save(update_fields=["is_active"])
+        messages.success(request, "Account activated." if active else "Account deactivated.")
+    return redirect("detail", pk=pk)
+
+
+@sensitive_post_parameters()
+@administrator
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def reset(request, pk):
+    user = ordinary(pk, request.method == "POST")
+    form = ResetPasswordForm(user, request.POST if request.method == "POST" else None)
+    if form.is_valid():
+        form.save()
+        state, _ = AccessState.objects.get_or_create(user=user)
+        state.temporary = True
+        state.generation += 1
+        state.save()
+        messages.success(request, "Password reset. Share the temporary password privately.")
+        return redirect("detail", pk=pk)
+    return editor(
+        request,
+        "Reset password",
+        form,
+        "Reset password",
+        user,
+        "This ends existing sessions. The officer must choose a new password at sign-in.",
+    )
+
+
+@sensitive_post_parameters()
+@login_required
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def password(request):
+    posting = request.method == "POST"
+    user = request.user
+    if posting:
+        locked = User.objects.select_for_update().get(pk=user.pk)
+        if locked.password != user.password or not locked.is_active:
+            raise PermissionDenied
+        user = locked
+    form = ChangePasswordForm(user, request.POST if posting else None)
+    if form.is_valid():
+        form.save()
+        AccessState.objects.filter(user=user).update(temporary=False)
+        update_session_auth_hash(request, user)
+        messages.success(request, "Password changed. Other sessions have ended.")
+        return redirect("profile")
+    note = (
+        "Enter your temporary password as the old password. Choose a new password to continue."
+        if request.temporary_password
+        else "Changing your password signs you out on other devices."
+    )
+    return editor(request, "Change password", form, "Change password", note=note)

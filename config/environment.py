@@ -81,3 +81,13 @@ def load_runtime(env: Mapping[str, str]) -> Runtime:
     return Runtime(
         name, secret, database, debug, tuple(dict.fromkeys(hosts or LOCAL_HOSTS)), proxy, zone
     )
+
+
+def policy_number(env: Mapping[str, str], key: str, default: int, minimum: int = 1) -> int:
+    try:
+        value = int(env.get(key, str(default)))
+    except ValueError as exc:
+        raise ImproperlyConfigured(f"{key} must be an integer.") from exc
+    if value < minimum:
+        raise ImproperlyConfigured(f"{key} must be at least {minimum}.")
+    return value

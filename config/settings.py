@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-from .environment import load_runtime
+from .environment import load_runtime, policy_number
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 _runtime = load_runtime(os.environ)
@@ -24,6 +24,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "accounts",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -33,6 +34,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "accounts.middleware.session_policy",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 ROOT_URLCONF = "config.urls"
@@ -61,6 +63,11 @@ AUTH_PASSWORD_VALIDATORS = [
         "NumericPasswordValidator",
     )
 ]
+IDLE_SECONDS = 60 * policy_number(os.environ, "SESSION_IDLE_MINUTES", 30)
+PASSWORD_MIN_LENGTH = policy_number(os.environ, "PASSWORD_MIN_LENGTH", 12, 12)
+for validator in AUTH_PASSWORD_VALIDATORS:
+    if validator["NAME"].endswith(".MinimumLengthValidator"):
+        validator["OPTIONS"] = {"min_length": PASSWORD_MIN_LENGTH}
 USE_TZ = True
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

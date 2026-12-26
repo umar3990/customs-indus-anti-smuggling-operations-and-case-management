@@ -1,6 +1,6 @@
 # Planning and delivery register
 
-Only I01 has been authorized for feature work. Render automation is separate infrastructure work. See the [master development plan](master-development-plan.md) for scope.
+I01 confirmed. I02 confirmed. Render automation is separate infrastructure work. See the [master development plan](master-development-plan.md) for scope.
 
 Use the [increment tracker](increments.md) for individual steps, the [traceability index](traceability.md) for dependencies by area and the [review log](increment-reviews.md) for decisions. This table summarizes areas only. Keep partial results visible until every required working step is confirmed. Report preview acceptance separately.
 
@@ -8,7 +8,7 @@ Use the [increment tracker](increments.md) for individual steps, the [traceabili
 
 | Area | Status | Acceptance scenarios | Evidence / gap |
 |---|---|---|---|
-| M01 Access | Partial | T13 | [I01 review](increment-reviews.md#i01-r02) pending. Later steps planned. |
+| M01 Access | Partial | T13 | [I01 confirmed](increment-reviews.md#i01-confirmation). [I02 confirmed](increment-reviews.md#i02-confirmation). Later steps planned. |
 | M02 Headquarters | Planned | T07, T14 | Pending |
 | M03 Directory | Planned | T01, T14 and reassignment | Pending |
 | M04 Registration | Planned | T01–T05 | Pending |
@@ -45,5 +45,5 @@ At review, record owner, evidence, failed checks and next action. Keep untested 
 ## Initial Render demo accounts
 
 - Requirement — Initialize the independent demo from private startup settings without adding a public registration route.
-- Acceptance — Only an empty demo user table with two distinct strong passwords receives the admin and ordinary officer. Missing or invalid input creates neither account. Restarts never edit existing users.
-- Tests — [Provisioning cases](../tests/test_demo_accounts.py) cover both logins, privilege separation, invalid configuration, non-demo environments and restart safety. Check both logins on Render after private setup.
+- Acceptance — In demo only, one private setup password creates a missing first administrator with mandatory replacement. Preserve the two-password setup for empty databases. Never overwrite users, revive disabled administrators or promote a conflicting username.
+- Tests — [Provisioning cases](../tests/test_demo_accounts.py) cover both setup paths, officer-only databases, collisions, disabled administrators, invalid configuration, non-demo environments, first-use replacement and restart safety. Check both logins on Render after private setup.

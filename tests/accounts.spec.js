@@ -1,0 +1,77 @@
+const { test, expect } = require('@playwright/test');
+const { randomBytes } = require('node:crypto');
+const home = process.env.TEST_BASE_URL || 'http://127.0.0.1:8000/';
+
+async function inspect(page, info, name) {
+  await expect(page.getByRole('heading', {level:1})).toBeVisible();
+  await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+  const violations = await page.evaluate(async () =>
+    (await axe.run(document)).violations.map(v => [v.id, v.nodes.map(n => n.target)]));
+  expect(violations, name).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+  await page.screenshot({path:info.outputPath(name + '.png'),fullPage:true});
+}
+
+async function login(page, username, password) {
+  await page.goto(home);
+  await page.getByLabel('Username').fill(username);
+  await page.getByLabel('Password', {exact:true}).fill(password);
+  await page.getByRole('button',{name:'Sign in'}).click();
+}
+
+for (const width of [360,1280]) for (const mode of ['light','dark']) {
+  test('accounts ' + mode + ' at ' + width, async ({page},info) => {
+    test.setTimeout(90000);
+    await page.setViewportSize({width,height:850});
+    await page.emulateMedia({colorScheme:mode});
+    await login(page,process.env.I02_USER || 'review.manager',process.env.I02_PASSWORD);
+    await page.getByRole('link',{name:'Account management'}).click();
+    await inspect(page,info,'directory');
+    await page.getByRole('link',{name:'Create account'}).click();
+    await inspect(page,info,'create');
+    const username = 'review.' + randomBytes(5).toString('hex');
+    const temporary = randomBytes(18).toString('hex');
+    await page.locator('#id_username').fill(username);
+    await page.locator('#id_first_name').fill('River');
+    await page.locator('#id_last_name').fill('Station');
+    await page.locator('#id_password1').fill(temporary);
+    await page.locator('#id_password2').fill(temporary);
+    await page.getByRole('button',{name:'Create account'}).click();
+    await expect(page.getByText('Account details')).toBeVisible();
+    await inspect(page,info,'details');
+    await page.getByRole('button',{name:'Deactivate account'}).click();
+    await page.getByRole('button',{name:'Activate account',exact:true}).click();
+    await page.getByRole('link',{name:'Reset password'}).click();
+    await inspect(page,info,'reset');
+    await page.getByRole('button',{name:'Sign out'}).click();
+    await login(page,username,temporary);
+    await inspect(page,info,'change');
+    const replacement = randomBytes(18).toString('hex');
+    await page.locator('#id_old_password').fill(temporary);
+    await page.locator('#id_new_password1').fill(replacement);
+    await page.locator('#id_new_password2').fill(replacement);
+    await page.getByRole('button',{name:'Change password'}).click();
+    await expect(page.getByRole('heading',{name:'My profile'})).toBeVisible();
+    await inspect(page,info,'profile');
+    await expect(page.getByRole('link',{name:'Account management'})).toHaveCount(0);
+  });
+}
+
+test('an idle browser connection leaves account navigation available', async ({page}) => {
+  const { createConnection } = require('node:net');
+  const { once } = require('node:events');
+  const url = new URL(home);
+  test.skip(!['127.0.0.1', 'localhost'].includes(url.hostname), 'Local server check');
+  await login(page,process.env.I02_USER || 'review.manager',process.env.I02_PASSWORD);
+  const idle = createConnection({host:url.hostname,port:Number(url.port || 80)});
+  try {
+    await once(idle, 'connect');
+    const response = await page.goto(home + 'accounts/', {timeout:5000});
+    expect(response.status()).toBe(200);
+    await expect(page.getByRole('heading',{name:'Account management'})).toBeVisible();
+    await page.getByRole('link',{name:process.env.I01_USER || 'demo-reviewer',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'Account details'})).toBeVisible();
+  } finally {
+    idle.destroy();
+  }
+});

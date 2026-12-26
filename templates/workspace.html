@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ title|default:"Account management" }} · Customs Indus{% endblock %}
+{% block main %}
+<main class="workspace">
+  <div class="service">
+    <img src="{% static 'customs.png' %}" width="90" height="60" alt="Pakistan Customs">
+    <div class="mr-auto"><strong class="text-xl">Customs Indus</strong><p>Collectorate of Customs (Enforcement), Indus</p></div>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Sign out</button></form>
+  </div>
+  {% if not request.temporary_password %}
+    <nav class="links" aria-label="Workspace">
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'profile' %}">My profile</a>
+      {% if user.is_superuser %}<a href="{% url 'directory' %}">Account management</a>{% endif %}
+    </nav>
+  {% endif %}
+  {% for message in messages %}<p class="badge ok mb-4" role="status">{{ message }}</p>{% endfor %}
+  {% block workspace %}{% endblock %}
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) window.location.reload();
+  });
+</script>
+{% endblock %}

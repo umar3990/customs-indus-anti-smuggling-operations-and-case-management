@@ -1,6 +1,6 @@
 # Increment review log
 
-**I01 visual direction approved. Functional confirmation pending.** The [tracker](increments.md) is the source of current status. Append a dated entry for each review attempt. Keep earlier attempts intact. Use only synthetic examples and sanitized evidence.
+**I01 confirmed.** The [tracker](increments.md) is the source of current status. Append a dated entry for each review attempt. Keep earlier attempts intact. Use only synthetic examples and sanitized evidence.
 
 ## Review procedure
 
@@ -59,3 +59,31 @@ Separate infrastructure work for the [existing service](render-setup.md#release-
 ## Initial demo accounts
 
 2026-12-26 — Owner authorized the [first demo login](render-setup.md#first-demo-login) for the hosted demo. Local Ruff checks and 13 tests across [setup](../tests/test_demo_accounts.py) and [login](../tests/test_login.py) passed. Running the setup module twice against disposable PostgreSQL 16 created two users then skipped existing users. Live setup and owner sign-in remain unverified. No I02 work or feature acceptance inferred.
+
+### I01 confirmation
+
+26 December 2026 · Owner explicitly confirmed I01 following [I01-R02](#i01-r02) and authorized I02. Hosted verification remains separate.
+
+### I02-R01
+
+26 December 2026 · Local working tree based on c150f00 · Owner confirmation pending.
+
+[Requirements and test matrix](I02.md) · [Backend](../tests/test_accounts.py) · [Browser](../tests/accounts.spec.js)
+
+1. Sign in as a local superuser, open Account management and create an ordinary fictional account. Search by username and open the details.
+2. Sign in as the officer in a separate browser. Replace the temporary password and edit My profile. Reload and check the saved fields. The officer has no directory access.
+3. Deactivate the officer as administrator. Retry the officer workspace, reactivate and confirm fresh sign-in is required. Reset the password and check replacement is required again.
+
+TC01–TC07 passed locally. 39 Python and 22 Chromium tests passed, including I01 regression, session invalidation and accessibility. Reviewed both themes at widths 360 and 1280. PostgreSQL migration succeeded on an existing local database and a fresh test database. Compose configuration validated. No hosted or physical-device verification. A local WeasyPrint deprecation warning remains unrelated to accounts.
+
+### I02-R02
+
+26 December 2026 · Local follow-up after an account-view server error. Gunicorn logged two timeouts before reading a URI. A single idle connection blocked the synchronous worker during reproduction. The exact failed request could not be identified. Switched local and container defaults to four threads. TC08 passed on the restarted local server, including directory and account details with an idle connection. Two focused Chromium and eight account/login backend tests passed. Container and hosted behavior remain unverified. Owner review pending.
+
+### I02 release verification
+
+Local release checks passed with 44 Python and 23 Chromium tests, including TC08. The [first administrator](render-setup.md#first-demo-login) can be provisioned once on a fresh or officer-only demo database. Tests verified mandatory password replacement, restart persistence, collision protection and preservation of disabled accounts. The existing two-password setup remains available on empty databases. No local accounts, passwords or database records are shipped. Hosted account access requires separate verification.
+
+### I02 confirmation
+
+26 December 2026 · Owner explicitly approved I02 and authorized the GitHub main push for Render deployment following [release verification](#i02-release-verification). I03 remains planned.

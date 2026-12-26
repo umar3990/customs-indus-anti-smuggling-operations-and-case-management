@@ -7,6 +7,8 @@ from django.urls import path
 from django.views.decorators.cache import never_cache
 from django.views.generic import TemplateView
 
+from accounts import views
+
 
 def health(request):
     try:
@@ -26,5 +28,14 @@ urlpatterns = [
     path("login/", LoginView.as_view(template_name="login.html"), name="login"),
     path("logout/", LogoutView.as_view(), name="logout"),
     path("health/", health),
+    path("profile/", views.profile, name="profile"),
+    path("password/", views.password, name="password"),
+    path("admin/password_change/", views.password),
+    path("accounts/", views.directory, name="directory"),
+    path("accounts/new/", views.create, name="create"),
+    path("accounts/<int:pk>/", views.profile, name="detail"),
+    path("accounts/<int:pk>/reset/", views.reset, name="reset"),
+    path("accounts/<int:pk>/activate/", views.status, {"active": True}, name="activate"),
+    path("accounts/<int:pk>/deactivate/", views.status, {"active": False}, name="deactivate"),
     path("admin/", admin.site.urls),
 ]

@@ -60,4 +60,12 @@ See the [theme system](design-system.md) for reusable assets, configuration and 
 
 ## Repeatable checks
 
-After installing dependencies and exporting [environment settings](configuration.md), run `make check` for Python lint, formatting, frontend build, Django checks, migration drift and backend tests. Run `make format` to apply Python formatting. With the starter running locally, run `npx playwright test tests/browser.spec.js tests/design.spec.js` for the complete browser suite.
+After installing dependencies and exporting [environment settings](configuration.md), run `make check` for Python lint, formatting, frontend build, Django checks, migration drift and backend tests. Run `make format` to apply Python formatting. For the complete browser suite use the [disposable officer and manager setup](handoff.md#reproduce-the-review). The account suite creates synthetic accounts. Use only an isolated test database.
+
+## I02 migration
+
+Apply the accounts migration before serving traffic. Sessions created before I02 require a fresh login. AccessState rows are initialized at login or account management. Existing password hashes and user IDs remain unchanged. The branded directory manages ordinary accounts. Django user administration is disabled to keep deletion and password reset from bypassing the portal. Existing administrator and demo bootstrap credentials are separate from temporary officer passwords.
+
+Keep the new table on rollback. Earlier code cannot enforce temporary password replacement or session generations. Restrict access before rollback, invalidate sessions and resolve outstanding temporary credentials before reopening.
+
+Run Gunicorn from the repository root so it loads `gunicorn.conf.py`. The four request threads allow account navigation while a browser holds an idle connection. The container includes the same file. The local concurrency regression is in `tests/accounts.spec.js`.

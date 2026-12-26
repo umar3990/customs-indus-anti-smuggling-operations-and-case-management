@@ -6,6 +6,8 @@ Read the [handoff](docs/handoff.md) and [current status](docs/status.md) first. 
 
 For authorized pushes use the [verified SSH procedure](docs/handoff.md#publishing) directly. Preserve other sessions’ edits, including unrelated hunks in shared files.
 
+Before each release identify required data and accounts that operators cannot manage through the live UI. Deliver them via reviewed, repeatable migrations or private provisioning as described in [Render setup](docs/render-setup.md#release-data). Test fresh and populated databases and repeat deployment. Never copy local database rows, credentials, test fixtures or private files into Render.
+
 ## Planning baseline
 
 For Customs Indus work, read the relevant sections of the [master development plan v2](docs/master-development-plan.md). Stay in planning until the user explicitly authorizes implementation. Preserve all blueprint features and the agreed presentation classifications. Check applicable official sources and document uncertainty before implementing each workflow.

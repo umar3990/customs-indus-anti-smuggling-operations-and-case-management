@@ -63,3 +63,47 @@ def test_existing_user(credentials, django_user_model):
     initialize()
     assert django_user_model.objects.count() == 1
     assert not django_user_model.objects.get().is_superuser
+
+
+@pytest.mark.parametrize("populated", [True, False])
+def test_single_secret_setup(credentials, client, django_user_model, monkeypatch, populated):
+    monkeypatch.delenv("DEMO_OFFICER_PASSWORD")
+    users = django_user_model.objects
+    if populated:
+        users.create_user("officer", first_name="Original")
+    initialize()
+    assert users.count() == 1 + int(populated)
+    assert client.login(username="admin", password=credentials[0])
+    assert client.get("/accounts/").url == "/password/"
+    replacement = secrets.token_urlsafe(24)
+    assert (
+        client.post(
+            "/password/",
+            {
+                "old_password": credentials[0],
+                "new_password1": replacement,
+                "new_password2": replacement,
+            },
+        ).url
+        == "/profile/"
+    )
+    assert client.get("/accounts/").status_code == 200
+    before = list(users.order_by("pk").values())
+    initialize()
+    assert list(users.order_by("pk").values()) == before
+    assert not client.login(username="admin", password=credentials[0])
+    assert client.login(username="admin", password=replacement)
+    if populated:
+        assert users.get(username="officer").first_name == "Original"
+
+
+@pytest.mark.parametrize("conflict", ["Admin", "existing-superuser", "disabled-superuser"])
+def test_never_promote_or_replace(credentials, django_user_model, monkeypatch, conflict):
+    monkeypatch.delenv("DEMO_OFFICER_PASSWORD")
+    users = django_user_model.objects
+    users.create_user(
+        conflict, is_superuser=conflict != "Admin", is_active=conflict != "disabled-superuser"
+    )
+    before = list(users.values())
+    initialize()
+    assert list(users.values()) == before

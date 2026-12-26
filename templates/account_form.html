@@ -1,0 +1,37 @@
+{% extends "workspace.html" %}
+{% block workspace %}
+<section class="panel account-editor">
+  <h1>{{ title }}</h1>
+  {% if target or title == "My profile" or title == "Change password" %}
+    <div class="flex gap-3 flex-wrap items-center mt-2">
+      <strong>{{ target.username|default:user.username }}</strong>
+      {% if target %}
+        {% if target.is_active %}<span class="badge ok">Active</span>{% else %}<span class="badge stop">Inactive</span>{% endif %}
+      {% endif %}
+    </div>
+  {% endif %}
+  {% if note %}<p class="mt-3 text-[var(--muted)]">{{ note }}</p>{% endif %}
+  <form method="post" class="space-y-4 mt-6">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <div class="links">
+      <button class="primary">{{ action }}</button>
+      {% if target and form.new_password1 %}<a href="{% url 'detail' target.pk %}">Cancel</a>
+      {% elif form.username %}<a href="{% url 'directory' %}">Cancel</a>
+      {% elif form.old_password and not request.temporary_password %}<a href="{% url 'profile' %}">Cancel</a>{% endif %}
+    </div>
+  </form>
+  {% if target and not form.new_password1 %}
+    <div class="links border-t border-[var(--line)] mt-5 pt-5">
+      <a href="{% url 'reset' target.pk %}">Reset password</a>
+      {% if target.is_active %}
+        <form method="post" action="{% url 'deactivate' target.pk %}">{% csrf_token %}<button class="text-[var(--danger)]">Deactivate account</button></form>
+      {% else %}
+        <form method="post" action="{% url 'activate' target.pk %}">{% csrf_token %}<button>Activate account</button></form>
+      {% endif %}
+    </div>
+  {% elif title == "My profile" %}
+    <div class="links mt-4"><a href="{% url 'password' %}">Change password</a></div>
+  {% endif %}
+</section>
+{% endblock %}

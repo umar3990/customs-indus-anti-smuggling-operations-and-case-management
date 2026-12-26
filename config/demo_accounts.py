@@ -1,4 +1,4 @@
-"""Initialize an empty demo after migrations, before the web server starts."""
+"""Provision the first demo administrator after migrations, before the web server starts."""
 
 import os
 
@@ -15,26 +15,42 @@ def initialize():
         return
     admin = os.getenv("DEMO_ADMIN_PASSWORD", "")
     officer = os.getenv("DEMO_OFFICER_PASSWORD", "")
-    if not admin and not officer:
+    if not admin:
         return
 
+    from accounts.models import AccessState
+
     users = get_user_model().objects
+    pair = "DEMO_OFFICER_PASSWORD" in os.environ
     with transaction.atomic():
-        if users.exists():
+        if pair and users.exists():
             print("Demo setup skipped because users already exist.")
             return
-        if admin == officer or min(len(admin.strip()), len(officer.strip())) < 16:
-            print("Demo setup skipped. Supply two distinct passwords of at least 16 characters.")
+        if (
+            users.filter(is_superuser=True).exists()
+            or users.filter(username__iexact="admin").exists()
+        ):
+            print("Demo setup skipped. Administrator or reserved username already exists.")
+            return
+        if len(admin.strip()) < 16 or (pair and (admin == officer or len(officer.strip()) < 16)):
+            print("Demo setup skipped. Use distinct passwords of at least 16 characters.")
             return
         try:
             validate_password(admin, users.model(username="admin"))
-            validate_password(officer, users.model(username="demo.officer"))
+            if pair:
+                validate_password(officer, users.model(username="demo.officer"))
         except ValidationError:
             print("Demo setup skipped. Django rejected a password.")
             return
-        users.create_superuser(username="admin", password=admin)
-        users.create_user(username="demo.officer", password=officer)
-    print("Demo accounts created. Remove both setup passwords from the environment.")
+        manager = users.create_superuser(username="admin", password=admin)
+        if pair:
+            users.create_user(username="demo.officer", password=officer)
+        else:
+            AccessState.objects.create(user=manager, temporary=True)
+    if pair:
+        print("Demo accounts created. Remove both setup passwords from the environment.")
+    else:
+        print("Demo administrator created. Remove the setup password and change it on first login.")
 
 
 if __name__ == "__main__":

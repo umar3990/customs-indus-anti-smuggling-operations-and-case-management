@@ -12,13 +12,21 @@ The failed release built successfully and exited 127 because the shell tried to 
 
 ## First demo login
 
-Use this only on an empty user table after deploying the initial account setup. Keep Docker Command empty. No government credentials or shared passwords.
+If an administrator already exists, **no new Render settings are needed**. Open the application home page, sign in again after I02 and use **Account management** to manage officers.
 
-1. Open **indus-as-cms → Environment**. In a password manager generate and save two different random passwords of at least 20 characters. Add both variables together in Render. Set `DEMO_ADMIN_PASSWORD` for `admin` and `DEMO_OFFICER_PASSWORD` for `demo.officer`. Choose **Save and deploy**. Keep values out of GitHub, chat and logs.
-2. Check startup logs for **Demo accounts created**. Verify `admin` at [administration](https://customs-indus-demo.onrender.com/admin/) and `demo.officer` in a private window at [sign-in](https://customs-indus-demo.onrender.com/login/). Use the officer for presentations.
-3. Remove both setup variables from Render and save and deploy again. Keep the passwords in your password manager. Verify sign-in again. This prevents accidental provisioning on a future empty database.
+For the first administrator only, including an existing database with officers but no superuser, follow these steps.
 
-If setup reports existing users, remove both variables. Use an existing administrator to manage accounts. Never clear the database to repeat setup. For a rejected pair, regenerate both passwords. These variables cannot reset passwords. The [Django validators](https://docs.djangoproject.com/en/5.2/topics/auth/passwords/#django.contrib.auth.password_validation.validate_password) run before either account is saved. See [Render environment settings](https://render.com/docs/configure-environment-variables).
+1. In **indus-as-cms → Environment** set only `DEMO_ADMIN_PASSWORD` to a fresh random password of at least 20 characters. Leave `DEMO_OFFICER_PASSWORD` absent. Save and deploy. Keep Docker Command empty.
+2. Check for **Demo administrator created** in startup logs. Sign in as `admin` on the application home page. Replace the temporary password when prompted. Store the new password privately.
+3. Remove the setup variable and redeploy. Confirm the new password still works. Subsequent pushes need no setup passwords.
+
+Startup never promotes or overwrites a user. A reserved username collision or an existing superuser, even disabled, blocks provisioning. Seek administrator recovery through the service owner in that case. Never clear the database. A legacy two-password configuration still creates `admin` and `demo.officer` only on an empty database. Remove both variables after setup. [Render environment settings](https://render.com/docs/configure-environment-variables) · [Django password storage](https://docs.djangoproject.com/en/5.2/topics/auth/passwords/).
+
+## Release data
+
+For each increment identify what a fresh deployment needs before the live UI can manage it. Commit non-sensitive defaults and required reference rows using versioned Django migrations with stable identifiers. Preserve existing operator changes and inactive records. Test empty database setup, upgrade and restart. Never seed unverified official rules or copy a developer database.
+
+I02 requires the accounts schema and a first administrator. Migrations create the schema and access state is initialized as needed. There are no additional reference rows. Ordinary users belong in Account management. Local browser-test users stay local. Keep Django SECRET_KEY independent of account credentials. No reversible password store or decryption key is needed.
 
 ## Release checks
 

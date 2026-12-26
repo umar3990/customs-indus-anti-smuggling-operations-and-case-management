@@ -71,7 +71,9 @@ jobs:
           curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/health/
           docker exec indus-check python manage.py migrate --check
           export I01_PASSWORD="$(openssl rand -hex 24)"
+          export I02_PASSWORD="$(openssl rand -hex 24)"
+          python manage.py shell -c 'import os; from django.contrib.auth import get_user_model; get_user_model().objects.create_superuser("review.manager", password=os.environ["I02_PASSWORD"])'
           python manage.py shell -c 'import os; from django.contrib.auth import get_user_model; get_user_model().objects.create_user("demo-reviewer", password=os.environ["I01_PASSWORD"])'
           docker restart indus-check
           curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/health/
-          npx playwright test tests/browser.spec.js tests/design.spec.js
+          npx playwright test tests/browser.spec.js tests/design.spec.js tests/accounts.spec.js
