@@ -1,0 +1,13 @@
+# Unreviewed material stays local
+/rough-assets-doc-placing-space/*
+!/rough-assets-doc-placing-space/README.md
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Desktop metadata
+.DS_Store
+Thumbs.db
