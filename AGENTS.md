@@ -1,5 +1,9 @@
 # Working agreements for AI agents
 
+## Planning baseline
+
+For Customs Indus work, read the [master development plan v2](docs/master-development-plan.md). Stay in planning until the user explicitly authorizes implementation. Preserve all blueprint features and the agreed presentation classifications. Check applicable official sources and document uncertainty before implementing each workflow.
+
 ## Start a task
 
 - Read the user request, relevant local instructions, [status](docs/status.md) and [tasks](docs/tasks.md). Check the working tree and inspect related files before editing.

@@ -38,3 +38,7 @@ With the legacy Compose executable, replace `docker compose` with `docker-compos
 ## Engineering standards
 
 Read the [contribution guide](CONTRIBUTING.md) and [environment reference](docs/configuration.md). Run `make check` from an activated development environment.
+
+## Implementation planning
+
+Start with the [master development plan v2](docs/master-development-plan.md). Business development awaits explicit approval. See the [development plan and public data inventory](docs/development-plan.md) for supporting research.

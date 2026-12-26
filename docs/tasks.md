@@ -1,15 +1,33 @@
-# Tasks
+# Planning and delivery register
 
-Keep one entry per task. Move it between sections as work progresses. Include a short outcome and a way to check it. For larger tasks, copy the [task template](templates/task.md) into a separate document and link it here.
+**Planning only.** The [master development plan v2](master-development-plan.md) is ready for review. Await explicit approval before implementation. All rows below are targets, not completed features.
 
-## In progress
+| Area | Status | Acceptance scenarios | Evidence / gap |
+|---|---|---|---|
+| M01 Access | Planned | T13 | Pending |
+| M02 Headquarters | Planned | T07, T14 | Pending |
+| M03 Directory | Planned | T01, T14 and reassignment | Pending |
+| M04 Registration | Planned | T01–T05 | Pending |
+| M05 Goods and evidence | Planned | T02, T07, T13 | Pending |
+| M06 Documents and acknowledgement | Planned | T01, T02, preview checks | Pending |
+| M07 Accountability | Planned | T06, T13 | Pending |
+| M08 Custody | Planned | T07, T10 | Pending |
+| M09 Investigation | Planned | T08 | Pending |
+| M10 Adjudication | Planned | T09 | Pending |
+| M11 Release | Planned | T03, T15 | Pending |
+| M12 Auction | Planned | T10, T11 | Pending |
+| M13 Disposal | Planned | T12 | Pending |
+| M14 Reporting | Planned | T14, T15 | Pending |
+| M15 Guidance | Planned | T06, T07, T10 | Pending |
+| Integration boundary | Planned | No external side effects | Pending |
 
-## Blocked
+At review, record owner, evidence, failed checks and next action. Keep untested or blocked working targets visible. Record any proposed change in presentation level for explicit approval.
 
-## Ready
+## Completed planning and foundation work
 
-## Completed
 
 - Reviewed the [blueprint and detention memo](discovery.md) and recorded open questions.
 
 - Adopted [design system v1](design-system.md) for new Django pages. Run the design and browser suites to check both themes.
+
+- Prepared and tested the public reference pack. No data was activated.

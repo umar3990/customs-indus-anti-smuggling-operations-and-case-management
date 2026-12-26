@@ -1,7 +1,5 @@
 # Current status
 
-The generic application starter uses [design system v1](design-system.md) through the shared Django base template. It includes Django, PostgreSQL, compiled frontend assets, container configuration and smoke tests. No business modules or operational records have been added.
+**Planning only.** Review the [master development plan v2](master-development-plan.md) and [readiness register](tasks.md). Monday, 28 December 2026 is the presentation target. No implementation, deployment or scope reduction is authorized by the plan.
 
-## Next step
-
-Use the [development guide](development.md) to verify the environment before implementing the first feature. The [presentation plan](collector-demo.md) remains a proposal.
+The generic starter and design system exist. The public reference pack is for review only. No business modules are accepted as delivered. The interrupted prototype was set aside and its local test database stopped. Use an isolated clean database for future verification after approval.

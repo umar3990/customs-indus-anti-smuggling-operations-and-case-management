@@ -1,0 +1,26 @@
+source_id,table_row,entry,kind,display_name,review_note
+indus26,1,a,DES,Hub Moachko,No additional note
+indus26,1,b,DES,Hub Bypass Road,No additional note
+indus26,1,c,MIXED,Hub Mygarhi Cut / Hamdard,MES and DES named together. Keep linked until confirmed.
+indus26,3,a,DES,Guddu Barrage,No additional note
+indus26,3,b,MIXED,Sukkur–Multan M5 / Arror Sukkur,Parenthetical MES reference beside DES.
+indus26,3,c,DES,Sukkur Barrage,No additional note
+indus26,3,d,DES,Larkana–Khaipur Bridge,Verify spelling against station register.
+indus26,3,e,DES,Dadu–Morro Bridge,Verify spelling against station register.
+indus26,3,f,DES,Amiri Qazi Ahmed Bridge,No additional note
+indus26,3,g,DES,Kotri Bridge,No additional note
+indus26,3,h,DES,Aral Bridge (Sehwan),No additional note
+indus26,3,i,MES,Bhan Saeedabad–Sehwan,Compare procurement lot 3 without merging.
+indus26,4,a,DES,DIK–Hakla M14 (CPEC),No additional note
+indus26,4,b,DES,Kalabagh Bridge,No additional note
+indus26,4,c,DES,Jinnah Bridge,No additional note
+indus26,4,d,DES,Chashma Bridge,Procurement lot 1 refers to a barrage. Verify identity.
+indus26,4,e,DES,DIK–Bhakkar Road (Dajjal Bridge),No additional note
+indus26,4,f,DES,Taunsa Barrage,No additional note
+indus26,4,g,DES,Ghazi Ghat,No additional note
+indus26,4,h,DES,Zahir Pir,No additional note
+indus26,6,a,DES,Thakot Battagram,No additional note
+indus26,6,b,DES,Tarbela,No additional note
+indus26,6,c,DES,Swabi M1,No additional note
+indus26,6,d,DES,Attock GT Road,No additional note
+indus26,6,e,DES,Khushal Garh,No additional note

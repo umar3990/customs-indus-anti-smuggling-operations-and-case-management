@@ -1,0 +1,19 @@
+key,category,label,source_id,scope
+indus,formation,Customs Enforcement Indus,indus26,Collectorate identity
+multan,office,Custom House Multan,office25,Office reference only
+general,branch,General Branch,office25,Procurement context only
+chief,designation,Chief Collector,act25,General vocabulary
+collector,designation,Collector,office25,Indus reference
+appeals,designation,Collector (Appeals),act25,General vocabulary
+additional,designation,Additional Collector,office25,HQ mentioned
+deputy,designation,Deputy Collector,act25,General vocabulary
+assistant,designation,Assistant Collector,act25,General vocabulary
+superintendent,designation,Superintendent,adj21,Adjudication example
+principal-appraiser,designation,Principal Appraiser,adj21,Adjudication example
+inspector,designation,Inspector,recovery,Warehouse example
+sub-inspector,designation,Sub-Inspector,subinspector,Recruitment example
+sepoy,designation,Sepoy,sepoy,Recruitment example
+adj-1,external_formation,Karachi I,adj21,Original table row 1
+adj-3,external_formation,Quetta,adj21,Original table row 3
+adj-4,external_formation,Faisalabad,adj21,Original table row 4
+adj-6,external_formation,Islamabad,adj21,Original table row 6

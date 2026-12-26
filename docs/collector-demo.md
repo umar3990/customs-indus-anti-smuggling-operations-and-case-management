@@ -1,6 +1,6 @@
 # Collector demonstration plan
 
-Proposed acceptance criteria for the [architecture decision](decisions/0001-demo-architecture.md). These are future tests. Use fictional records throughout.
+Presentation companion to the [master development plan](master-development-plan.md). These are future tests. Use fictional records throughout.
 
 ## Presentation design
 
@@ -12,6 +12,8 @@ Use a light desktop workspace with navy navigation, restrained green actions, hi
 - **Warehouse** compares dispatch and receipt side by side. Highlight quantity, condition and seal differences with text and color. Provide a typed ID fallback for every scan.
 
 ## Eight-minute walkthrough
+
+Open with the [24-carton question](collector-acceptance.md) and return to it at the warehouse step. Use two signed-in sessions so the audience can see what changes at headquarters. Keep the approved correction unrelated to the quantity discrepancy.
 
 | Minutes | Action | Proof visible to the Collector |
 |---|---|---|
@@ -25,9 +27,9 @@ Use a light desktop workspace with navy navigation, restrained green actions, hi
 ## Build and acceptance order
 
 1. Identity, assignments, audit and repeatable synthetic data. Start with two regions, three stations and two warehouses. Add another location through configuration and run the same tests there.
-2. Field and MIS registration, direct seizure, detention release, inventory, seals, evidence, QR/barcodes, PDF, drawn acknowledgement and authenticated confirmation code. Verify locking, approval, rejection and preserved history.
+2. Field and MIS registration, direct seizure, detention release, inventory, seals, evidence, QR/barcodes, PDF, signed-paper upload and officer verification. Show OCR, drawn acknowledgement and personal code confirmation as labeled previews. Verify locking, approval, rejection and preserved history.
 3. Transfers, storage, discrepancy resolution and partial quantities. Race two transfers against one balance. Exactly one can consume the last available quantity.
 4. Linked investigation, FIR, ASO referrals, orders, appeals, holds, valuation, auction, payment recording, release, destruction and final handover. Test each path with seeded cases. Keep external decisions explicitly recorded as simulated inputs.
 5. Complete dashboards, in-app alerts, guidance, search, reports and exports. Test permission boundaries, duplicate submission, restart persistence, local reset, hosted access from two devices and a disconnected laptop rehearsal.
 
-The short presentation samples the working system. Check all core paths separately. Clearly mark OCR if limited to a demonstration. Live CCTV, external signatures, government integrations, real payments and offline synchronization remain future capabilities.
+The short presentation samples the working system. Check all core paths separately. Use a labeled sample for OCR and keep manual entry available. Live CCTV, external signatures, government integrations, real payments and offline synchronization remain future capabilities.
