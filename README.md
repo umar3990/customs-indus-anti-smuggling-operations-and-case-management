@@ -1,17 +1,30 @@
-# Project workspace
+# Web application starter
 
-This repository is ready for collaborative development by people and AI agents. No runtime, framework, product scope or application layout has been selected.
+A generic Django 5.2 and PostgreSQL 16 project. The starter includes a status page, database health check and Django administration. There are no business modules or default accounts.
 
-## Start here
+## Local start
 
-1. Read [AGENTS.md](AGENTS.md) for working conventions.
-2. Check [current status](docs/status.md) and [tasks](docs/tasks.md) for ongoing work.
-3. Use the [development guide](docs/development.md) for setup and verification.
+Install Docker with Compose. On a fresh checkout, generate local credentials once in the repository root with OpenSSL.
 
-## Reference
+```sh
+(umask 077; set -C; printf 'SECRET_KEY=%s\nPOSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 40)" "$(openssl rand -hex 24)" > .env)
+```
 
-- [Decision log](docs/decisions/README.md) records significant choices and their rationale.
-- [Task](docs/templates/task.md), [decision](docs/templates/decision.md) and [handoff](docs/templates/handoff.md) templates are available for work that needs a written record.
-- [Asset handling](Assets/README.md) covers reference material and the [drop-off folder](rough-assets-doc-placing-space/README.md).
+If you already have a configured `.env`, keep it. Run the following commands with the Docker daemon available.
 
-Add source, tests and tooling in the locations recommended by the chosen ecosystem when implementation begins.
+```sh
+docker compose up --build -d
+docker compose exec web python manage.py createsuperuser
+```
+
+Open [localhost](http://127.0.0.1:8000/) and check for **Ready**. Use [administration](http://127.0.0.1:8000/admin/) with the account you created. Stop services with `docker compose down`. Named volumes retain database and media files.
+
+With the legacy Compose executable, replace `docker compose` with `docker-compose`.
+
+## Working in the repository
+
+- [Development and verification](docs/development.md)
+- [Agent instructions](AGENTS.md)
+- [Project status](docs/status.md) and [tasks](docs/tasks.md)
+- [Decision log](docs/decisions/README.md)
+- [Asset handling](Assets/README.md)

@@ -1,0 +1,25 @@
+FROM node:22-bookworm-slim AS assets
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY tailwind.config.js ./
+COPY static/app.css static/
+COPY templates/ templates/
+RUN npm run build
+
+FROM python:3.12-slim-bookworm
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu-core && rm -rf /var/lib/apt/lists/* \
+    && useradd -m web && mkdir media && chown web media
+COPY requirements.txt requirements-s3.txt ./
+ARG WITH_S3=0
+RUN if [ "$WITH_S3" = 1 ]; then pip install --no-cache-dir -r requirements-s3.txt; else pip install --no-cache-dir -r requirements.txt; fi
+COPY manage.py ./
+COPY config/ config/
+COPY templates/ templates/
+COPY --from=assets /app/static/build/ static/build/
+RUN SECRET_KEY=build-only DATABASE_URL=postgresql://localhost/build python manage.py collectstatic --noinput
+USER web
+EXPOSE 8000
+CMD ["sh","-c","exec gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000}"]

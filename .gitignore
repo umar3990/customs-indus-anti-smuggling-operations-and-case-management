@@ -11,3 +11,18 @@
 # Desktop metadata
 .DS_Store
 Thumbs.db
+
+# Private files and folders anywhere in the repository
+[Pp][Rr][Ii][Vv][Aa][Tt][Ee]-*
+
+# Development tools and generated files
+.local/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+static/build/
+staticfiles/
+media/
+test-results/

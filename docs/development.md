@@ -1,6 +1,40 @@
 # Development and verification
 
-No application setup is required yet. When tooling is added, document prerequisites, installation, configuration, local startup and test commands here. Use placeholders for credentials.
+## Development environment
+
+The [container instructions](../README.md) build the runtime without installing development tools in the image. Rebuild after editing sources. For interactive development, use Python 3.12, Node 22, PostgreSQL 16, Pango and a system font. Create a dedicated local database and login. Allow that login to create test databases only in a development environment.
+
+Export a random SECRET_KEY and DATABASE_URL in the shell. The native application reads environment variables directly. Compose reads .env automatically. Use a PostgreSQL URL of the form `postgresql://user:password@127.0.0.1:5432/database` with URL-encoded credentials.
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+npm ci
+npm run build
+python manage.py check
+python manage.py migrate
+python manage.py collectstatic --noinput
+python -m pytest
+npx playwright install chromium
+python manage.py runserver 127.0.0.1:8000 --noreload
+```
+
+From another activated terminal run `npx playwright test tests/browser.spec.js`. The smoke test checks HTMX database status, CSS, Chart.js and admin login navigation. Rebuild and collect static files after changing frontend sources. The document test exercises PDF, QR and barcode rendering.
+
+Dependency inputs live in the .in files. Refresh pins using uv with Python 3.12.
+
+```sh
+uv pip compile --python-version 3.12 requirements.in -o requirements.txt
+uv pip compile --python-version 3.12 requirements-dev.in -c requirements.txt -o requirements-dev.txt
+uv pip compile --python-version 3.12 requirements-s3.in -c requirements.txt -o requirements-s3.txt
+```
+
+## Optional hosted environment
+
+For a Docker web service use the Dockerfile and supply SECRET_KEY, DATABASE_URL and ALLOWED_HOSTS (comma-separated hostnames). Render's external hostname is also recognized. Use TRUST_HTTPS_PROXY=1 only behind a trusted HTTPS proxy that sets the forwarded protocol. Run `python manage.py migrate --noinput` once per release before serving traffic. The default command reads PORT. Use /health/ for readiness.
+
+Media defaults to local storage without a public media route. For persistent remote storage install `requirements-s3.txt` (Docker build argument `WITH_S3=1`) and set AWS_STORAGE_BUCKET_NAME, AWS_S3_REGION_NAME and credentials through the environment, plus AWS_S3_ENDPOINT_URL if needed. Keep the bucket private. Never upload source documents to a test environment.
 
 ## Review changes
 

@@ -1,0 +1,13 @@
+{
+  "name": "web-starter",
+  "private": true,
+  "scripts": {
+    "build": "mkdir -p static/build && tailwindcss -i static/app.css -o static/build/app.css --minify && cp node_modules/htmx.org/dist/htmx.min.js node_modules/chart.js/dist/chart.umd.js static/build/"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.61.1",
+    "chart.js": "^4.4.0",
+    "htmx.org": "^2.0.0",
+    "tailwindcss": "3.4.17"
+  }
+}

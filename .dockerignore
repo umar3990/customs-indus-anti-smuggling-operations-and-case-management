@@ -1,0 +1,14 @@
+**
+!requirements.txt
+!requirements-s3.txt
+!package*.json
+!tailwind.config.js
+!static/
+!static/app.css
+!templates/
+!templates/*.html
+!manage.py
+!config/
+!config/*.py
+**/__pycache__/
+**/[Pp][Rr][Ii][Vv][Aa][Tt][Ee]-*

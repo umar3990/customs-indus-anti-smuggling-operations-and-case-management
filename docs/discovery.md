@@ -35,3 +35,7 @@ Walk through a fictional paper memo with two items. MIS enters it later. One ite
 ## Evidence to collect next
 
 Start with blank or anonymized register pages, a seizure memo, a warehouse receipt and a release acknowledgement. Compare them with the walkthrough before drafting field rules. Use section 35 for the full validation list, including delegation orders, approved procedures, retention and access policies.
+
+See the [format inventory and proposed fields](document-formats.md) for missing samples and official references.
+
+See [Customs workflow research](customs-workflows.md) for jurisdiction and custody examples from public FBR orders.

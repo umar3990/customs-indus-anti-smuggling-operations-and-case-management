@@ -1,0 +1,8 @@
+Django>=5.2,<5.3
+gunicorn
+psycopg[binary]>=3.2
+whitenoise
+weasyprint
+segno
+python-barcode
+dj-database-url

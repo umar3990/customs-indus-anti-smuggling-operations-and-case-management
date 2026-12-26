@@ -1,11 +1,7 @@
 # Current status
 
-The repository contains reference materials and a development workflow. Application implementation has not started. There are no configured build or test commands.
+The generic application starter includes Django, PostgreSQL, compiled frontend assets, container configuration and smoke tests. No business modules or operational records have been added.
 
 ## Next step
 
-Review the [discovery questions](discovery.md) against a sample case before planning implementation.
-
-## Active handoff
-
-None. Replace this section with a [handoff](templates/handoff.md) when work pauses mid-task.
+Use the [development guide](development.md) to verify the environment before implementing the first feature. The [presentation plan](collector-demo.md) remains a proposal.

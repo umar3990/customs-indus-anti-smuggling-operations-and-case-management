@@ -19,3 +19,5 @@
 - Follow the [verification guide](docs/development.md). Inspect new files as well as the diff. Report checks that failed or could not run.
 - Update status and tasks when they change. For unfinished work, include the next concrete step using the [handoff template](docs/templates/handoff.md).
 - Summarize the outcome, assumptions and remaining risks. Only publish or push when requested.
+
+For missing document formats, consult applicable official FBR publications and departmental instructions. Follow the [format inventory](docs/document-formats.md). Label assumptions as drafts and use synthetic data only.
