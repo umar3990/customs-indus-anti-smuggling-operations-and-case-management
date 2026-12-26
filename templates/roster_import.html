@@ -1,0 +1,24 @@
+{% extends "workspace.html" %}
+{% block workspace %}
+<section class="panel">
+  <h1>Import personnel</h1>
+  <p class="my-4">Use fictional personnel only. Supply up to 100 rows and an active office code for each person. New personnel start as team members without logins.</p>
+  <a href="{% url 'roster-sample' %}">Download CSV template</a>
+  <form class="space-y-4 my-5" method="post" enctype="multipart/form-data">
+    {% csrf_token %}{{ form.as_div }}<button class="primary">Preview import</button>
+  </form>
+  {% if results %}
+    <h2 class="font-semibold text-xl mb-3">Preview</h2>
+    {% for row in results %}
+      <div class="unit-row">
+        <div>Row {{ row.line }} · {{ row.person }}<p class="text-sm">{{ row.person.designation }}</p></div>
+        <span>{{ row.office }}</span>
+        {% if row.issue %}<span class="badge stop">{{ row.issue }}</span>{% elif row.skip %}<span class="badge">Unchanged</span>{% else %}<span class="badge ok">New</span>{% endif %}
+      </div>
+    {% endfor %}
+    {% if token %}
+      <form method="post" class="mt-4">{% csrf_token %}<button class="primary" name="confirm" value="{{ token }}">Confirm import</button></form>
+    {% else %}<p role="alert">Correct the flagged rows and upload again. Nothing has been saved.</p>{% endif %}
+  {% endif %}
+</section>
+{% endblock %}

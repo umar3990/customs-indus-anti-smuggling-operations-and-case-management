@@ -19,6 +19,10 @@
 !accounts/*.py
 !accounts/migrations/
 !accounts/migrations/*.py
+!organization/
+!organization/*.py
+!organization/migrations/
+!organization/migrations/*.py
 **/__pycache__/
 **/[Pp][Rr][Ii][Vv][Aa][Tt][Ee]-*
 !Assets/FBR Pakistan Glossy Emblem.png

@@ -51,3 +51,9 @@ Each start applies pending committed migrations. Include future Django apps and 
 Use synthetic data only. Free web storage is ephemeral. The current free database expires **25 January 2027**. Upgrade before expiry for continuity and update the Blueprint plan to match any approved paid plan.
 
 [Automatic deploys](https://render.com/docs/deploys) · [Blueprint management](https://render.com/docs/infrastructure-as-code) · [Docker command](https://render.com/docs/docker) · [Free limits](https://render.com/docs/free)
+
+## Organization demonstration
+
+I06–I11 add two migrations and a one-time fictional directory under the existing APP_MASTER_KEY demo setup. A completed I05a receipt is required. Keep the key configured. There are ten synthetic units and ten synthetic people with SIM- identifiers. A collision skips the directory batch. Only original I05a account IDs from the provisioning event are eligible for automatic linkage. Existing roles and grants stay unchanged. Use a technical administrator for the walkthrough. Grant **View all offices and personnel** explicitly for network-wide oversight. Do not use real staff files.
+
+For a local disposable review database after migration run `python manage.py shell -c 'from organization.demo import seed; seed(local=True)'`. This requires APP_ENV=local. The live path never runs on production. Preserve posting tables and history on rollback.

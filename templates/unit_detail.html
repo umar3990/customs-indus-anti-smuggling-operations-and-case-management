@@ -1,0 +1,71 @@
+{% extends "workspace.html" %}
+{% block workspace %}
+<section class="panel">
+  <div class="links justify-between">
+    <h1>{{ item.name }}</h1>
+    {% if item.active %}<span class="badge ok">Active</span>{% else %}<span class="badge stop">Inactive</span>{% endif %}
+  </div>
+  <dl class="context-grid mt-5">
+    <div><dt>{% if people %}Employee ID{% else %}Unit ID{% endif %}</dt><dd>{{ item.code }}</dd></div>
+    {% if people %}
+      <div><dt>Designation</dt><dd>{{ item.designation }}</dd></div>
+      {% if request.access.manage_units %}<div><dt>Linked account</dt><dd>{{ item.account.username|default:"None" }}</dd></div>{% endif %}
+    {% else %}
+      <div><dt>Type</dt><dd>{{ item.get_kind_display }}</dd></div>
+      <div><dt>Parent office</dt><dd>{{ item.parent.name|default:"—" }}</dd></div>
+      <div><dt>Region</dt><dd>{{ item.region.name|default:"—" }}</dd></div>
+      <div><dt>Location</dt><dd>{{ item.location|default:"—" }}</dd></div>
+      <div><dt>Office contact</dt><dd>{{ item.contact|default:"—" }}</dd></div>
+    {% endif %}
+  </dl>
+  {% if request.access.manage_units %}
+    <div class="links mt-5">
+      <a href="{% if people %}{% url 'person-edit' item.pk %}{% else %}{% url 'unit-edit' item.pk %}{% endif %}">Edit record</a>
+      {% with action=item.active|yesno:"deactivate,activate" %}
+        <form method="post" action="{% if people %}{% url 'person-toggle' item.pk action %}{% else %}{% url 'unit-toggle' item.pk action %}{% endif %}">
+          {% csrf_token %}<button>{{ action|capfirst }}</button>
+        </form>
+      {% endwith %}
+      {% if item.active %}<span class="text-sm text-[var(--muted)]">Deactivation ends current postings.</span>{% endif %}
+    </div>
+  {% endif %}
+</section>
+{% if children %}
+<section class="panel mt-5">
+  <h2 class="font-semibold text-xl mb-3">Reporting units</h2>
+  {% for child in children %}<div class="account-row"><a href="{% url 'unit' child.pk %}">{{ child }}</a>{{ child.get_kind_display }}{% if not child.active %} · Inactive{% endif %}</div>{% endfor %}
+</section>
+{% endif %}
+<section class="panel mt-5">
+  <h2 class="font-semibold text-xl mb-3">{% if people %}Current posting{% else %}Assigned personnel{% endif %}</h2>
+  {% for post in current %}
+    <div class="unit-row">
+      {% if people %}<a href="{% url 'unit' post.unit_id %}">{{ post.unit.name }}</a>{% else %}<a href="{% url 'person' post.officer_id %}">{{ post.officer.name }} · {{ post.officer.designation }}</a>{% endif %}
+      <strong>{{ post.get_duty_display }}</strong>
+      <span class="text-sm">{{ post.started|date:"d M Y" }}</span>
+    </div>
+  {% empty %}<p>No current assignments.</p>{% endfor %}
+  {% if posting and item.active %}
+    <form class="filters mt-5" method="post" action="{% url 'post' item.pk %}">
+      {% csrf_token %}{{ posting.as_div }}<button class="primary">{% if current %}Transfer or change duty{% else %}Assign posting{% endif %}</button>
+    </form>
+    <p class="text-sm text-[var(--muted)] mt-2">Changing the unit or duty ends the previous posting immediately.</p>
+    {% for post in current %}<form method="post" class="mt-4" action="{% url 'end-posting' item.pk post.pk %}">{% csrf_token %}<button>End posting</button></form>{% endfor %}
+  {% elif not people and request.access.manage_units and item.active %}
+    <div class="links mt-4"><a href="{% url 'roster' %}">Choose an officer to assign</a></div>
+  {% endif %}
+</section>
+{% if history %}
+<section class="panel mt-5">
+  <h2 class="font-semibold text-xl mb-3">Posting history</h2>
+  {% for post in history %}
+    <div class="account-row">
+      <div><strong>{% if people %}{{ post.unit_label }}{% else %}{{ post.officer }}{% endif %}</strong> · {{ post.get_duty_display }}
+        <p class="text-sm text-[var(--muted)]">{{ post.started|date:"d M Y H:i T" }} – {{ post.ended|date:"d M Y H:i T" }}</p>
+      </div>
+      <span class="text-sm">Assigned by {{ post.assigned_by.username|default:"Demo setup" }}</span>
+    </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

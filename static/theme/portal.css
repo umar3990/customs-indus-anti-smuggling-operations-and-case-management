@@ -71,3 +71,10 @@
 .context-grid dd {color:var(--muted)}
 .context-grid input[type=checkbox] {width:20px;height:20px;vertical-align:middle;accent-color:var(--action)}
 .context-grid label:has(input[type=checkbox]) {display:flex;gap:10px;align-items:center;min-height:44px}
+.unit-row {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,auto); align-items:center; gap:16px; border-top:1px solid var(--line); padding:16px 0}
+.workspace .network-form select,.workspace .filters select,.workspace input[type=file] {max-width:100%;margin-left:0}
+.workspace .network-form select {width:100%}
+.workspace .filters>div {min-width:0;max-width:100%}
+@media(max-width:620px) {
+  .unit-row {grid-template-columns:1fr;justify-items:start;gap:6px}
+}

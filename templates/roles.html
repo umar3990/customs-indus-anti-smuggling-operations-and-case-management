@@ -4,7 +4,7 @@
 <div class="context-grid">
   <section class="panel">
     <h2 class="text-xl font-semibold">{% if target %}{{ target.username }}{% elif editing %}Edit role{% else %}Create role{% endif %}</h2>
-    <p class="text-sm text-[var(--muted)] mt-2">{% if target %}The office label is for display only. Clear all roles to remove delegated access.{% else %}Each selected permission grants read access across the Collectorate.{% endif %}</p>
+    <p class="text-sm text-[var(--muted)] mt-2">{% if target %}The office label is for display only. Clear all roles to remove delegated access.{% else %}These permissions apply across the Collectorate. Management includes transfers and account links.{% endif %}</p>
     <form class="space-y-4 mt-5" method="post">
       {% csrf_token %}
       {{ form.as_div }}
@@ -23,7 +23,7 @@
       <h2 class="text-xl font-semibold">Configured roles</h2>
       <ul class="mt-4">{% for role in roles %}
         <li class="account-row"><a href="{% url 'role' role.pk %}">{{ role }}</a>
-          <span class="text-sm">{% if role.directory_read %}Officer directory {% endif %}{% if role.audit_read %}Activity log{% elif not role.directory_read %}No grants{% endif %}</span>
+          <span class="text-sm">{% if role.directory_read %}Officer directory {% endif %}{% if role.audit_read %}Activity log{% endif %}{% if role.network_read %} · View organization{% endif %}{% if role.network_manage %} · Manage organization{% endif %}{% if not role.audit_read and not role.directory_read and not role.network_read and not role.network_manage %}No grants{% endif %}</span>
         </li>
       {% empty %}<li>Create a role here, then open an officer’s account and select Assign access.</li>{% endfor %}</ul>
     {% endif %}

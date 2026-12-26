@@ -28,6 +28,10 @@ class Role(models.Model):
     name = models.CharField(max_length=80, unique=True)
     directory_read = models.BooleanField("View officer directory", default=False)
     audit_read = models.BooleanField("View activity log", default=False)
+    network_read = models.BooleanField("View all offices and personnel", default=False)
+    network_manage = models.BooleanField(
+        "Manage all offices, personnel and postings", default=False
+    )
 
     def __str__(self):
         return self.name

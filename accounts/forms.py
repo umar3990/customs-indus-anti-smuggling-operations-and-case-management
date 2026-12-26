@@ -41,7 +41,7 @@ class ResetPasswordForm(SetPasswordForm):
 class RoleForm(forms.ModelForm):
     class Meta:
         model = Role
-        fields = ("name", "directory_read", "audit_read")
+        fields = ("name", "directory_read", "audit_read", "network_read", "network_manage")
 
 
 class AssignmentForm(forms.ModelForm):

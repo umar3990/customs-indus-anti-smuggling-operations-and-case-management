@@ -5,6 +5,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.cache import add_never_cache_headers
 
+from organization.models import Officer, Posting
+
 from .access import Access
 from .models import AccessState, record
 
@@ -27,8 +29,21 @@ def session_policy(get_response):
         else:
             request.session["last_activity"] = now
             request.temporary_password = state.temporary
+            officer = Officer.objects.filter(account_id=request.user.pk).first()
+            posting = None
+            office = state.office
+            if officer:
+                office = ""
+                if officer.active:
+                    posting = (
+                        Posting.objects.select_related("unit")
+                        .filter(officer=officer, ended=None, unit__active=True)
+                        .first()
+                    )
+                    if posting:
+                        office = posting.unit.name
             request.access = Access(
-                request.user.is_superuser, state.office, tuple(state.roles.order_by("name"))
+                request.user.is_superuser, office, tuple(state.roles.order_by("name")), posting
             )
             actor = request.user
             response = get_response(request)

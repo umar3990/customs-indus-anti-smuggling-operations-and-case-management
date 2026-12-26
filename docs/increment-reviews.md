@@ -107,3 +107,16 @@ Owner approved moving I03, I04 and I05 to the live demo following the batch revi
 ### I05a-R01
 
 26 December 2026 · Local working tree based on 6633c22. [Criteria and cases](I05a.md). 20 focused PostgreSQL tests passed. Verified the generated key pair and three temporary passwords against the encrypted hashes locally. Private files excluded. Render deployment and owner confirmation pending.
+
+### I06-I11-R01
+
+27 December 2026 · Local working tree based on 228caa7 · [Requirements, sources and tests](I06-I11.md). Owner decision pending for I06, I07, I08, I09, I10 and I11.
+
+1. As review.manager open Organization, follow HQ to the North region and River sub-office. Open River Gate to inspect personnel. Add a unit. Reject cyclic parentage.
+2. Open Personnel. Use the CSV template, preview a missing office, correct it and import twice. Inspect the unchanged rows.
+3. Link an ordinary fictional account to a team member. Open that account in a separate session. Transfer the member to Valley Road and retry the River Gate link. Verify historical periods as manager. End a posting before allocating a replacement station lead.
+4. Deactivate an unused facility, verify posting options and preserve old history.
+
+[Backend](../tests/test_organization.py) and [browser checks](../tests/accounts.spec.js) exercise isolated synthetic data. Render, real tablets and departmental validation remain open. No live official station records imported.
+
+Local results — 16 distinct backend tests passed across the focused runs, including six organization cases. Two Chromium workflows passed at 360 and 1280 pixels with accessibility checks. Both migrations and fictional setup succeeded locally. Lint and formatting passed.

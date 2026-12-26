@@ -1,0 +1,54 @@
+{% extends "workspace.html" %}
+{% block workspace %}
+<div class="links justify-between mb-5">
+  <h1>{{ title }}</h1>
+  {% if request.access.manage_units %}
+    <div class="links">
+      {% if people %}
+        <a href="{% url 'roster-import' %}">Import CSV</a>
+        <a class="primary" href="{% url 'person-create' %}">Add officer</a>
+      {% else %}
+        <a class="primary" href="{% url 'unit-create' %}">Add unit</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+<section class="panel" aria-label="{{ title }}">
+  <form class="filters">
+    <div class="grow"><label for="q">Name or ID</label><input type="text" id="q" name="q" value="{{ q }}" maxlength="100"></div>
+    {% if not people %}
+      <div><label for="kind">Type</label><select id="kind" name="kind">
+        <option value="">All units</option>
+        {% for code,label in kinds %}<option value="{{ code }}" {% if kind == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></div>
+    {% endif %}
+    {% if request.access.all_units %}
+      <div><label for="status-filter">Status</label><select id="status-filter" name="status">
+        <option value="">All statuses</option>
+        <option value="active" {% if status == "active" %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if status == "inactive" %}selected{% endif %}>Inactive</option>
+      </select></div>
+    {% endif %}
+    <button class="primary">Search</button>
+    <a href="{{ request.path }}">Clear</a>
+  </form>
+  <p class="my-5 text-sm text-[var(--muted)]">{{ page.paginator.count }} record{{ page.paginator.count|pluralize }} · {% if request.access.all_units %}Collectorate{% else %}Your assigned area{% endif %}</p>
+  {% for item in page %}
+    <div class="unit-row">
+      <div><a href="{% if people %}{% url 'person' item.pk %}{% else %}{% url 'unit' item.pk %}{% endif %}">{{ item.name }}</a>
+        <p class="text-sm text-[var(--muted)]">{{ item.code }} · {% if people %}{{ item.designation }}{% else %}{{ item.get_kind_display }}{% endif %}</p>
+      </div>
+      <div class="text-sm">
+        {% if people %}{% with post=item.current %}{{ post.unit.name|default:"Unassigned" }}{% if post %} · {{ post.get_duty_display }}{% endif %}{% endwith %}
+        {% else %}{{ item.parent.name|default:"Headquarters" }} · {{ item.team }} assigned{% endif %}
+      </div>
+      {% if item.active %}<span class="badge ok">Active</span>{% else %}<span class="badge stop">Inactive</span>{% endif %}
+    </div>
+  {% empty %}<p>No matching records.</p>{% endfor %}
+  {% if page.has_other_pages %}<nav class="links mt-4" aria-label="Results">
+    {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">Previous</a>{% endif %}
+    Page {{ page.number }} of {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Next</a>{% endif %}
+  </nav>{% endif %}
+</section>
+{% endblock %}

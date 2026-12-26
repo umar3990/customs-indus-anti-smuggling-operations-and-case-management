@@ -63,3 +63,6 @@ if __name__ == "__main__":
             from config.provision import provision
 
             provision(secret)
+            from organization.demo import seed
+
+            seed()

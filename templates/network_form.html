@@ -1,0 +1,13 @@
+{% extends "workspace.html" %}
+{% block workspace %}
+<section class="panel account-editor network-form">
+  <h1>{{ title }}</h1>
+  <form method="post" class="space-y-4 mt-5">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <div class="links"><button class="primary">Save record</button>
+      <a href="{% if people %}{% url 'roster' %}{% else %}{% url 'network' %}{% endif %}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

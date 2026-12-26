@@ -95,3 +95,36 @@ for (const width of [768,1280]) {
     await page.getByRole('button',{name:'Sign out'}).click();
   });
 }
+
+for (const [width, mode] of [[360,'light'],[1280,'dark']]) {
+  test('organization and roster ' + mode, async ({page},info) => {
+    test.setTimeout(60000);
+    await page.setViewportSize({width,height:880});
+    await page.emulateMedia({colorScheme:mode});
+    await login(page,process.env.I02_USER || 'review.manager',process.env.I02_PASSWORD);
+    await page.getByRole('link',{name:'Organization',exact:true}).click();
+    await inspect(page,info,'organization');
+    await page.getByRole('link',{name:'Add unit'}).click();
+    const id = randomBytes(4).toString('hex').toUpperCase();
+    await page.locator('#id_code').fill('HQ-'+id);
+    await page.locator('#id_name').fill('Review office '+id);
+    await page.locator('#id_kind').selectOption('HQ');
+    await page.getByRole('button',{name:'Save record'}).click();
+    await expect(page.getByRole('heading',{name:'Review office '+id})).toBeVisible();
+    await page.getByRole('link',{name:'Personnel',exact:true}).click();
+    await page.getByRole('link',{name:'Import CSV'}).click();
+    await page.locator('#id_roster').setInputFiles({
+      name:'sample.csv',mimeType:'text/csv',
+      buffer:Buffer.from('employee_id,name,designation,office_code\nO-'+id+',Officer '+id+',Inspector,HQ-'+id+'\n')
+    });
+    await page.getByRole('button',{name:'Preview import'}).click();
+    await inspect(page,info,'preview');
+    await page.getByRole('button',{name:'Confirm import'}).click();
+    await page.getByLabel('Name or ID').fill('O-'+id);
+    await page.getByRole('button',{name:'Search'}).click();
+    await page.getByRole('link',{name:'Officer '+id}).click();
+    await expect(page.getByText('Team member',{exact:true}).first()).toBeVisible();
+    await inspect(page,info,'officer');
+    await page.getByRole('button',{name:'Sign out'}).click();
+  });
+}

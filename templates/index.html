@@ -7,6 +7,7 @@
   <dl class="context-grid mt-5">
     <div><dt>Office</dt><dd>{{ request.access.office|default:"Unassigned" }}</dd></div>
     <div><dt>Roles</dt><dd>{% if request.access.technical %}Technical administrator{% else %}{{ request.access.roles|join:", "|default:"Unassigned" }}{% endif %}</dd></div>
+    {% if request.access.posting %}<div><dt>Current duty</dt><dd>{{ request.access.posting.get_duty_display }}</dd></div>{% endif %}
   </dl>
   <div class="links mt-6">
     <a href="{% url 'password' %}">Change password</a>
