@@ -26,3 +26,9 @@ static/build/
 staticfiles/
 media/
 test-results/
+
+.ruff_cache/
+.coverage
+htmlcov/
+playwright-report/
+*.log

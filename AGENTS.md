@@ -23,3 +23,5 @@
 For missing document formats, consult applicable official FBR publications and departmental instructions. Follow the [format inventory](docs/document-formats.md). Label assumptions as drafts and use synthetic data only.
 
 Use shared theme variables from `static/theme/tokens.css` for new UI. Keep configurable presentation settings centralized. Follow [theme guidance](docs/design-system.md) and test both modes when changing shared components.
+
+Follow [development conventions](CONTRIBUTING.md) and the [configuration reference](docs/configuration.md). Keep deployment settings, domain constants and editable business rules separate.

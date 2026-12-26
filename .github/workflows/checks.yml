@@ -1,0 +1,52 @@
+name: Project checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: starter
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d starter"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      APP_ENV: test
+      DATABASE_URL: postgresql://postgres:local-ci-only@127.0.0.1:5432/starter
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install tools and generate disposable Django key
+        run: |
+          echo "SECRET_KEY=$(openssl rand -hex 40)" >> "$GITHUB_ENV"
+          python -m pip install -r requirements-dev.txt
+          python -m pip check
+          npm ci
+          npx playwright install --with-deps chromium
+      - run: make check
+      - name: Exercise the starter and design preview
+        run: |
+          python manage.py migrate --noinput
+          python manage.py collectstatic --noinput
+          gunicorn config.wsgi:application --bind 127.0.0.1:8000 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/health/
+          npx playwright test tests/browser.spec.js tests/design.spec.js

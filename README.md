@@ -34,3 +34,7 @@ With the legacy Compose executable, replace `docker compose` with `docker-compos
 - [Asset handling](Assets/README.md)
 
 - [Design system v1](docs/design-system.md) and [interactive preview](docs/design-preview.html)
+
+## Engineering standards
+
+Read the [contribution guide](CONTRIBUTING.md) and [environment reference](docs/configuration.md). Run `make check` from an activated development environment.

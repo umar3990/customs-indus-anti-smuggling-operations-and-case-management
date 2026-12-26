@@ -11,6 +11,8 @@ services:
     dockerCommand: >-
       /bin/sh -c 'python manage.py migrate --noinput && exec gunicorn config.wsgi:application --bind "0.0.0.0:${PORT:-10000}"'
     envVars:
+      - key: APP_ENV
+        value: demo
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL

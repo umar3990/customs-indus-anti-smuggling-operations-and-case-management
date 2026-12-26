@@ -57,3 +57,7 @@ For implementation changes, run relevant tests and broader checks where availabl
 ## Design preview
 
 See the [theme system](design-system.md) for reusable assets, configuration and browser tests.
+
+## Repeatable checks
+
+After installing dependencies and exporting [environment settings](configuration.md), run `make check` for Python lint, formatting, frontend build, Django checks, migration drift and backend tests. Run `make format` to apply Python formatting. With the starter running locally, run `npx playwright test tests/browser.spec.js tests/design.spec.js` for the complete browser suite.
