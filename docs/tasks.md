@@ -38,6 +38,6 @@ At review, record owner, evidence, failed checks and next action. Keep untested 
 
 ## Existing Render service
 
-- Requirement — Deploy checked main revisions against the existing PostgreSQL database using one web instance.
-- Acceptance — Apply pending migrations before serving, preserve records on restart and block startup on migration failure.
-- Tests — [Release checks](render-setup.md#release-checks) with disposable PostgreSQL, followed by owner verification on Render.
+- Requirement — Deploy main revisions immediately on push against the existing PostgreSQL database using one web instance.
+- Acceptance — Run lightweight checks independently of deploys and retain full pull request and manual review coverage. Apply pending migrations before serving, preserve records on restart and block startup on migration failure.
+- Tests — Verify the [trigger split](increment-reviews.md#fast-deployment) and run [release checks](render-setup.md#release-checks) at review. Compare Render Events with the pushed revision.

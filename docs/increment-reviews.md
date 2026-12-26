@@ -51,3 +51,7 @@ Repeat the sign-in and sign-out sequence above. Verify both emblems, the indepen
 ## Render automation verification
 
 Separate infrastructure work for the [existing service](render-setup.md#release-checks). Local verification passed 24 backend tests and 18 browser checks against a Docker image with disposable PostgreSQL 16. Startup failed as expected without database access. A fresh schema migrated and the test login survived restart. Compose configuration and Git whitespace checks passed. The tested image included a redundant copy of the same logos removed from the final Dockerfile. A separate clean rebuild was stopped during slow dependency downloads. Hosted sync, live health and owner review remain pending. No feature acceptance inferred.
+
+## Fast deployment
+
+2026-12-26 — Owner approved [immediate demo deployment](decisions/0002-demo-deploys.md). Local YAML comparisons against 43bd18c verified the push, pull request and manual triggers, unchanged full verification steps and unchanged Render settings except the deployment trigger. Ruff 0.14.10 passed lint and formatting. See [release checks](render-setup.md#release-checks) for hosted verification. No feature confirmation implied.

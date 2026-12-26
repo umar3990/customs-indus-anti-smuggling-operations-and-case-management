@@ -5,3 +5,4 @@ For a choice that will affect future work, copy the [decision template](../templ
 ## Records
 
 - [0001 — Collector demonstration architecture](0001-demo-architecture.md) (stack accepted for setup, workflow proposals pending)
+- [0002 — Deploy the demo on commits to main](0002-demo-deploys.md) (accepted)
