@@ -1,30 +1,55 @@
 const { test, expect } = require('@playwright/test');
 
-test('starter serves local assets and connects to the database', async ({ page }) => {
-  await page.goto('http://127.0.0.1:8000/');
-  await expect(page.locator('#status')).toHaveText('Ready');
+const home = process.env.TEST_BASE_URL || 'http://127.0.0.1:8000/';
+
+test('public readiness and authenticated session lifecycle', async ({ page, request }) => {
+  expect(await (await request.get(home + 'health/')).text()).toBe('Ready');
+  await page.goto(home);
+  await expect(page).toHaveURL(/login\/\?next=/);
+  await page.getByLabel('Username').fill(process.env.I01_USER || 'demo-reviewer');
+  await page.getByLabel('Password', {exact:true}).fill(process.env.I01_PASSWORD);
+  await page.getByLabel('Password', {exact:true}).press('Enter');
+  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await checkIdentity(page);
   expect(await page.evaluate(() => typeof window.Chart)).toBe('function');
-  await expect(page.locator('body')).toHaveCSS('display', 'grid');
-  await page.getByRole('link', { name: 'Open administration' }).click();
-  await expect(page.locator('#id_username')).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('button', {name: 'Sign in'})).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('button', {name: 'Sign in'})).toBeVisible();
+  await page.goto(home);
+  await expect(page).toHaveURL(/login\/\?next=/);
 });
 
-for (const mode of ['light', 'dark']) {
-  test('shared Django theme in ' + mode, async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 800 });
-    await page.goto('http://127.0.0.1:8000/');
-    await page.selectOption('#theme', mode);
-    await page.locator('summary').click();
-    const color = mode === 'dark' ? '#9bceff' : '#19497c';
-    await page.locator('[name=action]').fill(color);
-    await expect(page.locator('#feedback')).toContainText('Saved');
-    await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
-    const failures = await page.evaluate(async () => (await axe.run(document)).violations.map(v => v.id));
-    expect(failures).toEqual([]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+async function checkIdentity(page) {
+  await expect(page.getByText('Customs Indus', {exact:true})).toBeVisible();
+  await expect(page.locator('body')).toContainText('Independent demonstration');
+  await expect(page.locator('#colors, #status, input[type=color]')).toHaveCount(0);
+  for (const name of ['FBR', 'Pakistan Customs']) {
+    const logo = page.getByRole('img', {name, exact:true});
+    await expect(logo).toBeVisible();
+    expect(await logo.evaluate(el => el.naturalWidth)).toBeGreaterThan(0);
+  }
+}
+
+for (const width of [360, 1280]) for (const mode of ['light', 'dark']) {
+  test('sign-in ' + mode + ' at ' + width, async ({ page }, info) => {
+    await page.setViewportSize({width, height:800});
+    await page.emulateMedia({colorScheme: mode === 'light' ? 'dark' : 'light'});
+    await page.goto(home);
+    await page.getByRole('button', {name:'Use ' + mode + ' mode'}).click();
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
-    await expect(page.locator('a.primary')).toHaveCSS('background-color',
-      mode === 'dark' ? 'rgb(155, 206, 255)' : 'rgb(25, 73, 124)');
+    await checkIdentity(page);
+    await page.screenshot({path:info.outputPath('entry.png'), fullPage:true});
+    const password = page.getByLabel('Password', {exact:true});
+    await expect(password).toHaveAttribute('type','password');
+    await page.getByRole('button',{name:'Show password'}).press('Enter');
+    await expect(password).toHaveAttribute('type','text');
+    await page.getByRole('button',{name:'Hide password'}).press('Space');
+    await expect(password).toHaveAttribute('type','password');
+    await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+    expect(await page.evaluate(async () => (await axe.run(document)).violations.map(v => v.id))).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
   });
 }

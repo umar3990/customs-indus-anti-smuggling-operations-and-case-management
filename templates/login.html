@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Customs Indus{% endblock %}
+{% block content %}
+<section class="panel" aria-labelledby="login-title">
+  <h1 class="text-3xl font-semibold tracking-tight" id="login-title">Sign in</h1>
+  <p class="mt-2 text-[var(--muted)]">Use a fictional account only. Never enter government credentials.</p>
+  <form class="mt-6 space-y-5" method="post" action="{% url 'login' %}">
+    {% csrf_token %}
+    {% if form.errors %}
+      <p class="badge stop" role="alert">Sign-in failed. Check your username and password.</p>
+    {% endif %}
+    {% for field in form %}
+      <div>
+        <label class="block font-semibold mb-2" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        <div class="relative">
+          {{ field }}
+          {% if field.name == "password" %}
+            <button type="button" id="reveal" class="icon" aria-label="Show password" hidden>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+                <path class="slash" d="M3 3L21 21"/>
+              </svg>
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="primary w-full" type="submit">Sign in</button>
+  </form>
+  <p class="text-center text-sm mt-5 text-[var(--muted)]">Authorized access only</p>
+</section>
+{% endblock %}

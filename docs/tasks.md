@@ -1,14 +1,14 @@
 # Planning and delivery register
 
-**Planning only.** The [master development plan v2](master-development-plan.md) is ready for review. Await explicit approval before implementation. All rows below are targets, not completed features.
+Only I01 has been authorized for feature work. See the [master development plan](master-development-plan.md) for scope.
 
 Use the [increment tracker](increments.md) for individual steps, the [traceability index](traceability.md) for dependencies by area and the [review log](increment-reviews.md) for decisions. This table summarizes areas only. Keep partial results visible until every required working step is confirmed. Report preview acceptance separately.
 
-**I00 · Planned.** Requirements validation precedes I01. See the [readiness checklist](increments.md). No implementation is authorized.
+**I00 · Open.** I01 was selected first. The wider [readiness checklist](increments.md) remains outstanding.
 
 | Area | Status | Acceptance scenarios | Evidence / gap |
 |---|---|---|---|
-| M01 Access | Planned | T13 | Pending |
+| M01 Access | Partial | T13 | [I01 review](increment-reviews.md#i01-r02) pending. Later steps planned. |
 | M02 Headquarters | Planned | T07, T14 | Pending |
 | M03 Directory | Planned | T01, T14 and reassignment | Pending |
 | M04 Registration | Planned | T01–T05 | Pending |

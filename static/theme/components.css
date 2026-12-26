@@ -19,3 +19,12 @@ input[type=color] {width:86px;height:var(--target);background:var(--surface);bor
 a.primary {display:inline-flex;align-items:center;padding:10px 16px;min-height:var(--target);border-radius:7px;font-weight:600}
 #colors {display:flex;flex-wrap:wrap;gap:16px;align-items:center}
 @media print {label:has(#theme) {display:none}}
+.panel input:is([type=text], [type=password]) {
+  width:100%;
+  padding:10px 12px;
+  min-height:var(--target);
+  color:var(--ink);
+  background:var(--surface);
+  border:1px solid var(--control);
+  border-radius:7px;
+}

@@ -37,4 +37,6 @@ For missing document formats, consult applicable official FBR publications and d
 
 Use shared theme variables from `static/theme/tokens.css` for new UI. Keep configurable presentation settings centralized. Follow [theme guidance](docs/design-system.md) and test both modes when changing shared components.
 
+For every user-facing increment follow the [Customs Indus identity](docs/design-system.md). Use officer-facing language and the supplied emblems. Keep palette editing in the design preview and infrastructure diagnostics off user screens. Retain the independent-use notice and never request government credentials. Inspect desktop and mobile in both modes before review.
+
 Follow [development conventions](CONTRIBUTING.md) and the [configuration reference](docs/configuration.md). Keep deployment settings, domain constants and editable business rules separate.

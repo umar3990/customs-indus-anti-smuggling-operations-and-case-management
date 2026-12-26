@@ -27,3 +27,23 @@ Use a stable heading such as `### I01-R01`. Its tracker link is `[I01-R01](incre
 | Next action | Named ID and the precise follow-up |
 
 ## Review history
+
+### I01-R01
+
+26 December 2026 · Local working tree based on 5f7a4c2 · PostgreSQL 16 and Chromium · Owner decision pending.
+
+[Requirements, source and tests](I01.md) · Blueprint module 1 · T13 prerequisite only.
+
+1. Open the workspace anonymously. Expect the demo sign-in form.
+2. Sign in with a fictional non-staff account and reload. Check the account name and database readiness.
+3. Sign out. Try Back and the saved workspace link. Both must require sign-in again.
+
+TC01–TC05 passed locally. [Backend checks](../tests/test_login.py) covered inactive and invalid credentials, CSRF, redirects and old-session rejection. [Browser checks](../tests/browser.spec.js) covered sign-in, refresh, logout, Back and theme accessibility. Full runs passed 24 Python and 16 browser tests. A local WeasyPrint dependency warning was unrelated to authentication. No hosted or physical-device test. Account management, operational access scopes and audit history remain separate increments.
+
+### I01-R02
+
+26 December 2026 · Local working tree based on 5f7a4c2 · Owner approved the visual direction. Functional sign-off remains pending. Supersedes R01.
+
+Repeat the sign-in and sign-out sequence above. Verify both emblems, the independent-use notice and the account name. Readiness is now checked separately at /health/. Toggle light and dark mode, reload and check password reveal with the keyboard. Neither screen should offer palette editing.
+
+[TC01–TC06](I01.md) passed locally with 24 Python and 18 Chromium tests. Visually reviewed sign-in at 360 and 1280 pixels in both modes. Hosted and physical-device checks remain open.

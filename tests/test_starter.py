@@ -9,7 +9,7 @@ from weasyprint import HTML
 @pytest.mark.django_db
 def test_status(client):
     assert client.get("/health/").content == b"Ready"
-    assert client.get("/").status_code == 200
+    assert client.get("/").url == "/login/?next=/"
     assert client.get("/admin/").status_code == 302
 
 

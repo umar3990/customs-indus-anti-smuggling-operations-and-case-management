@@ -15,7 +15,7 @@ Lead with a question the system must answer. **When a station dispatches 24 cart
 
 The [master requirements blueprint](../Assets/customs-indus-master-requirements-and-system-blueprint.md) remains the functional baseline. This plan governs presentation scope, sequencing and acceptance. It supersedes earlier schedule estimates and presentation classifications. All 39 modules in blueprint §27 remain traceable below. The [research inventory](development-plan.md) and [Collector acceptance guide](collector-acceptance.md) support this plan.
 
-**No implementation is authorized by this document.** Await explicit approval before changing application code, applying migrations, importing data, deploying or starting business development. The generic starter and design system exist. None of the following business capabilities is accepted as delivered.
+**No implementation is authorized by this document.** Separate owner instructions govern active increments. See [current status](status.md). Await explicit approval before changing application code, applying migrations, importing data, deploying or starting business development. The generic starter and design system exist. None of the following business capabilities is accepted as delivered.
 
 ### Presentation commitments
 
@@ -131,6 +131,8 @@ Use the agreed [Django and PostgreSQL architecture](decisions/0001-demo-architec
 | Custody | Group by item, unit, facility and location. Keep in-transit, observed, disputed and available quantities separate. Do not total unlike units |
 | Financial figures | Separate estimated value, assessed value, winning bid and recorded payment. Label source, currency and period |
 | Exceptions | Show assigned unresolved discrepancies, restricted actions, pending approvals, expiring items and overdue tasks. Each count opens the same permission-filtered list |
+
+**Customs Indus identity across increments.** Follow the [Collectorate design conventions](design-system.md). Use the supplied FBR and Pakistan Customs emblems, concise officer-facing instructions and a compact mode switch. Keep palette editing in the design preview and technical diagnostics outside operational pages. Verify the independent-use notice, legibility and task flow on mobile and desktop in both modes.
 
 Use [design system v1](design-system.md), shared light/dark controls, desktop and tablet layouts, readable status labels and keyboard navigation. Use one case workspace with tabs for summary, goods, people, evidence, custody, proceedings, outcomes and history. Provide search, typed ID fallback, drafts and printable outputs. Keep current role, station, filters, freshness and demonstration status visible.
 

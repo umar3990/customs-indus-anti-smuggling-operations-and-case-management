@@ -45,6 +45,8 @@ jobs:
         run: |
           python manage.py migrate --noinput
           python manage.py collectstatic --noinput
+          export I01_PASSWORD="$(openssl rand -hex 24)"
+          python manage.py shell -c 'import os; from django.contrib.auth import get_user_model; get_user_model().objects.create_user("demo-reviewer", password=os.environ["I01_PASSWORD"])'
           gunicorn config.wsgi:application --bind 127.0.0.1:8000 &
           server=$!
           trap 'kill "$server" || true' EXIT

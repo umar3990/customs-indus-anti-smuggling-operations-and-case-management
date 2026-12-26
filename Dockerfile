@@ -5,6 +5,7 @@ RUN npm ci
 COPY tailwind.config.js ./
 COPY static/app.css static/
 COPY static/theme/ static/theme/
+COPY ["Assets/FBR Pakistan Glossy Emblem.png", "Assets/pakistan-customs-logo.png", "Assets/"]
 COPY templates/ templates/
 RUN npm run build
 

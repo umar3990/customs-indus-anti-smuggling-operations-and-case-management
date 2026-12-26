@@ -1,12 +1,7 @@
 # Current status
 
-**Planning only.** Review the [master development plan v2](master-development-plan.md) and [readiness register](tasks.md). Monday, 28 December 2026 is the presentation target. No implementation, deployment or scope reduction is authorized by the plan.
+[I01 — sign in and sign out](I01.md) is ready for [owner review](increment-reviews.md#i01-r02). Only I01 was authorized. I00 remains open. Hosted verification remains pending.
 
-The generic starter and design system exist. The public reference pack is for review only. No business modules are accepted as delivered. The interrupted prototype was set aside and its local test database stopped. Use an isolated clean database for future verification after approval.
+[Tracker](increments.md) · 0/66 working targets confirmed, 0/5 preview and future explanations confirmed, 0/3 readiness checks confirmed. [Scope index](traceability.md) · [Area summary](tasks.md).
 
-## Incremental review
-
-- [Tracker](increments.md) · 11 checkpoints, 74 increments. No active work or pending acceptance decision.
-- Confirmed working targets **0/66** · preview and future explanations **0/5** · readiness checks **0/3**.
-- Next proposed step is [I00 — requirements validation and readiness](increments.md), pending authorization and outside the 74 delivery IDs. The first implementation unit is [I01 — sign in and sign out](increments.md#I01). Confirm protected access, successful sign-in and denial after logout.
-- [Scope index](traceability.md) · [Review history](increment-reviews.md). Update the counts from tracker rows after every decision.
+The independent demonstration uses a clean local PostgreSQL database. The earlier operational prototype remains set aside. No official source data has been activated.

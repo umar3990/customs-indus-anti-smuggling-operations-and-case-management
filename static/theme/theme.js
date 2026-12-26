@@ -2,7 +2,8 @@
 window.Theme = (() => {
   const root = document.documentElement;
   const system = matchMedia('(prefers-color-scheme: dark)');
-  const storageKey = 'ui.theme.v1';
+  const preview = document.documentElement.hasAttribute('data-design-preview');
+  const storageKey = preview ? 'ui.theme.v1' : 'indus.mode.v1';
   const modes = ['system', 'light', 'dark'];
   const fields = Object.freeze({
     brand:'Header', gold:'Accent', action:'Primary action',
@@ -32,7 +33,7 @@ window.Theme = (() => {
   try {
     const stored = JSON.parse(localStorage.getItem(storageKey));
     if (modes.includes(stored?.mode)) settings.mode = stored.mode;
-    for (const mode of ['light','dark']) {
+    if (preview) for (const mode of ['light','dark']) {
       for (const key of Object.keys(fields)) {
         const value = stored?.[mode]?.[key];
         if (typeof value === 'string' && hex.test(value)) settings[mode][key] = value;
@@ -78,6 +79,7 @@ window.Theme = (() => {
       return save();
     },
     update(key,value) {
+      if (!preview) return 'Palette editing is available in the design preview.';
       if (!Object.hasOwn(fields,key) || !hex.test(value)) return 'Invalid color.';
       if (!valid({...base,...settings[active],[key]:value})) {
         return 'Insufficient contrast. Previous color retained.';

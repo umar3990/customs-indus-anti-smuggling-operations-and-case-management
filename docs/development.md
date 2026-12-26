@@ -20,7 +20,7 @@ npx playwright install chromium
 python manage.py runserver 127.0.0.1:8000 --noreload
 ```
 
-From another activated terminal run `npx playwright test tests/browser.spec.js`. The smoke test checks HTMX database status, CSS, Chart.js and admin login navigation. Rebuild and collect static files after changing frontend sources. The document test exercises PDF, QR and barcode rendering.
+For browser tests use a disposable non-staff account on that local database. Set I01_USER to its username and I01_PASSWORD to its temporary password in the test environment. Never use real credentials. From another activated terminal run `npx playwright test tests/browser.spec.js`. The smoke test checks public readiness, branding, theme persistence, keyboard password reveal, accessibility, Chart.js and sign-in, session and sign-out behavior. Rebuild and collect static files after changing frontend sources. The document test exercises PDF, QR and barcode rendering.
 
 Dependency inputs live in the .in files. Refresh pins using uv with Python 3.12.
 

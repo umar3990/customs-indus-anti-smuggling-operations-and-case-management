@@ -6,7 +6,7 @@ The [Blueprint](../render.yaml) creates the web service and PostgreSQL database 
 2. Click **New → Blueprint**. Connect GitHub if asked. Grant access only to **umar3990/customs-indus-anti-smuggling-operations-and-case-management** and select that repository.
 3. Name the Blueprint **customs-indus-demo**, select **main** and keep **render.yaml** at the repository root. Leave automatic sync enabled.
 4. Review the proposed changes. Expect **one Free Docker web service and one Free PostgreSQL database**, both in Singapore. If Render proposes a charge or changes to an existing resource, stop and review. Otherwise click **Deploy Blueprint**.
-5. When **customs-indus-demo** shows **Live**, open its HTTPS URL. Check that the starter shows **Database status · Ready**. Append **/health/** to the URL and confirm **Ready**. Bookmark the service URL.
+5. When **customs-indus-demo** shows **Live**, open its HTTPS URL. Expect the sign-in page. The Blueprint creates no user accounts. The local review account does not transfer to Render. Append **/health/** to the URL and confirm **Ready**. Bookmark the service URL.
 
 **Future updates** — Pushes to main deploy automatically. Local edits stay local until pushed. Check the service’s **Events** and **Logs** if a deploy fails. Share only redacted errors.
 

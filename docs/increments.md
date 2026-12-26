@@ -1,10 +1,10 @@
 # Incremental development tracker
 
-**Planning only.** This is the working breakdown of [master plan v2](master-development-plan.md). No business increment has been started or accepted. The existing generic starter is the prerequisite. IDs are stable. Never renumber them when work changes.
+**I01 authorized for local implementation and awaiting review.** See [master plan v2](master-development-plan.md). No later increment is authorized. The existing generic starter is the prerequisite. IDs are stable. Never renumber them when work changes.
 
 ## I00 — Requirements validation and readiness
 
-**Planned, pending authorization.** This preparation step precedes I01 and is tracked separately from the 74 delivery increments. No application code, data import or deployment is part of I00.
+**Open.** The owner selected I01 first. The wider readiness review remains pending and is tracked separately from the 74 delivery increments. No application code, data import or deployment is part of I00.
 
 Compare the detailed blueprint requirements with the [scope index](traceability.md). Record missing checks as child IDs under the existing parent, preserving the 74 IDs. Prioritize global search (§26), evidence integrity and restore (§§9, 31), permission administration and unusual access (§4), configurable locks (§13), station profiles (§5), repeated transfers (§29), document layouts (§23) and notification coverage (§24). Identify unresolved official rules and the owner decisions needed. Module counts alone do not demonstrate full coverage.
 
@@ -56,7 +56,7 @@ Each checkpoint is a convenient end-to-end review, not a separate release or tim
 
 | ID | Deliverable | Needs | Blueprint §27 | Scenario | Confirm by observing | Status | Evidence / decision |
 |---|---|---|---|---|---|---|---|
-| <a id="I01"></a>I01 | Sign in and sign out | Starter | 1 | T13 | Open a protected page anonymously, sign in as a fictional user, sign out and retry the saved link. Only the signed-in request succeeds. | Planned | — |
+| <a id="I01"></a>I01 | Sign in and sign out | Starter | 1 | T13 | Open a protected page anonymously, sign in as a fictional user, sign out and retry the saved link. Only the signed-in request succeeds. | Ready for review | [I01-R02](increment-reviews.md#i01-r02) |
 | <a id="I02"></a>I02 | Account and session controls | [I01](#I01) | 1 | T13 | Edit a profile, deactivate the account and confirm an existing session loses access. No public signup. | Planned | — |
 | <a id="I03"></a>I03 | Permission checks | [I01](#I01) | 2 | T13 | Give two users different grants. The unauthorized user sees neither the action nor a usable direct endpoint. | Planned | — |
 | <a id="I04"></a>I04 | Activity log | [I03](#I03) | 18 | T06, T13 | Record a successful change and denied attempt with actor and time. Ordinary users cannot rewrite the log. Exclude file contents and secrets. | Planned | — |

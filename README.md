@@ -21,7 +21,7 @@ docker compose up --build -d
 docker compose exec web python manage.py createsuperuser
 ```
 
-Open [localhost](http://127.0.0.1:8000/) and check for **Ready**. Use [administration](http://127.0.0.1:8000/admin/) with the account you created. Stop services with `docker compose down`. Named volumes retain database and media files.
+Open [localhost](http://127.0.0.1:8000/) and sign in with the account you created. Verify your username, then sign out. Check [readiness](http://127.0.0.1:8000/health/) separately. Use [administration](http://127.0.0.1:8000/admin/) with the account you created. Stop services with `docker compose down`. Named volumes retain database and media files.
 
 With the legacy Compose executable, replace `docker compose` with `docker-compose`.
 
