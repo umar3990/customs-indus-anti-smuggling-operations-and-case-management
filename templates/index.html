@@ -1,24 +1,16 @@
-{% extends "base.html" %}
-{% block content %}
+{% extends "workspace.html" %}
+{% block title %}Workspace · Customs Indus{% endblock %}
+{% block workspace %}
 <section class="panel">
-  <h1 class="break-words text-3xl font-semibold tracking-tight mb-4">Signed in as {{ user.get_username }}</h1>
-  <div class="flex flex-wrap gap-4">
-    <a class="underline" href="{% url 'profile' %}">My profile</a>
-    {% if user.is_superuser %}<a class="underline" href="{% url 'directory' %}">Account management</a>{% endif %}
-  </div>
-  <div class="mt-8 flex flex-wrap items-center gap-4">
-    <form method="post" action="{% url 'logout' %}">
-      {% csrf_token %}
-      <button class="primary" type="submit">Sign out</button>
-    </form>
-    {% if user.is_staff %}<a class="underline" href="{% url 'admin:index' %}">Open administration</a>{% endif %}
+  <p class="text-sm text-[var(--muted)]">Signed in as {{ user.get_username }}</p>
+  <h1 class="mt-1">My workspace</h1>
+  <dl class="context-grid mt-5">
+    <div><dt>Office</dt><dd>{{ request.access.office|default:"Unassigned" }}</dd></div>
+    <div><dt>Roles</dt><dd>{% if request.access.technical %}Technical administrator{% else %}{{ request.access.roles|join:", "|default:"Unassigned" }}{% endif %}</dd></div>
+  </dl>
+  <div class="links mt-6">
+    <a href="{% url 'password' %}">Change password</a>
+    {% if user.is_staff %}<a href="{% url 'admin:index' %}">Open administration</a>{% endif %}
   </div>
 </section>
-{% endblock %}
-{% block scripts %}
-  <script>
-    window.addEventListener("pageshow", event => {
-      if (event.persisted) window.location.reload();
-    });
-  </script>
 {% endblock %}

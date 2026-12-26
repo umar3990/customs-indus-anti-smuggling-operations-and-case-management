@@ -1,6 +1,6 @@
 # Increment review log
 
-**I01 confirmed.** The [tracker](increments.md) is the source of current status. Append a dated entry for each review attempt. Keep earlier attempts intact. Use only synthetic examples and sanitized evidence.
+**I01 and I02 confirmed. I03–I05 awaiting review.** The [tracker](increments.md) is the source of current status. Append a dated entry for each review attempt. Keep earlier attempts intact. Use only synthetic examples and sanitized evidence.
 
 ## Review procedure
 
@@ -87,3 +87,19 @@ Local release checks passed with 44 Python and 23 Chromium tests, including TC08
 ### I02 confirmation
 
 26 December 2026 · Owner explicitly approved I02 and authorized the GitHub main push for Render deployment following [release verification](#i02-release-verification). I03 remains planned.
+
+### I03-I05-R01
+
+26 December 2026 · Local changes based on ba03516 · [Requirements and cases](I03-I05.md) · Owner confirmation pending for each ID.
+
+1. I03 — As review.manager create a role granting directory viewing. Open Account management, select demo-reviewer, Assign access, enter a fictional office and select the role. In a second browser check the reader sees the directory without editing links. Revoke and refresh.
+2. I04 — As the reader request /roles/. Expect 403. As administrator review Activity log for the denied action and successful access changes. Database triggers reject update and delete. Infrastructure administrators and database backups remain a separate trust boundary.
+3. I05 — Check identity, office, role, navigation, independent-use notice and theme after reload.
+
+[Backend coverage](../tests/test_access.py) includes immediate revocation, access restrictions, attribution, sensitive input exclusion and append-only protection. Migration 0002 adds role and activity tables and the PostgreSQL trigger. Preserve event history on rollback. No operational permissions or office data seeded.
+
+TC1–TC4 passed locally. 25 focused backend and 12 Chromium checks passed, including tablet and desktop workspace tests, both themes and the idle connection regression. Lint and migration checks passed. Physical devices and hosted operation remain unverified.
+
+### I03–I05 deployment
+
+Owner approved moving I03, I04 and I05 to the live demo following the batch review. The application uses existing Render settings and database migrations. Create roles and assign access through the live workspace. Keep credentials out of Python files and Git. Hosted access and formal increment confirmation are tracked separately.

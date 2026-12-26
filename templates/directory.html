@@ -1,8 +1,8 @@
 {% extends "workspace.html" %}
 {% block workspace %}
 <div class="links justify-between mb-5">
-  <h1>Account management</h1>
-  <a class="primary" href="{% url 'create' %}">Create account</a>
+  <h1>{% if request.access.technical %}Account management{% else %}Officer directory{% endif %}</h1>
+{% if request.access.technical %}  <a class="primary" href="{% url 'create' %}">Create account</a>{% endif %}
 </div>
 <section class="panel" aria-label="Officer accounts">
   <form class="filters" method="get">
@@ -21,7 +21,7 @@
   <ul>
     {% for officer in page %}
       <li class="account-row">
-        <div><a href="{% url 'detail' officer.pk %}">{{ officer.username }}</a>
+        <div>{% if request.access.technical %}<a href="{% url 'detail' officer.pk %}">{{ officer.username }}</a>{% else %}<strong>{{ officer.username }}</strong>{% endif %}
           <p class="text-sm">{{ officer.get_full_name }}</p></div>
         {% if officer.is_active %}<span class="badge ok">Active</span>{% else %}<span class="badge stop">Inactive</span>{% endif %}
       </li>

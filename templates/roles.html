@@ -1,0 +1,32 @@
+{% extends "workspace.html" %}
+{% block workspace %}
+<h1 class="mb-5">{{ title }}</h1>
+<div class="context-grid">
+  <section class="panel">
+    <h2 class="text-xl font-semibold">{% if target %}{{ target.username }}{% elif editing %}Edit role{% else %}Create role{% endif %}</h2>
+    <p class="text-sm text-[var(--muted)] mt-2">{% if target %}The office label is for display only. Clear all roles to remove delegated access.{% else %}Each selected permission grants read access across the Collectorate.{% endif %}</p>
+    <form class="space-y-4 mt-5" method="post">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <div class="links">
+        <button class="primary">{% if target %}Save access{% else %}Save role{% endif %}</button>
+        {% if target %}<a href="{% url 'detail' target.pk %}">Cancel</a>{% elif editing %}<a href="{% url 'roles' %}">Cancel</a>{% endif %}
+      </div>
+    </form>
+  </section>
+  <section class="panel">
+    {% if target %}
+      <h2 class="text-xl font-semibold">Available roles</h2>
+      <p class="mt-4">Create roles and review their permissions before assigning access.</p>
+      <a class="inline-block mt-4" href="{% url 'roles' %}">Manage roles</a>
+    {% else %}
+      <h2 class="text-xl font-semibold">Configured roles</h2>
+      <ul class="mt-4">{% for role in roles %}
+        <li class="account-row"><a href="{% url 'role' role.pk %}">{{ role }}</a>
+          <span class="text-sm">{% if role.directory_read %}Officer directory {% endif %}{% if role.audit_read %}Activity log{% elif not role.directory_read %}No grants{% endif %}</span>
+        </li>
+      {% empty %}<li>Create a role here, then open an officer’s account and select Assign access.</li>{% endfor %}</ul>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

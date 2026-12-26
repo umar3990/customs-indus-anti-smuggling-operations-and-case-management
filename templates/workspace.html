@@ -9,10 +9,13 @@
     <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Sign out</button></form>
   </div>
   {% if not request.temporary_password %}
+    {% if request.resolver_match.url_name != "home" %}<p class="mb-4 text-sm text-[var(--muted)]">{{ user.username }} · {% if request.access.technical %}Technical administrator{% else %}{{ request.access.roles|join:", "|default:"No role assigned" }}{% endif %} · {{ request.access.office|default:"Office unassigned" }}</p>{% endif %}
     <nav class="links" aria-label="Workspace">
       <a href="{% url 'home' %}">Home</a>
       <a href="{% url 'profile' %}">My profile</a>
-      {% if user.is_superuser %}<a href="{% url 'directory' %}">Account management</a>{% endif %}
+      {% if request.access.directory %}<a href="{% url 'directory' %}">{% if request.access.technical %}Account management{% else %}Officer directory{% endif %}</a>{% endif %}
+      {% if request.access.technical %}<a href="{% url 'roles' %}">Roles and permissions</a>{% endif %}
+      {% if request.access.audit %}<a href="{% url 'activity' %}">Activity log</a>{% endif %}
     </nav>
   {% endif %}
   {% for message in messages %}<p class="badge ok mb-4" role="status">{{ message }}</p>{% endfor %}

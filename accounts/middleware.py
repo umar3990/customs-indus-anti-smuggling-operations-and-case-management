@@ -5,7 +5,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.cache import add_never_cache_headers
 
-from .models import AccessState
+from .access import Access
+from .models import AccessState, record
 
 
 def session_policy(get_response):
@@ -26,7 +27,15 @@ def session_policy(get_response):
         else:
             request.session["last_activity"] = now
             request.temporary_password = state.temporary
+            request.access = Access(
+                request.user.is_superuser, state.office, tuple(state.roles.order_by("name"))
+            )
+            actor = request.user
             response = get_response(request)
+            if response.status_code == 403 and request.resolver_match:
+                match = request.resolver_match
+                target = str(match.kwargs.get("pk", ""))[:40]
+                record(actor, f"{request.method} {match.url_name}"[:80], target, denied=True)
         add_never_cache_headers(response)
         return response
 

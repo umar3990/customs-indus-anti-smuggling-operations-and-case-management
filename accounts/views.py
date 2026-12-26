@@ -8,12 +8,20 @@ from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import Q, Value
 from django.db.models.functions import Concat
+from django.forms.models import model_to_dict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_POST
 
-from .forms import ChangePasswordForm, CreateAccountForm, ProfileForm, ResetPasswordForm
-from .models import AccessState
+from .forms import (
+    AssignmentForm,
+    ChangePasswordForm,
+    CreateAccountForm,
+    ProfileForm,
+    ResetPasswordForm,
+    RoleForm,
+)
+from .models import AccessState, Event, Role, record
 
 User = get_user_model()
 
@@ -22,7 +30,7 @@ def administrator(view):
     @login_required
     @wraps(view)
     def protected(request, *args, **kwargs):
-        if not request.user.is_superuser:
+        if not request.access.technical:
             raise PermissionDenied
         return view(request, *args, **kwargs)
 
@@ -48,8 +56,13 @@ def editor(request, title, form, action, target=None, note=""):
     )
 
 
-@administrator
+@login_required
 def directory(request):
+    if not request.access.directory:
+        raise PermissionDenied
+    if request.method != "GET":
+        raise PermissionDenied
+    record(request.user, "Directory viewed")
     users = User.objects.filter(is_superuser=False, is_staff=False).order_by("username")
     query = request.GET.get("q", "").strip()[:150]
     status = request.GET.get("status", "")
@@ -80,6 +93,7 @@ def create(request):
             with transaction.atomic():
                 user = form.save()
                 AccessState.objects.create(user=user, temporary=True)
+                record(request.user, "Account created", f"Account {user.pk}")
         except IntegrityError:
             if not User.objects.filter(username=form.cleaned_data["username"]).exists():
                 raise
@@ -100,13 +114,21 @@ def create(request):
 @require_http_methods(["GET", "POST"])
 @transaction.atomic
 def profile(request, pk=None):
-    if pk is not None and not request.user.is_superuser:
+    if pk is not None and not request.access.technical:
         raise PermissionDenied
     posting = request.method == "POST"
     user = ordinary(pk, posting) if pk is not None else request.user
+    if pk and not posting:
+        record(request.user, "Account viewed", f"Account {pk}")
     form = ProfileForm(request.POST if posting else None, instance=user)
     if form.is_valid():
         user.save(update_fields=ProfileForm.Meta.fields)
+        record(
+            request.user,
+            "Account edited" if pk else "Profile edited",
+            f"Account {user.pk}",
+            changes={"fields": form.changed_data},
+        )
         messages.success(request, "Changes saved.")
         return redirect(request.path)
     return editor(
@@ -129,6 +151,9 @@ def status(request, pk, active):
         state.save(update_fields=["generation"])
         user.is_active = active
         user.save(update_fields=["is_active"])
+        record(
+            request.user, "Account activated" if active else "Account deactivated", f"Account {pk}"
+        )
         messages.success(request, "Account activated." if active else "Account deactivated.")
     return redirect("detail", pk=pk)
 
@@ -143,6 +168,7 @@ def reset(request, pk):
     if form.is_valid():
         form.save()
         state, _ = AccessState.objects.get_or_create(user=user)
+        record(request.user, "Password reset", f"Account {pk}")
         state.temporary = True
         state.generation += 1
         state.save()
@@ -175,6 +201,7 @@ def password(request):
         form.save()
         AccessState.objects.filter(user=user).update(temporary=False)
         update_session_auth_hash(request, user)
+        record(user, "Password changed", f"Account {user.pk}")
         messages.success(request, "Password changed. Other sessions have ended.")
         return redirect("profile")
     note = (
@@ -183,3 +210,83 @@ def password(request):
         else "Changing your password signs you out on other devices."
     )
     return editor(request, "Change password", form, "Change password", note=note)
+
+
+@administrator
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def roles(request, pk=None):
+    posting = request.method == "POST"
+    source = Role.objects.select_for_update() if posting else Role.objects.all()
+    role = get_object_or_404(source, pk=pk) if pk is not None else None
+    before = model_to_dict(role, fields=RoleForm.Meta.fields) if role else {}
+    form = RoleForm(request.POST if posting else None, instance=role)
+    if form.is_valid():
+        saved = form.save()
+        record(
+            request.user,
+            "Role updated" if role else "Role created",
+            f"Role {saved.pk}",
+            changes={"before": before, "after": model_to_dict(saved, fields=RoleForm.Meta.fields)},
+        )
+        messages.success(request, "Role saved.")
+        return redirect("roles")
+    return render(
+        request,
+        "roles.html",
+        {
+            "title": "Roles and permissions",
+            "roles": Role.objects.order_by("name"),
+            "form": form,
+            "editing": role,
+        },
+    )
+
+
+@administrator
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def assignment(request, pk):
+    posting = request.method == "POST"
+    user = ordinary(pk, posting)
+    state = AccessState.objects.filter(user=user).first() or AccessState(user=user)
+
+    def snapshot():
+        return {
+            "office": state.office,
+            "roles": list(state.roles.order_by("pk").values_list("pk", flat=True))
+            if state.pk
+            else [],
+        }
+
+    before = snapshot()
+    form = AssignmentForm(request.POST if posting else None, instance=state)
+    if form.is_valid():
+        form.save()
+        record(
+            request.user,
+            "Access assigned",
+            f"Account {pk}",
+            changes={"before": before, "after": snapshot()},
+        )
+        messages.success(request, "Access saved. Changes apply on the next request.")
+        return redirect("detail", pk=pk)
+    return render(request, "roles.html", {"title": "Assign access", "target": user, "form": form})
+
+
+@login_required
+@require_http_methods(["GET"])
+def activity(request):
+    if not request.access.audit:
+        raise PermissionDenied
+    # Freeze the first page boundary since viewing the log also creates an event.
+    boundary = request.GET.get("through", "")
+    if boundary.isascii() and boundary.isdecimal() and len(boundary) <= 18:
+        through = int(boundary)
+    else:
+        through = Event.objects.values_list("pk", flat=True).first() or 0
+    page = Paginator(Event.objects.filter(pk__lte=through), 30).get_page(request.GET.get("page"))
+    record(request.user, "Activity log viewed")
+    return render(
+        request, "activity.html", {"title": "Activity log", "page": page, "through": through}
+    )

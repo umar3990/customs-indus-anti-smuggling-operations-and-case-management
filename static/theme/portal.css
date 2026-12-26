@@ -66,3 +66,8 @@
   .service,.filters {gap:10px}
   .filters div,.filters select {width:100%}
 }
+.context-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:18px}
+.context-grid dt,.context-grid legend {font-weight:600;margin-bottom:6px}
+.context-grid dd {color:var(--muted)}
+.context-grid input[type=checkbox] {width:20px;height:20px;vertical-align:middle;accent-color:var(--action)}
+.context-grid label:has(input[type=checkbox]) {display:flex;gap:10px;align-items:center;min-height:44px}

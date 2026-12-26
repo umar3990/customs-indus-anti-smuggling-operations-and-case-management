@@ -23,6 +23,7 @@
   </form>
   {% if target and not form.new_password1 %}
     <div class="links border-t border-[var(--line)] mt-5 pt-5">
+      <a href="{% url 'assignment' target.pk %}">Assign access</a>
       <a href="{% url 'reset' target.pk %}">Reset password</a>
       {% if target.is_active %}
         <form method="post" action="{% url 'deactivate' target.pk %}">{% csrf_token %}<button class="text-[var(--danger)]">Deactivate account</button></form>

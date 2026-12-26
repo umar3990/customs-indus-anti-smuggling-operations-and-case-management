@@ -1,6 +1,6 @@
 # Incremental development tracker
 
-**I01 confirmed. I02 confirmed.** See [master plan v2](master-development-plan.md). No later increment is authorized. The existing generic starter is the prerequisite. IDs are stable. Never renumber them when work changes.
+**I01 and I02 confirmed. I03–I05 ready for review.** See [master plan v2](master-development-plan.md). No later increment is authorized. The existing generic starter is the prerequisite. IDs are stable. Never renumber them when work changes.
 
 ## I00 — Requirements validation and readiness
 
@@ -58,9 +58,9 @@ Each checkpoint is a convenient end-to-end review, not a separate release or tim
 |---|---|---|---|---|---|---|---|
 | <a id="I01"></a>I01 | Sign in and sign out | Starter | 1 | T13 | Open a protected page anonymously, sign in as a fictional user, sign out and retry the saved link. Only the signed-in request succeeds. | Confirmed | [I01 decision](increment-reviews.md#i01-confirmation) |
 | <a id="I02"></a>I02 | Account and session controls | [I01](#I01) | 1 | T13 | Edit a profile, deactivate the account and confirm an existing session loses access. No public signup. | Confirmed | [I02 decision](increment-reviews.md#i02-confirmation) |
-| <a id="I03"></a>I03 | Permission checks | [I01](#I01) | 2 | T13 | Give two users different grants. The unauthorized user sees neither the action nor a usable direct endpoint. | Planned | — |
-| <a id="I04"></a>I04 | Activity log | [I03](#I03) | 18 | T06, T13 | Record a successful change and denied attempt with actor and time. Ordinary users cannot rewrite the log. Exclude file contents and secrets. | Planned | — |
-| <a id="I05"></a>I05 | Shared workspace | [I02](#I02) [I03](#I03) | 1, 2 | T13 | Verify role navigation, office context, demo banner and saved light or dark theme on tablet and desktop. A technical admin receives no automatic approval power. | Planned | — |
+| <a id="I03"></a>I03 | Permission checks | [I01](#I01) | 2 | T13 | Give two users different grants. The unauthorized user sees neither the action nor a usable direct endpoint. | Ready for review | [Batch review](increment-reviews.md#i03-i05-r01) |
+| <a id="I04"></a>I04 | Activity log | [I03](#I03) | 18 | T06, T13 | Record a successful change and denied attempt with actor and time. Ordinary users cannot rewrite the log. Exclude file contents and secrets. | Ready for review | [Batch review](increment-reviews.md#i03-i05-r01) |
+| <a id="I05"></a>I05 | Shared workspace | [I02](#I02) [I03](#I03) | 1, 2 | T13 | Verify role navigation, office context, demo banner and saved light or dark theme on tablet and desktop. A technical admin receives no automatic approval power. | Ready for review | [Batch review](increment-reviews.md#i03-i05-r01) |
 
 ## 2. Directory and reference data
 

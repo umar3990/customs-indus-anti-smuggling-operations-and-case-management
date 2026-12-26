@@ -1,6 +1,6 @@
 # Planning and delivery register
 
-I01 confirmed. I02 confirmed. Render automation is separate infrastructure work. See the [master development plan](master-development-plan.md) for scope.
+I01 and I02 confirmed. I03–I05 authorized. Render automation is separate infrastructure work. See the [master development plan](master-development-plan.md) for scope.
 
 Use the [increment tracker](increments.md) for individual steps, the [traceability index](traceability.md) for dependencies by area and the [review log](increment-reviews.md) for decisions. This table summarizes areas only. Keep partial results visible until every required working step is confirmed. Report preview acceptance separately.
 
@@ -8,7 +8,7 @@ Use the [increment tracker](increments.md) for individual steps, the [traceabili
 
 | Area | Status | Acceptance scenarios | Evidence / gap |
 |---|---|---|---|
-| M01 Access | Partial | T13 | [I01 confirmed](increment-reviews.md#i01-confirmation). [I02 confirmed](increment-reviews.md#i02-confirmation). Later steps planned. |
+| M01 Access | Partial | T13 | [I01 confirmed](increment-reviews.md#i01-confirmation). [I02 confirmed](increment-reviews.md#i02-confirmation). [I03–I05 review](increment-reviews.md#i03-i05-r01) pending. |
 | M02 Headquarters | Planned | T07, T14 | Pending |
 | M03 Directory | Planned | T01, T14 and reassignment | Pending |
 | M04 Registration | Planned | T01–T05 | Pending |

@@ -2,14 +2,15 @@
 
 Start with [current status](status.md), the [tracker](increments.md) and the latest [review](increment-reviews.md). Read [AGENTS.md](../AGENTS.md) and [engineering conventions](../CONTRIBUTING.md). Check `git status -sb` and `git log -3 --oneline` before editing. Treat tracker decisions as authoritative if a historical note below is superseded.
 
-## Resume after I02
+## Resume at I03–I05
 
 The owner is preparing an independent Collector presentation without departmental validation. Keep the supplied FBR and Pakistan Customs branding, a visible independent-use notice and fictional data. See the [design system](design-system.md). Never request government credentials or commit local accounts, secrets, private documents or raw inbox contents.
 
 - The [requirements blueprint](../Assets/customs-indus-master-requirements-and-system-blueprint.md) defines scope. The [master plan](master-development-plan.md) defines presentation commitments. Use the [scope index](traceability.md) to find relevant sections. Staff records support assignments and historical case attribution. HR processes are outside scope.
 - The tracker covers 74 delivery increments in 11 checkpoints. I01–I66 are working targets, I67–I71 cover previews and future options, and I72–I74 cover presentation readiness. I00 is a separate open requirements review. The owner chose I01 first.
 - Commit `a8099b6` delivered [I01](I01.md). All four criteria and six cases passed locally, with 24 Python and 18 Chromium tests. [GitHub Actions passed](https://github.com/umar3990/customs-indus-anti-smuggling-operations-and-case-management/actions/runs/51959843699). The owner confirmed I01 and authorized I02.
-- [I02 account and session controls](I02.md) was [confirmed by the owner](increment-reviews.md#i02-confirmation). Use the branded directory as a superuser. Personnel assignments, scoped grants and audit history remain separate. Obtain authorization before I03.
+- [I02 account and session controls](I02.md) was [confirmed by the owner](increment-reviews.md#i02-confirmation). Use the branded directory as a superuser. Office assignments and geographical scope remain I06–I11.
+- [I03–I05](I03-I05.md) await [owner review](increment-reviews.md#i03-i05-r01). Grant directory or activity viewing through Roles and permissions and Assign access. Office labels confer no authority. No new Render secrets or seed accounts. Obtain approval before I06.
 - The [Render setup](render-setup.md) covers the existing Blueprint and the Docker startup repair. Check GitHub Actions, Blueprint sync and the deployed revision before confirming hosted readiness.
 
 ## Reproduce the review

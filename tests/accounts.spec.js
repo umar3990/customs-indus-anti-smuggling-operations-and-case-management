@@ -75,3 +75,23 @@ test('an idle browser connection leaves account navigation available', async ({p
     idle.destroy();
   }
 });
+
+for (const width of [768,1280]) {
+  test('workspace and permissions at ' + width, async ({page},info) => {
+    await page.setViewportSize({width,height:900});
+    await page.emulateMedia({colorScheme:'light'});
+    await login(page,process.env.I02_USER || 'review.manager',process.env.I02_PASSWORD);
+    await expect(page.getByText('Technical administrator',{exact:true})).toBeVisible();
+    await expect(page.getByText('Unassigned',{exact:true})).toBeVisible();
+    await inspect(page,info,'workspace-light');
+    await page.getByRole('button',{name:'Use dark mode'}).press('Enter');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+    await inspect(page,info,'workspace-dark');
+    await page.getByRole('link',{name:'Roles and permissions'}).click();
+    await inspect(page,info,'roles');
+    await page.getByRole('link',{name:'Activity log'}).click();
+    await inspect(page,info,'activity');
+    await page.getByRole('button',{name:'Sign out'}).click();
+  });
+}

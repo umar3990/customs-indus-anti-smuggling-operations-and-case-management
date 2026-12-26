@@ -2,6 +2,8 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm, UserCreationForm
 
+from .models import AccessState, Role
+
 User = get_user_model()
 
 
@@ -34,3 +36,16 @@ class ResetPasswordForm(SetPasswordForm):
         super().__init__(*args, **kwargs)
         self.fields["new_password1"].label = "Temporary password"
         self.fields["new_password2"].label = "Confirm temporary password"
+
+
+class RoleForm(forms.ModelForm):
+    class Meta:
+        model = Role
+        fields = ("name", "directory_read", "audit_read")
+
+
+class AssignmentForm(forms.ModelForm):
+    class Meta:
+        model = AccessState
+        fields = ("office", "roles")
+        widgets = {"roles": forms.CheckboxSelectMultiple}
