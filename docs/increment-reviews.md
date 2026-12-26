@@ -55,3 +55,7 @@ Separate infrastructure work for the [existing service](render-setup.md#release-
 ## Fast deployment
 
 2026-12-26 — Owner approved [immediate demo deployment](decisions/0002-demo-deploys.md). Local YAML comparisons against 43bd18c verified the push, pull request and manual triggers, unchanged full verification steps and unchanged Render settings except the deployment trigger. Ruff 0.14.10 passed lint and formatting. See [release checks](render-setup.md#release-checks) for hosted verification. No feature confirmation implied.
+
+## Initial demo accounts
+
+2026-12-26 — Owner authorized the [first demo login](render-setup.md#first-demo-login) for the hosted demo. Local Ruff checks and 13 tests across [setup](../tests/test_demo_accounts.py) and [login](../tests/test_login.py) passed. Running the setup module twice against disposable PostgreSQL 16 created two users then skipped existing users. Live setup and owner sign-in remain unverified. No I02 work or feature acceptance inferred.

@@ -41,3 +41,9 @@ At review, record owner, evidence, failed checks and next action. Keep untested 
 - Requirement — Deploy main revisions immediately on push against the existing PostgreSQL database using one web instance.
 - Acceptance — Run lightweight checks independently of deploys and retain full pull request and manual review coverage. Apply pending migrations before serving, preserve records on restart and block startup on migration failure.
 - Tests — Verify the [trigger split](increment-reviews.md#fast-deployment) and run [release checks](render-setup.md#release-checks) at review. Compare Render Events with the pushed revision.
+
+## Initial Render demo accounts
+
+- Requirement — Initialize the independent demo from private startup settings without adding a public registration route.
+- Acceptance — Only an empty demo user table with two distinct strong passwords receives the admin and ordinary officer. Missing or invalid input creates neither account. Restarts never edit existing users.
+- Tests — [Provisioning cases](../tests/test_demo_accounts.py) cover both logins, privilege separation, invalid configuration, non-demo environments and restart safety. Check both logins on Render after private setup.
