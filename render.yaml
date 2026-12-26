@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+services:
+  - type: web
+    name: customs-indus-demo
+    runtime: docker
+    region: singapore
+    plan: free
+    branch: main
+    autoDeployTrigger: commit
+    healthCheckPath: /health/
+    dockerCommand: >-
+      /bin/sh -c 'python manage.py migrate --noinput && exec gunicorn config.wsgi:application --bind "0.0.0.0:${PORT:-10000}"'
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: customs-indus-demo-db
+          property: connectionString
+      - key: DEBUG
+        value: "0"
+      - key: TRUST_HTTPS_PROXY
+        value: "1"
+
+databases:
+  - name: customs-indus-demo-db
+    region: singapore
+    plan: free
+    postgresMajorVersion: "16"
+    ipAllowList: []

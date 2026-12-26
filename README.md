@@ -2,6 +2,10 @@
 
 A generic Django 5.2 and PostgreSQL 16 project. The starter includes a status page, database health check and Django administration. There are no business modules or default accounts.
 
+## Live demo
+
+Follow the [Render setup guide](docs/render-setup.md) to deploy from GitHub.
+
 ## Local start
 
 Install Docker with Compose. On a fresh checkout, generate local credentials once in the repository root with OpenSSL.
