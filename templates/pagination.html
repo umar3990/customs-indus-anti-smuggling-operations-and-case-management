@@ -1,0 +1,30 @@
+{% if page.paginator.count > 10 %}
+<nav class="pager" aria-label="{{ label }} pages">
+  <div class="pager-summary">
+    <span><strong>{{ page.start_index }}–{{ page.end_index }}</strong> of {{ page.paginator.count }} records</span>
+    <form method="get">
+      {% for key,value in page.fields %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+      <label>Per page
+        <select name="{{ page.size_key }}">
+          {% for size in page.sizes %}<option value="{{ size }}"{% if size == page.paginator.per_page %} selected{% endif %}>{{ size }}</option>{% endfor %}
+        </select>
+      </label>
+      <button type="submit">Apply</button>
+    </form>
+  </div>
+  {% if page.has_other_pages %}
+    <div class="pager-links">
+      {% if page.previous_url %}<a rel="prev" href="{{ page.previous_url }}">‹ {{ previous|default:"Previous" }}</a>{% endif %}
+      <span class="pager-position">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+      <div class="pager-numbers">
+        {% for number,url in page.links %}
+          {% if number == page.number %}<span aria-current="page" aria-label="Page {{ number }}">{{ number }}</span>
+          {% elif url %}<a href="{{ url }}" aria-label="Page {{ number }}">{{ number }}</a>
+          {% else %}<span aria-hidden="true">{{ number }}</span>{% endif %}
+        {% endfor %}
+      </div>
+      {% if page.next_url %}<a rel="next" href="{{ page.next_url }}">{{ following|default:"Next" }} ›</a>{% endif %}
+    </div>
+  {% endif %}
+</nav>
+{% endif %}

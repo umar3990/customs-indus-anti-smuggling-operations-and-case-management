@@ -130,3 +130,11 @@ Local results — 16 distinct backend tests passed across the focused runs, incl
 3. Add and edit lookup values. Download the historical CSV under Tariff references, import twice and check 0101.2100 remains intact. Unknown editions are rejected.
 
 13 focused Python checks and two Chromium flows passed at 360 and 1280 pixels in light and dark respectively. Checked [staging and revision tests](../tests/test_references.py), [browser coverage](../tests/accounts.spec.js), lint, migration drift and local startup. The latest official tariff edition, physical devices and Render deployment remain unverified.
+
+## Shared portal standards
+
+Owner authorized implementation of S01–S03 and definition of S04–S06. Review remains pending. This work does not change the incremental approvals. See [acceptance checks](tasks.md#shared-application-standards-s01s03) and [decision 0003](decisions/0003-portal-standards.md).
+
+Review with fictional accounts. Search and sort the directory, clear an empty result, cancel a consequential change and inspect the activity history. Check a restricted sign-in separately. No new seed data, environment variables, database migrations or hosted accounts are required.
+
+Local evidence — 68 pytest checks and 22 Chromium checks passed after correcting the activity actor lookup and search landmark label. Ruff, Django system checks and migration drift checks passed. Browser coverage includes keyboard confirmation, pending submissions, empty filters, responsive navigation, both themes and activity snapshot paging. Physical devices and hosted verification remain open.

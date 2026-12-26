@@ -1,13 +1,14 @@
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.core.paginator import Paginator
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from accounts.models import record
+from config.lists import list_controls
+from config.pagination import paginate
 
 from .models import Candidate, Lookup, ReferencePack, Tariff, Unit, UnitRevision
 from .references import SAMPLE, apply_revision, current_revision, import_tariff, stage
@@ -66,7 +67,18 @@ def references(request):
             entries = entries.filter(difference=mode)
         elif mode == "pending":
             entries = entries.filter(decision="pending")
-        rows = Paginator(entries, 15).get_page(request.GET.get("page"))
+        entries, controls = list_controls(
+            request,
+            entries,
+            "Entry name or key",
+            ("key__icontains", "data__display_name__icontains", "data__label__icontains"),
+            {
+                "priority": ("Conflicts first", "-conflict", "key"),
+                "key": ("Key A–Z", "key"),
+                "reverse": ("Key Z–A", "-key"),
+            },
+        )
+        rows = paginate(request, entries, 15)
         if pack.previous_id:
             previous = {
                 item.key: item
@@ -87,6 +99,7 @@ def references(request):
             packs=packs,
             rows=rows,
             mode=mode,
+            controls=controls if pack else None,
         ),
     )
 
@@ -126,7 +139,18 @@ def revisions(request):
     rows = UnitRevision.objects.select_related(
         "unit", "approved_by", "proposed_by", "reversed_by"
     ).order_by("-pk")
-    return render(request, "revisions.html", dict(title="Unit revisions", form=form, rows=rows))
+    rows, controls = list_controls(
+        request,
+        rows,
+        "Unit ID or name",
+        ("unit__code__icontains", "before__icontains", "after__icontains"),
+        {"newest": ("Newest first", "-pk"), "oldest": ("Oldest first", "pk")},
+    )
+    return render(
+        request,
+        "revisions.html",
+        dict(title="Unit revisions", controls=controls, form=form, rows=paginate(request, rows)),
+    )
 
 
 @require_POST
@@ -160,9 +184,22 @@ def lookups(request, pk=None):
             changes={"fields": form.changed_data},
         )
         return redirect("lookups")
-    rows = Lookup.objects.all()
+    values, controls = list_controls(
+        request,
+        Lookup.objects.all(),
+        "Label or code",
+        ("label__icontains", "code__icontains"),
+        {
+            "kind": ("Type and label", "kind", "label"),
+            "label": ("Label A–Z", "label"),
+            "code": ("Code A–Z", "code"),
+        },
+    )
+    rows = paginate(request, values)
     return render(
-        request, "lookups.html", dict(title="Lookup lists", rows=rows, form=form, editing=item)
+        request,
+        "lookups.html",
+        dict(title="Lookup lists", controls=controls, rows=rows, form=form, editing=item),
     )
 
 
@@ -185,16 +222,25 @@ def tariff(request):
             else:
                 messages.success(request, f"Imported {count} new codes.")
         return redirect("tariff")
-    q = request.GET.get("q", "").strip()[:32]
-    rows = Tariff.objects.order_by("-edition", "code")
-    if q:
-        rows = rows.filter(code__startswith=q)
+    rows, controls = list_controls(
+        request,
+        Tariff.objects.all(),
+        "PCT code prefix",
+        ("code__startswith",),
+        {
+            "edition": ("Latest edition", "-edition", "code"),
+            "code": ("Code ascending", "code"),
+            "reverse": ("Code descending", "-code"),
+        },
+        limit=32,
+    )
     return render(
         request,
         "tariff.html",
         dict(
             title="Tariff references",
-            rows=Paginator(rows, 30).get_page(request.GET.get("page")),
-            q=q,
+            rows=paginate(request, rows, 30),
+            q=controls["query"],
+            controls=controls,
         ),
     )

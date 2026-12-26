@@ -4,7 +4,7 @@
   <h1>{{ title }}</h1>
   <form method="post" class="space-y-4 mt-5">
     {% csrf_token %}
-    {{ form.as_div }}
+    {% include "fields.html" %}
     <div class="links"><button class="primary">Save record</button>
       <a href="{% if people %}{% url 'roster' %}{% else %}{% url 'network' %}{% endif %}">Cancel</a>
     </div>

@@ -3,18 +3,20 @@
 <div class="context-grid">
   <section class="panel network-form">
     <h2 class="text-xl font-semibold mb-4">{% if editing %}Edit entry{% else %}Add entry{% endif %}</h2>
-    <form method="post" class="space-y-4">{% csrf_token %}{{ form.as_div }}
+    <form method="post" class="space-y-4">{% csrf_token %}{% include "fields.html" %}
       <button class="primary">Save entry</button> {% if editing %}<a href="{% url 'lookups' %}">Cancel</a>{% endif %}
     </form>
   </section>
   <section class="panel">
     <h2 class="text-xl font-semibold mb-4">Configured values</h2>
+    {% include "list_controls.html" %}
     {% for row in rows %}
       <div class="account-row"><div><a href="{% url 'lookup' row.pk %}">{{ row.label }}</a>
         <p class="text-sm">{{ row.get_kind_display }} · {{ row.code }}</p></div>
-        {% if row.active %}<span class="badge ok">Active</span>{% else %}<span class="badge stop">Inactive</span>{% endif %}
+        {% include "status.html" with active=row.active %}
       </div>
-    {% empty %}<p>No values configured.</p>{% endfor %}
+    {% empty %}{% include "empty.html" with message="No values configured." %}{% endfor %}
+    {% include "pagination.html" with page=rows label="Lookup values" %}
   </section>
 </div>
 {% endblock %}

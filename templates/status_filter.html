@@ -1,0 +1,5 @@
+      <div><label for="status-filter">Status</label><select id="status-filter" name="status">
+        <option value="">All statuses</option>
+        <option value="active" {% if status == "active" %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if status == "inactive" %}selected{% endif %}>Inactive</option>
+      </select></div>

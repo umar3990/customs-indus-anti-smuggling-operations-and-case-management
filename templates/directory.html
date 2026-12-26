@@ -5,34 +5,17 @@
 {% if request.access.technical %}  <a class="primary" href="{% url 'create' %}">Create account</a>{% endif %}
 </div>
 <section class="panel" aria-label="Officer accounts">
-  <form class="filters" method="get">
-    <div class="grow"><label for="q">Name or username</label><input id="q" type="text" name="q" maxlength="150" value="{{ query }}"></div>
-    <div><label for="status-filter">Status</label>
-      <select name="status" id="status-filter">
-        <option value="">All statuses</option>
-        <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
-        <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Inactive</option>
-      </select>
-    </div>
-    <button class="primary">Search</button>
-    <a href="{% url 'directory' %}">Clear</a>
-  </form>
+  {% include "list_controls.html" with extra="status_filter.html" %}
   <p class="text-sm text-[var(--muted)] my-5">{{ page.paginator.count }} officer account{{ page.paginator.count|pluralize }}</p>
-  <ul>
+  <table class="records" aria-label="Accounts"><thead><tr><th scope="col">Officer account</th><th scope="col">Status</th></tr></thead><tbody>
     {% for officer in page %}
-      <li class="account-row">
-        <div>{% if request.access.technical %}<a href="{% url 'detail' officer.pk %}">{{ officer.username }}</a>{% else %}<strong>{{ officer.username }}</strong>{% endif %}
-          <p class="text-sm">{{ officer.get_full_name }}</p></div>
-        {% if officer.is_active %}<span class="badge ok">Active</span>{% else %}<span class="badge stop">Inactive</span>{% endif %}
-      </li>
-    {% empty %}<li>No accounts match these filters.</li>{% endfor %}
-  </ul>
-  {% if page.has_other_pages %}
-    <nav class="links mt-5" aria-label="Account pages">
-      {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">Previous</a>{% endif %}
-      Page {{ page.number }} of {{ page.paginator.num_pages }}
-      {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Next</a>{% endif %}
-    </nav>
-  {% endif %}
+      <tr>
+        <td>{% if request.access.technical %}<a href="{% url 'detail' officer.pk %}">{{ officer.username }}</a>{% else %}<strong>{{ officer.username }}</strong>{% endif %}
+          <p class="text-sm">{{ officer.get_full_name }}</p></td>
+        <td>{% include "status.html" with active=officer.is_active %}</td>
+      </tr>
+    {% empty %}<tr><td colspan="2">{% include "empty.html" with message="No accounts match these filters." %}</td></tr>{% endfor %}
+  </tbody></table>
+  {% include "pagination.html" with label="Accounts" %}
 </section>
 {% endblock %}

@@ -29,6 +29,7 @@ def officer(code):
 
 
 def test_structure(directory, client):
+    assert client.get("/").context["totals"] == dict(offices=5, stations=3, facilities=2, people=10)
     url = "/organization/units/"
     region = unit("NORTH")
     assert client.get("/organization/").status_code == 200
@@ -114,6 +115,9 @@ def test_transfer_scope(directory, client, django_user_model):
     field = Client()
     field.force_login(user)
     old, new = unit("DES1"), unit("DES2")
+    assert field.get("/").context["totals"] == dict(offices=0, stations=1, facilities=0, people=5)
+    page = field.get("/organization/?kind=stations&status=active").context["page"]
+    assert list(page) == [old]
 
     def view(u):
         return field.get(f"/organization/units/{u.pk}/").status_code

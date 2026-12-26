@@ -55,3 +55,27 @@ At review, record owner, evidence, failed checks and next action. Keep untested 
 ## Shared guidance
 
 [Page help](design-system.md#page-help) applies to sign-in and every portal increment. Check route coverage, role-specific wording, keyboard operation and form preservation before review.
+
+## Portal layout review
+
+- Requirement — Replace wrapping primary links with one permission-aware navigation system and improve everyday use on small screens.
+- Acceptance — Show the active section, keyboard-accessible mobile menu, current account, scope, help, sign-out and theme controls. No inaccessible links, invented totals or horizontal page scrolling.
+- Tests — Compare admin and officer access, exercise keyboard dismissal, resizing, theme persistence and representative screens from 320 to 1440 CSS pixels. Run the account and browser suites.
+
+## Shared pagination
+
+- Requirement — Provide consistent navigation for growing portal lists.
+- Acceptance — Display record ranges, bounded page sizes and numbered links. Preserve filters, other lists and the activity snapshot. Hide unnecessary controls and support narrow layouts, both themes and keyboard use.
+- Tests — Exercise empty, single, middle, last and invalid requests, independent lists and snapshot continuity. Check the rendered controls with Chromium and axe.
+
+## Shared application standards S01–S03
+
+Requirement — Reuse portal interactions, list controls and display formats before I15. Document S04–S06 for later milestones.
+
+| ID | Acceptance | Test |
+| --- | --- | --- |
+| S01 | Shared form feedback, field links, confirmations and pending state preserve user input and named actions. | Submit invalid fields, cancel and confirm changes, check keyboard focus and repeated clicks. |
+| S02 | Search and allowlisted ordering respect access scope. Filters survive paging and reset cleanly. Lists remain readable on small screens. | Check search, invalid sort, empty state, page links, activity snapshot and responsive tables. |
+| S03 | Local dates, exact amounts, status labels and safe error pages use common presentation. | Check decimal precision, date rollover, 403/404/500 and existing expired sessions. |
+
+Run backend and browser regression checks in both themes. Owner review pending.

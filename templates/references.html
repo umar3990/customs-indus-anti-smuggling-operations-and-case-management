@@ -17,20 +17,7 @@
 </section>
 {% if pack %}
 <section class="panel mt-5">
-  <form class="filters">
-    <div><label for="pack">Source version</label><select id="pack" name="pack">{% for version in packs %}
-      <option value="{{ version.pk }}" {% if version == pack %}selected{% endif %}>Pack {{ version.pk }} · {{ version.received|date:"d M Y H:i" }}</option>
-    {% endfor %}</select></div>
-    <div><label for="filter">Show</label><select name="filter" id="filter">
-      <option value="">All entries</option>
-      <option value="pending" {% if mode == 'pending' %}selected{% endif %}>Pending</option>
-      <option value="conflicts" {% if mode == 'conflicts' %}selected{% endif %}>Needs clarification</option>
-      <option value="added" {% if mode == 'added' %}selected{% endif %}>New</option>
-      <option value="changed" {% if mode == 'changed' %}selected{% endif %}>Changed</option>
-      <option value="unchanged" {% if mode == 'unchanged' %}selected{% endif %}>Unchanged</option>
-    </select></div>
-    <button>Apply filters</button>
-  </form>
+  {% include "list_controls.html" with extra="references_filters.html" submit="Apply filters" %}
   <p class="my-4 text-sm text-[var(--muted)]">{{ rows.paginator.count }} entries · Extract v{{ pack.schema }} · {{ pack.fingerprint|slice:":12" }}</p>
   {% if pack.missing %}<p class="badge warn">Missing from this version — {{ pack.missing|join:", " }}. No units deactivated.</p>{% endif %}
   {% for row in rows %}
@@ -47,10 +34,10 @@
           {% if not row.conflict %}<button name="decision" value="retained">Retain as reference</button>{% endif %}
           <button name="decision" value="flagged">Flag for review</button>
         </form>
-      {% else %}<span class="badge">{{ row.decision|capfirst }} {{ row.reviewer.username }} {{ row.reviewed|date:"d M Y" }}</span>{% endif %}
+      {% else %}<span class="badge">{{ row.decision|capfirst }} {{ row.reviewer.username }} {{ row.reviewed|portal_date }}</span>{% endif %}
     </article>
-  {% empty %}<p>No entries match this filter.</p>{% endfor %}
-  {% include "reference_pages.html" %}
+  {% empty %}{% include "empty.html" with message="No entries match this filter." %}{% endfor %}
+  {% include "pagination.html" with page=rows label="Review queue" %}
 </section>
 {% endif %}
 {% endblock %}

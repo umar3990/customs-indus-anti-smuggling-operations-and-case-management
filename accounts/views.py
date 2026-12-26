@@ -4,14 +4,16 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.db.models import Q, Value
+from django.db.models import Value
 from django.db.models.functions import Concat
 from django.forms.models import model_to_dict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_POST
+
+from config.lists import list_controls
+from config.pagination import paginate
 
 from .forms import (
     AssignmentForm,
@@ -64,20 +66,29 @@ def directory(request):
         raise PermissionDenied
     record(request.user, "Directory viewed")
     users = User.objects.filter(is_superuser=False, is_staff=False).order_by("username")
-    query = request.GET.get("q", "").strip()[:150]
     status = request.GET.get("status", "")
-    if query:
-        users = users.annotate(full=Concat("first_name", Value(" "), "last_name")).filter(
-            Q(username__icontains=query) | Q(full__icontains=query)
-        )
+    users, controls = list_controls(
+        request,
+        users.annotate(full=Concat("first_name", Value(" "), "last_name")),
+        "Name or username",
+        ("username__icontains", "full__icontains"),
+        {
+            "username": ("Username A–Z", "username"),
+            "reverse": ("Username Z–A", "-username"),
+            "name": ("Full name", "first_name", "last_name"),
+            "recent": ("Newest accounts", "-date_joined"),
+        },
+        limit=150,
+    )
     if status in ("active", "inactive"):
         users = users.filter(is_active=status == "active")
     return render(
         request,
         "directory.html",
         {
-            "page": Paginator(users, 20).get_page(request.GET.get("page")),
-            "query": query,
+            "page": paginate(request, users, 20),
+            "query": controls["query"],
+            "controls": controls,
             "status": status,
         },
     )
@@ -231,12 +242,20 @@ def roles(request, pk=None):
         )
         messages.success(request, "Role saved.")
         return redirect("roles")
+    roles, controls = list_controls(
+        request,
+        Role.objects.all(),
+        "Role name",
+        ("name__icontains",),
+        {"name": ("Name A–Z", "name"), "reverse": ("Name Z–A", "-name")},
+    )
     return render(
         request,
         "roles.html",
         {
             "title": "Roles and permissions",
-            "roles": Role.objects.order_by("name"),
+            "roles": paginate(request, roles),
+            "controls": controls,
             "form": form,
             "editing": role,
         },
@@ -285,8 +304,17 @@ def activity(request):
         through = int(boundary)
     else:
         through = Event.objects.values_list("pk", flat=True).first() or 0
-    page = Paginator(Event.objects.filter(pk__lte=through), 30).get_page(request.GET.get("page"))
+    events, controls = list_controls(
+        request,
+        Event.objects.filter(pk__lte=through),
+        "Action or username",
+        ("action__icontains", "actor__icontains"),
+        {"newest": ("Newest first", "-pk"), "oldest": ("Oldest first", "pk")},
+    )
+    page = paginate(request, events, 30, through=through)
     record(request.user, "Activity log viewed")
     return render(
-        request, "activity.html", {"title": "Activity log", "page": page, "through": through}
+        request,
+        "activity.html",
+        {"title": "Activity log", "controls": controls, "page": page, "through": through},
     )

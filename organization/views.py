@@ -4,7 +4,6 @@ from functools import wraps
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Q
 from django.http import Http404, HttpResponse
@@ -12,10 +11,12 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from accounts.models import record
+from config.lists import list_controls
+from config.pagination import paginate
 
 from .forms import OfficerForm, PostingForm, UnitForm, UploadForm
 from .intake import HEADER, parse, preview
-from .models import Officer, Posting, Unit
+from .models import FACILITIES, LEAVES, STATIONS, Officer, Posting, Unit
 from .services import assign, change_status, serialize_changes, visible_people, visible_units
 
 
@@ -42,14 +43,29 @@ def scoped(request, people):
 @login_required
 def network(request, people=False):
     rows = scoped(request, people)
-    q = request.GET.get("q", "").strip()[:100]
+    rows, controls = list_controls(
+        request,
+        rows,
+        "Name or ID",
+        ("name__icontains", "code__icontains"),
+        {
+            "name": ("Name A–Z", "name", "code"),
+            "reverse": ("Name Z–A", "-name", "code"),
+            "code": ("ID ascending", "code"),
+            "descending": ("ID descending", "-code"),
+        },
+    )
     kind = request.GET.get("kind", "")
     status = request.GET.get("status", "")
-    if q:
-        rows = rows.filter(Q(name__icontains=q) | Q(code__icontains=q))
     if status in ["active", "inactive"]:
         rows = rows.filter(active=status == "active")
     if not people:
+        if kind == "stations":
+            rows = rows.filter(kind__in=STATIONS)
+        elif kind == "facilities":
+            rows = rows.filter(kind__in=FACILITIES)
+        elif kind == "offices":
+            rows = rows.exclude(kind__in=LEAVES)
         if kind in Unit.Kind.values:
             rows = rows.filter(kind=kind)
         rows = rows.select_related("parent").annotate(
@@ -64,8 +80,9 @@ def network(request, people=False):
         dict(
             title="Personnel" if people else "Organization",
             people=people,
-            page=Paginator(rows.order_by("name", "code"), 25).get_page(request.GET.get("page")),
-            q=q,
+            page=paginate(request, rows, 25),
+            q=controls["query"],
+            controls=controls,
             status=status,
             kind=kind,
             kinds=Unit.Kind.choices,
@@ -88,9 +105,13 @@ def detail(request, pk, people=False):
             title=item.name,
             item=item,
             people=people,
-            current=current,
-            history=history,
-            children=children,
+            current=paginate(request, current.order_by("-started", "-pk"), key="assigned"),
+            history=paginate(
+                request,
+                history.order_by("-started", "-pk") if request.access.all_units else [],
+                key="history",
+            ),
+            children=paginate(request, children, key="units"),
             posting=PostingForm() if people and request.access.manage_units else None,
         ),
     )

@@ -2,6 +2,14 @@
 
 Start with [current status](status.md), the [tracker](increments.md) and the latest [review](increment-reviews.md). Read [AGENTS.md](../AGENTS.md) and [engineering conventions](../CONTRIBUTING.md). Check `git status -sb` and `git log -3 --oneline` before editing. Treat tracker decisions as authoritative if a historical note below is superseded.
 
+## Next session
+
+Use the [component registry](component-registry.md) for new screens. [Shared standards](application-standards.md) S01–S03 cover forms, lists and presentation. See the [review log](increment-reviews.md#shared-portal-standards).
+
+The owner authorized publishing the responsive workspace, shared pagination and S01–S03. Local checks passed with 68 backend and 22 browser tests. No new deployment data, keys or migrations are required. Hosted verification and owner review remain open.
+
+Next planned work is [I15 — Shift calendar](increments.md#I15). Before editing, check the applicable official sources, distinguish verified requirements from assumptions, and present acceptance criteria and tests for expected reporting stations, overnight shifts and both sides of the local cutoff. Obtain owner authorization to implement. Keep I16 and later work separate unless explicitly batched.
+
 ## Resume after I12–I14
 
 The owner is preparing an independent Collector presentation without departmental validation. Keep the supplied FBR and Pakistan Customs branding, a visible independent-use notice and fictional data. See the [design system](design-system.md). Never request government credentials or commit local accounts, secrets, private documents or raw inbox contents.

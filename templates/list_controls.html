@@ -1,0 +1,19 @@
+<details class="filter-panel" open><summary>Search and sort</summary>
+<form class="filters list-controls" method="get" role="search" aria-label="Filter records">
+  <div class="grow"><label for="q">{{ controls.label }}</label>
+    <input type="text" id="q" name="q" value="{{ controls.query }}" maxlength="{{ controls.limit }}">
+  </div>
+  {% if extra %}{% include extra %}{% endif %}
+  <div><label for="sort">Sort by</label>
+    <select name="sort" id="sort">
+      {% for key,caption in controls.options %}<option value="{{ key }}"{% if key == controls.sort %} selected{% endif %}>{{ caption }}</option>{% endfor %}
+    </select>
+  </div>
+  {% if request.GET.size %}<input type="hidden" name="size" value="{{ request.GET.size }}">{% endif %}
+  <button class="primary">{{ submit|default:"Search" }}</button>
+  <a href="{{ request.path }}">Clear</a>
+</form>
+</details>
+{% if controls.query or status or kind or mode %}
+  <p class="filter-summary">Filtered results{% if controls.query %} for <strong>“{{ controls.query }}”</strong>{% endif %} · {{ controls.caption }}</p>
+{% endif %}

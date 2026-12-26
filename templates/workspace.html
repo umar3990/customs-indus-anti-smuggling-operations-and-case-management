@@ -1,34 +1,63 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}{{ title|default:"Account management" }} · Customs Indus{% endblock %}
-{% block main %}
-<main class="workspace">
-  <div class="service">
-    <img src="{% static 'customs.png' %}" width="90" height="60" alt="Pakistan Customs">
-    <div class="mr-auto"><strong class="text-xl">Customs Indus</strong><p>Collectorate of Customs (Enforcement), Indus</p></div>
-    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Sign out</button></form>
+{% block title %}{% firstof title active_section.label "Workspace" %} · Customs Indus{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'theme/workspace.css' %}">{% endblock %}
+{% block body_class %}app-shell{% if not navigation_groups %} limited{% endif %}{% endblock %}
+{% block header %}
+<a class="skip-link" href="#content">Skip to main content</a>
+<header class="app-header">
+  <div class="institution">
+    {% if navigation_groups %}
+      <button type="button" class="menu-control" id="open-menu" aria-controls="menu-drawer" aria-expanded="false" aria-label="Open menu" hidden>{% include "glyph.html" with icon="menu" %}</button>
+    {% endif %}
+    <img src="{% static 'customs.png' %}" width="64" height="43" alt="Pakistan Customs">
+    <div><strong>Customs Indus</strong><span>Pakistan Customs</span></div>
   </div>
-  {% if not request.temporary_password %}
-    {% if request.resolver_match.url_name != "home" %}<p class="mb-4 text-sm text-[var(--muted)]">{{ user.username }} · {% if request.access.technical %}Technical administrator{% else %}{{ request.access.roles|join:", "|default:"No role assigned" }}{% endif %} · {{ request.access.office|default:"Office unassigned" }}</p>{% endif %}
-    <nav class="links" aria-label="Workspace">
-      <a href="{% url 'home' %}">Home</a>
-      <a href="{% url 'profile' %}">My profile</a>
-      {% if request.access.organization %}<a href="{% url 'network' %}">Organization</a><a href="{% url 'roster' %}">Personnel</a>{% endif %}
-      {% if request.access.manage_units %}<a href="{% url 'references' %}">References</a>{% endif %}
-      {% if request.access.directory %}<a href="{% url 'directory' %}">{% if request.access.technical %}Account management{% else %}Officer directory{% endif %}</a>{% endif %}
-      {% if request.access.technical %}<a href="{% url 'roles' %}">Roles and permissions</a>{% endif %}
-      {% if request.access.audit %}<a href="{% url 'activity' %}">Activity log</a>{% endif %}
+  <div class="app-tools">
+    <img class="fbr-mark" src="{% static 'fbr.png' %}" width="80" height="43" alt="FBR">
+    <div class="government"><small>Government of Pakistan</small><strong>Federal Board of Revenue</strong></div>
+    <div class="tool-actions">
+      {% include "mode_button.html" %}
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+        <button class="exit" type="submit" aria-label="Sign out" title="Sign out">{% include "glyph.html" with icon="exit" %}<span>Sign out</span></button>
+      </form>
+    </div>
+  </div>
+</header>
+{% endblock %}
+{% block main %}
+{% if navigation_groups %}
+<aside id="rail" aria-label="Service navigation">
+  <div id="navigation-content">
+    <nav class="side-nav" aria-label="Workspace">
+      {% for group,items in navigation_groups %}
+        <p>{{ group }}</p>
+        {% for item in items %}
+          <a href="{% url item.route %}"{% if item.current %} aria-current="{{ item.current }}"{% endif %}>
+            {% include "glyph.html" with icon=item.route %}{{ item.label }}
+          </a>
+        {% endfor %}
+      {% endfor %}
     </nav>
+    <div class="rail-caption">Collectorate of Customs<br>(Enforcement), Indus</div>
+  </div>
+</aside>
+<dialog id="menu-drawer" aria-label="Main menu">
+  <div class="drawer-top"><strong>Navigation</strong><button type="button" aria-label="Close menu" class="menu-control" autofocus>{% include "glyph.html" with icon="close" %}</button></div>
+</dialog>
+{% endif %}
+<main class="workspace" id="content" tabindex="-1">
+  <div class="workspace-tools">
+    <div class="location">
+      {% if active_section %}{{ active_section.group }} <span aria-hidden="true">/</span> <strong>{{ active_section.label }}</strong>{% else %}Account security{% endif %}
+    </div>
+    {% include "page_help.html" %}
+  </div>
+  {% if active_section.route != 'home' and navigation_groups %}
+    <div class="account-context">{{ user.username }} · {% if request.access.technical %}Technical administrator{% else %}{{ request.access.roles|join:", "|default:"No role assigned" }}{% endif %} · {{ request.access.office|default:"Office unassigned" }}</div>
   {% endif %}
-  {% for message in messages %}<p class="badge {% if message.tags == 'error' %}stop{% else %}ok{% endif %} mb-4" role="status">{{ message }}</p>{% endfor %}
-  {% include "page_help.html" %}
+  {% include "feedback.html" %}
   {% block workspace %}{% endblock %}
 </main>
 {% endblock %}
-{% block scripts %}
-<script>
-  window.addEventListener("pageshow", event => {
-    if (event.persisted) window.location.reload();
-  });
-</script>
-{% endblock %}
+{% block scripts %}<script src="{% static 'theme/workspace.js' %}"></script>{% endblock %}

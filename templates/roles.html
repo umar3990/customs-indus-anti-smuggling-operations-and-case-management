@@ -7,9 +7,9 @@
     <p class="text-sm text-[var(--muted)] mt-2">{% if target %}The office label is for display only. Clear all roles to remove delegated access.{% else %}These permissions apply across the Collectorate. Management includes transfers and account links.{% endif %}</p>
     <form class="space-y-4 mt-5" method="post">
       {% csrf_token %}
-      {{ form.as_div }}
+      {% include "fields.html" %}
       <div class="links">
-        <button class="primary">{% if target %}Save access{% else %}Save role{% endif %}</button>
+        <button class="primary" {% if target %}data-confirm="Replace delegated access for {{ target.username }}?"{% elif editing %}data-confirm="Updated permissions will apply to everyone assigned this role."{% endif %}>{% if target %}Save access{% else %}Save role{% endif %}</button>
         {% if target %}<a href="{% url 'detail' target.pk %}">Cancel</a>{% elif editing %}<a href="{% url 'roles' %}">Cancel</a>{% endif %}
       </div>
     </form>
@@ -21,11 +21,13 @@
       <a class="inline-block mt-4" href="{% url 'roles' %}">Manage roles</a>
     {% else %}
       <h2 class="text-xl font-semibold">Configured roles</h2>
-      <ul class="mt-4">{% for role in roles %}
+      {% include "list_controls.html" %}
+    <ul class="mt-4">{% for role in roles %}
         <li class="account-row"><a href="{% url 'role' role.pk %}">{{ role }}</a>
           <span class="text-sm">{% if role.directory_read %}Officer directory {% endif %}{% if role.audit_read %}Activity log{% endif %}{% if role.network_read %} · View organization{% endif %}{% if role.network_manage %} · Manage organization{% endif %}{% if not role.audit_read and not role.directory_read and not role.network_read and not role.network_manage %}No grants{% endif %}</span>
         </li>
-      {% empty %}<li>Create a role here, then open an officer’s account and select Assign access.</li>{% endfor %}</ul>
+      {% empty %}<li>{% include "empty.html" with message="No roles found." %}</li>{% endfor %}</ul>
+    {% include "pagination.html" with page=roles label="Roles" %}
     {% endif %}
   </section>
 </div>

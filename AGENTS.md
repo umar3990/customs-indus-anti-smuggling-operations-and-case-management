@@ -50,3 +50,5 @@ For every user-facing increment follow the [Customs Indus identity](docs/design-
 Follow [development conventions](CONTRIBUTING.md) and the [configuration reference](docs/configuration.md). Keep deployment settings, domain constants and editable business rules separate.
 
 Include [plain-language page help](docs/design-system.md#page-help) on each new portal screen and update it when actions change. Keep essential warnings visible with help closed.
+
+Before building portal features, consult the [component registry](docs/component-registry.md) and the relevant [application standards](docs/application-standards.md). Reuse shared controls and [data formats](docs/data-standards.md). Extend the registry and tests when shared behavior changes.

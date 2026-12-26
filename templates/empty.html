@@ -1,0 +1,6 @@
+<div class="empty-list">
+  <strong>{{ message }}</strong>
+  {% if controls.query or status or kind or mode %}
+    <p>Try a different search or <a href="{{ request.path }}">clear the filters</a>.</p>
+  {% elif hint %}<p>{{ hint }}</p>{% endif %}
+</div>

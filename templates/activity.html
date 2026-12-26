@@ -2,12 +2,13 @@
 {% block workspace %}
 <h1 class="mb-5">Activity log</h1>
 <section class="panel" aria-label="Recorded activity">
-  <ol>
+  {% include "list_controls.html" %}
+    <ol>
     {% for event in page %}
       <li class="account-row">
         <div>
           <strong>{{ event.action }}</strong> {{ event.target }}
-          <p class="text-sm text-[var(--muted)]">{{ event.actor }}{% if event.actor_id %} (#{{ event.actor_id }}){% endif %} · <time datetime="{{ event.happened|date:'c' }}">{{ event.happened|date:"d M Y, H:i:s T" }}</time></p>
+          <p class="text-sm text-[var(--muted)]">{{ event.actor }}{% if event.actor_id %} (#{{ event.actor_id }}){% endif %} · <time datetime="{{ event.happened|date:'c' }}">{{ event.happened|portal_time }}</time></p>
           {% if event.changes %}<details><summary>Change details</summary>
             {% for key,value in event.changes.items %}<p class="text-sm">{{ key|capfirst }} —
               {% if key == "accounts" %}{{ value|join:", "|default:"No new accounts" }}
@@ -19,14 +20,12 @@
         </div>
         {% if event.denied %}<span class="badge stop">Denied</span>{% else %}<span class="badge ok">Successful</span>{% endif %}
       </li>
-    {% empty %}<li>No activity recorded.</li>{% endfor %}
+    {% empty %}<li>{% include "empty.html" with message="No activity recorded." %}</li>{% endfor %}
   </ol>
-  {% if page.has_other_pages %}
-    <nav class="links mt-5" aria-label="Activity pages">
-      {% if page.has_previous %}<a href="?through={{ through }}&amp;page={{ page.previous_page_number }}">Newer</a>{% endif %}
-      Page {{ page.number }} of {{ page.paginator.num_pages }}
-      {% if page.has_next %}<a href="?through={{ through }}&amp;page={{ page.next_page_number }}">Older</a>{% endif %}
-    </nav>
+  {% if controls.sort == "oldest" %}
+    {% include "pagination.html" with label="Activity" previous="Older" following="Newer" %}
+  {% else %}
+    {% include "pagination.html" with label="Activity" previous="Newer" following="Older" %}
   {% endif %}
 </section>
 {% endblock %}

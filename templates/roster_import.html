@@ -5,7 +5,7 @@
   <p class="my-4">Use fictional personnel only. Supply up to 100 rows and an active office code for each person. New personnel start as team members without logins.</p>
   <a href="{% url 'roster-sample' %}">Download CSV template</a>
   <form class="space-y-4 my-5" method="post" enctype="multipart/form-data">
-    {% csrf_token %}{{ form.as_div }}<button class="primary">Preview import</button>
+    {% csrf_token %}{% include "fields.html" %}<button class="primary">Preview import</button>
   </form>
   {% if results %}
     <h2 class="font-semibold text-xl mb-3">Preview</h2>

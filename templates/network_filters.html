@@ -1,0 +1,12 @@
+    {% if not people %}
+      <div><label for="kind">Type</label><select id="kind" name="kind">
+        <option value="">All units</option>
+        <option value="offices" {% if kind == "offices" %}selected{% endif %}>All offices</option>
+        <option value="stations" {% if kind == "stations" %}selected{% endif %}>All stations</option>
+        <option value="facilities" {% if kind == "facilities" %}selected{% endif %}>All facilities</option>
+        {% for code,label in kinds %}<option value="{{ code }}" {% if kind == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></div>
+    {% endif %}
+    {% if request.access.all_units %}
+      {% include "status_filter.html" %}
+    {% endif %}

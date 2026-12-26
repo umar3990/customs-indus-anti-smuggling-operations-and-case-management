@@ -26,3 +26,15 @@ Run npm ci, npx playwright install chromium and npm run test:design. The suite e
 Every Customs Indus screen offers optional plain-language guidance for a first-time operator. Register the route in [page help](../config/page_help.py) and reuse the shared [disclosure](../templates/page_help.html). Explain the task, a first step using the actual control names and the effect of the action. Use role-specific wording where access differs. Keep critical warnings, validation and legal restrictions outside the disclosure.
 
 Acceptance checks for new screens include one initially collapsed guide, keyboard and touch operation without leaving the form, readable layouts in both themes, and no instruction to use unavailable actions. Test by entering a value, opening and closing Help, and checking the value and essential warnings remain.
+
+## Authenticated workspace
+
+Extend `templates/workspace.html` and register sections and child routes once in `config/navigation.py`. Keep permissions enforced in views and scope any totals to the same query as their destination. Keep primary navigation in the sidebar at 1000 CSS pixels and above. Below that breakpoint the same links move into a native menu dialog with Escape and focus return. Without scripting the navigation stays in the page. Use local tabs for related subpages, keep help beside the current section and preserve the shared theme tokens.
+
+Review active sections against [USWDS side navigation](https://designsystem.digital.gov/components/side-navigation/), focus against the [WAI dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) and narrow screens against [WCAG reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html). Run the responsive workspace test in tests/accounts.spec.js when changing the shell.
+
+## List pagination
+
+Use `config.pagination.paginate(request, records)` on an authorized, filtered queryset with stable ordering. Render `{% include "pagination.html" with page=rows label="Records" %}` outside any form. Give every list on the same page a unique `key` and accessible label. Pass validated snapshot boundaries as keyword arguments. Filter submissions start at the first page. Paging preserves query filters and other lists. Changing page size resets only the selected list.
+
+Lists of up to ten records hide the controls. Larger lists show a range and page-size selector. Narrow containers use previous and next links with the current page count. Wide containers add numbered links.

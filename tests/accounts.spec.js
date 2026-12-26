@@ -12,6 +12,13 @@ async function inspect(page, info, name) {
   await page.screenshot({path:info.outputPath(name + '.png'),fullPage:true});
 }
 
+async function navigate(page, name) {
+  await page.locator('#navigation-content').waitFor({state:'attached'});
+  const open = page.getByRole('button',{name:'Open menu'});
+  if (await open.isVisible()) await open.click();
+  await page.getByRole('navigation',{name:'Workspace'}).getByRole('link',{name,exact:true}).click();
+}
+
 async function login(page, username, password) {
   await page.goto(home);
   await page.getByLabel('Username').fill(username);
@@ -25,7 +32,7 @@ for (const width of [360,1280]) for (const mode of ['light','dark']) {
     await page.setViewportSize({width,height:850});
     await page.emulateMedia({colorScheme:mode});
     await login(page,process.env.I02_USER || 'review.manager',process.env.I02_PASSWORD);
-    await page.getByRole('link',{name:'Account management'}).click();
+    await navigate(page,'Account management');
     await inspect(page,info,'directory');
     await page.getByRole('link',{name:'Create account'}).click();
     await inspect(page,info,'create');
@@ -40,6 +47,12 @@ for (const width of [360,1280]) for (const mode of ['light','dark']) {
     await expect(page.getByText('Account details')).toBeVisible();
     await inspect(page,info,'details');
     await page.getByRole('button',{name:'Deactivate account'}).click();
+    const confirmation = page.getByRole("dialog",{name:"Deactivate account"});
+    await expect(confirmation.getByRole("button",{name:"Cancel"})).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button",{name:"Deactivate account"})).toBeFocused();
+    await page.getByRole("button",{name:"Deactivate account"}).click();
+    await confirmation.getByRole("button",{name:"Confirm"}).click();
     await page.getByRole('button',{name:'Activate account',exact:true}).click();
     await page.getByRole('link',{name:'Reset password'}).click();
     await inspect(page,info,'reset');
@@ -88,9 +101,9 @@ for (const width of [768,1280]) {
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
     await inspect(page,info,'workspace-dark');
-    await page.getByRole('link',{name:'Roles and permissions'}).click();
+    await navigate(page,'Roles and permissions');
     await inspect(page,info,'roles');
-    await page.getByRole('link',{name:'Activity log'}).click();
+    await navigate(page,'Activity log');
     await inspect(page,info,'activity');
     await page.getByRole('button',{name:'Sign out'}).click();
   });
@@ -102,7 +115,7 @@ for (const [width, mode] of [[360,'light'],[1280,'dark']]) {
     await page.setViewportSize({width,height:880});
     await page.emulateMedia({colorScheme:mode});
     await login(page,process.env.I02_USER || 'review.manager',process.env.I02_PASSWORD);
-    await page.getByRole('link',{name:'Organization',exact:true}).click();
+    await navigate(page,'Organization');
     await inspect(page,info,'organization');
     await page.getByRole('link',{name:'Add unit'}).click();
     const id = randomBytes(4).toString('hex').toUpperCase();
@@ -111,7 +124,7 @@ for (const [width, mode] of [[360,'light'],[1280,'dark']]) {
     await page.locator('#id_kind').selectOption('HQ');
     await page.getByRole('button',{name:'Save record'}).click();
     await expect(page.getByRole('heading',{name:'Review office '+id})).toBeVisible();
-    await page.getByRole('link',{name:'Personnel',exact:true}).click();
+    await navigate(page,'Personnel');
     await page.getByRole('link',{name:'Import CSV'}).click();
     await page.locator('#id_roster').setInputFiles({
       name:'sample.csv',mimeType:'text/csv',
@@ -135,7 +148,7 @@ for (const [width, mode] of [[360,'light'],[1280,'dark']]) {
     await page.setViewportSize({width,height:880});
     await page.emulateMedia({colorScheme:mode});
     await login(page,process.env.I02_USER || 'review.manager',process.env.I02_PASSWORD);
-    await page.getByRole('link',{name:'References',exact:true}).click();
+    await navigate(page,'References');
     const stage = page.getByRole('button',{name:'Stage for review'});
     if (await stage.count()) await stage.click();
     await page.locator('#filter').selectOption('conflicts');
@@ -164,7 +177,7 @@ for (const [width, mode] of [[360,'light'],[1280,'dark']]) {
     await inspect(page,info,'login-help');
     await toggle.press('Space');
     await login(page,process.env.I02_USER || 'review.manager',process.env.I02_PASSWORD);
-    await page.getByRole('link',{name:'References',exact:true}).click();
+    await navigate(page,'References');
     await page.getByRole('link',{name:'Lookup lists'}).click();
     await page.locator('#id_label').fill('Kilogram');
     await toggle.click();
@@ -175,3 +188,90 @@ for (const [width, mode] of [[360,'light'],[1280,'dark']]) {
     await expect(page.locator('#id_label')).toHaveValue('Kilogram');
   });
 }
+
+test('responsive workspace keyboard navigation', async ({page},info) => {
+  await login(page,process.env.I02_USER || 'review.manager',process.env.I02_PASSWORD);
+  await expect(page.locator('#content')).toBeVisible();
+  const trigger = page.locator('#open-menu');
+  const drawer = page.locator('#menu-drawer');
+  for (const width of [320,390,412,768,999,1000,1024,1440]) {
+    await page.setViewportSize({width,height:640});
+    await expect(trigger).toBeVisible({visible:width<1000});
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+    if (width<1000) {
+      if (width===320) await inspect(page,info,'compact');
+      await trigger.press('Enter');
+      await expect(drawer).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(trigger).toBeFocused();
+    }
+  }
+  await page.setViewportSize({width:375,height:700});
+  await trigger.click();
+  await page.setViewportSize({width:1200,height:700});
+  await expect(drawer).toBeHidden();
+  await expect(page.locator('#rail [aria-current=page]')).toBeVisible();
+});
+
+test('activity pagination preserves the snapshot across sizes and themes', async ({page},info) => {
+  await login(page,process.env.I02_USER || 'review.manager',process.env.I02_PASSWORD);
+  for (let i=0;i<11;i++) await page.request.get(home+'activity/');
+  await page.goto(home+'activity/?size=10');
+  const pager = page.getByRole('navigation',{name:'Activity pages'});
+  await expect(pager.locator('[aria-current]')).toHaveText('1');
+  await inspect(page,info,'pagination');
+  await pager.getByRole('link',{name:/Older/}).press('Enter');
+  const snapshot = new URL(page.url()).searchParams.get('through');
+  expect(snapshot).toBeTruthy();
+  await page.setViewportSize({width:320,height:680});
+  await page.getByRole('button',{name:'Use dark mode'}).click();
+  await expect(pager.getByText(/^Page 2 of/)).toBeVisible();
+  await inspect(page,info,'pagination-mobile');
+  await pager.getByLabel('Per page').selectOption('50');
+  await pager.getByRole('button',{name:'Apply'}).click();
+  const params = new URL(page.url()).searchParams;
+  expect(params.get('through')).toBe(snapshot);
+  expect(params.get('size')).toBe('50');
+  expect(params.has('page')).toBeFalsy();
+});
+
+test('filters, sorting and compact empty state', async ({page},info) => {
+  await page.setViewportSize({width:320,height:720});
+  await login(page,process.env.I02_USER || 'review.manager',process.env.I02_PASSWORD);
+  await navigate(page,'Organization');
+  await page.getByLabel('Name or ID').fill('no-such-office');
+  await page.getByLabel('Sort by').selectOption('reverse');
+  await page.getByRole('button',{name:'Search'}).click();
+  await expect(page.getByText('No matching records.')).toBeVisible();
+  await expect(page.getByLabel('Sort by')).toHaveValue('reverse');
+  await inspect(page,info,'empty-list');
+  await page.getByRole('link',{name:'Clear',exact:true}).click();
+  await expect(page.getByLabel('Name or ID')).toHaveValue('');
+  await expect(page.locator('table tbody a').first()).toBeVisible();
+});
+
+test('confirmation retains the submit action and blocks a second submission', async ({page}) => {
+  await login(page,process.env.I02_USER || 'review.manager',process.env.I02_PASSWORD);
+  await navigate(page,'Account management');
+  const result = await page.evaluate(async () => {
+    const form = document.createElement('form');
+    form.method = 'post';
+    form.innerHTML = '<button data-confirm="Review this change" name="action" value="approve">Approve</button>';
+    document.querySelector('main').append(form);
+    const button = form.querySelector('button');
+    const actions = [];
+    document.addEventListener('submit', event => {
+      if (event.target !== form || event.defaultPrevented) return;
+      event.preventDefault();
+      actions.push(new FormData(form,event.submitter).get('action'));
+    });
+    button.click();
+    const modal = document.querySelector('#confirmation');
+    const closed = new Promise(resolve => modal.addEventListener('close',resolve,{once:true}));
+    modal.querySelector('[value=confirm]').click();
+    await closed;
+    button.click();
+    return {actions,busy:form.getAttribute('aria-busy'),open:modal.open};
+  });
+  expect(result).toEqual({actions:['approve'],busy:'true',open:false});
+});

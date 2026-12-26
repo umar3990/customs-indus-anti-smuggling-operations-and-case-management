@@ -1,17 +1,47 @@
 {% extends "workspace.html" %}
 {% block title %}Workspace · Customs Indus{% endblock %}
 {% block workspace %}
-<section class="panel">
-  <p class="text-sm text-[var(--muted)]">Signed in as {{ user.get_username }}</p>
-  <h1 class="mt-1">My workspace</h1>
-  <dl class="context-grid mt-5">
+<section class="workspace-intro">
+  <div><h1>My workspace</h1><p>Signed in as <strong>{{ user.get_username }}</strong></p></div>
+  <dl>
     <div><dt>Office</dt><dd>{{ request.access.office|default:"Unassigned" }}</dd></div>
     <div><dt>Roles</dt><dd>{% if request.access.technical %}Technical administrator{% else %}{{ request.access.roles|join:", "|default:"Unassigned" }}{% endif %}</dd></div>
     {% if request.access.posting %}<div><dt>Current duty</dt><dd>{{ request.access.posting.get_duty_display }}</dd></div>{% endif %}
   </dl>
-  <div class="links mt-6">
-    <a href="{% url 'password' %}">Change password</a>
-    {% if user.is_staff %}<a href="{% url 'admin:index' %}">Open administration</a>{% endif %}
+</section>
+{% if totals %}
+<section class="overview">
+  <div class="section-heading">
+    <h2>Active records</h2>
+    <span>{% if request.access.all_units %}Collectorate-wide{% else %}Your assigned area{% endif %}</span>
+  </div>
+  <div class="metric-grid">
+    <a href="{% url 'network' %}?kind=offices&amp;status=active">{% include "glyph.html" with icon="network" %}<strong>{{ totals.offices }}</strong>Offices</a>
+    <a href="{% url 'network' %}?kind=stations&amp;status=active">{% include "glyph.html" with icon="station" %}<strong>{{ totals.stations }}</strong>Stations</a>
+    <a href="{% url 'network' %}?kind=facilities&amp;status=active">{% include "glyph.html" with icon="facility" %}<strong>{{ totals.facilities }}</strong>Facilities</a>
+    <a href="{% url 'roster' %}?status=active">{% include "glyph.html" with icon="roster" %}<strong>{{ totals.people }}</strong>Personnel</a>
   </div>
 </section>
+{% endif %}
+<section class="shortcuts">
+  <h2>Quick actions</h2>
+  <div class="action-grid">
+    {% if request.access.manage_units %}
+      <a href="{% url 'person-create' %}">{% include "glyph.html" with icon="roster" %}<span>Register an officer<small>Add a person to the roster</small></span>{% include "glyph.html" with icon="arrow" %}</a>
+      <a href="{% url 'unit-create' %}">{% include "glyph.html" with icon="network" %}<span>Add an office or station<small>Set up a reporting unit</small></span>{% include "glyph.html" with icon="arrow" %}</a>
+      <a href="{% url 'references' %}?filter=conflicts">{% include "glyph.html" with icon="references" %}<span>Review flagged entries<small>Check ambiguous FBR references</small></span>{% include "glyph.html" with icon="arrow" %}</a>
+    {% endif %}
+    {% if request.access.technical %}
+      <a href="{% url 'create' %}">{% include "glyph.html" with icon="directory" %}<span>Issue a login<small>Create an individual account</small></span>{% include "glyph.html" with icon="arrow" %}</a>
+    {% endif %}
+    {% if request.access.audit %}
+      <a href="{% url 'activity' %}">{% include "glyph.html" with icon="activity" %}<span>Review recent activity<small>Check actions and outcomes</small></span>{% include "glyph.html" with icon="arrow" %}</a>
+    {% endif %}
+    <a href="{% url 'profile' %}">{% include "glyph.html" with icon="profile" %}<span>Update personal details<small>Manage your contact information</small></span>{% include "glyph.html" with icon="arrow" %}</a>
+  </div>
+</section>
+<div class="links account-tools">
+  <a href="{% url 'password' %}">Change password</a>
+  {% if user.is_staff %}<a href="{% url 'admin:index' %}">Open administration</a>{% endif %}
+</div>
 {% endblock %}

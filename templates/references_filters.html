@@ -1,0 +1,11 @@
+    <div><label for="pack">Source version</label><select id="pack" name="pack">{% for version in packs %}
+      <option value="{{ version.pk }}" {% if version == pack %}selected{% endif %}>Pack {{ version.pk }} · {{ version.received|portal_time }}</option>
+    {% endfor %}</select></div>
+    <div><label for="filter">Show</label><select name="filter" id="filter">
+      <option value="">All entries</option>
+      <option value="pending" {% if mode == 'pending' %}selected{% endif %}>Pending</option>
+      <option value="conflicts" {% if mode == 'conflicts' %}selected{% endif %}>Needs clarification</option>
+      <option value="added" {% if mode == 'added' %}selected{% endif %}>New</option>
+      <option value="changed" {% if mode == 'changed' %}selected{% endif %}>Changed</option>
+      <option value="unchanged" {% if mode == 'unchanged' %}selected{% endif %}>Unchanged</option>
+    </select></div>

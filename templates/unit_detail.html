@@ -3,7 +3,7 @@
 <section class="panel">
   <div class="links justify-between">
     <h1>{{ item.name }}</h1>
-    {% if item.active %}<span class="badge ok">Active</span>{% else %}<span class="badge stop">Inactive</span>{% endif %}
+    {% include "status.html" with active=item.active %}
   </div>
   <dl class="context-grid mt-5">
     <div><dt>{% if people %}Employee ID{% else %}Unit ID{% endif %}</dt><dd>{{ item.code }}</dd></div>
@@ -23,7 +23,7 @@
       <a href="{% if people %}{% url 'person-edit' item.pk %}{% else %}{% url 'unit-edit' item.pk %}{% endif %}">Edit record</a>
       {% with action=item.active|yesno:"deactivate,activate" %}
         <form method="post" action="{% if people %}{% url 'person-toggle' item.pk action %}{% else %}{% url 'unit-toggle' item.pk action %}{% endif %}">
-          {% csrf_token %}<button>{{ action|capfirst }}</button>
+          {% csrf_token %}<button {% if item.active %}class="danger" data-confirm="Deactivating {{ item.name }} ends its current postings immediately."{% endif %}>{{ action|capfirst }}</button>
         </form>
       {% endwith %}
       {% if item.active %}<span class="text-sm text-[var(--muted)]">Deactivation ends current postings.</span>{% endif %}
@@ -34,6 +34,7 @@
 <section class="panel mt-5">
   <h2 class="font-semibold text-xl mb-3">Reporting units</h2>
   {% for child in children %}<div class="account-row"><a href="{% url 'unit' child.pk %}">{{ child }}</a>{{ child.get_kind_display }}{% if not child.active %} · Inactive{% endif %}</div>{% endfor %}
+  {% include "pagination.html" with page=children label="Reporting units" %}
 </section>
 {% endif %}
 <section class="panel mt-5">
@@ -42,15 +43,16 @@
     <div class="unit-row">
       {% if people %}<a href="{% url 'unit' post.unit_id %}">{{ post.unit.name }}</a>{% else %}<a href="{% url 'person' post.officer_id %}">{{ post.officer.name }} · {{ post.officer.designation }}</a>{% endif %}
       <strong>{{ post.get_duty_display }}</strong>
-      <span class="text-sm">{{ post.started|date:"d M Y" }}</span>
+      <span class="text-sm">{{ post.started|portal_date }}</span>
     </div>
   {% empty %}<p>No current assignments.</p>{% endfor %}
+  {% include "pagination.html" with page=current label="Assignments" %}
   {% if posting and item.active %}
     <form class="filters mt-5" method="post" action="{% url 'post' item.pk %}">
-      {% csrf_token %}{{ posting.as_div }}<button class="primary">{% if current %}Transfer or change duty{% else %}Assign posting{% endif %}</button>
+      {% csrf_token %}{{ posting.as_div }}<button class="primary" {% if current %}data-confirm="The previous posting for {{ item.name }} will end immediately."{% endif %}>{% if current %}Transfer or change duty{% else %}Assign posting{% endif %}</button>
     </form>
     <p class="text-sm text-[var(--muted)] mt-2">Changing the unit or duty ends the previous posting immediately.</p>
-    {% for post in current %}<form method="post" class="mt-4" action="{% url 'end-posting' item.pk post.pk %}">{% csrf_token %}<button>End posting</button></form>{% endfor %}
+    {% for post in current %}<form method="post" class="mt-4" action="{% url 'end-posting' item.pk post.pk %}">{% csrf_token %}<button class="danger" data-confirm="End the current posting for {{ item.name }}?">End posting</button></form>{% endfor %}
   {% elif not people and request.access.manage_units and item.active %}
     <div class="links mt-4"><a href="{% url 'roster' %}">Choose an officer to assign</a></div>
   {% endif %}
@@ -61,11 +63,12 @@
   {% for post in history %}
     <div class="account-row">
       <div><strong>{% if people %}{{ post.unit_label }}{% else %}{{ post.officer }}{% endif %}</strong> · {{ post.get_duty_display }}
-        <p class="text-sm text-[var(--muted)]">{{ post.started|date:"d M Y H:i T" }} – {{ post.ended|date:"d M Y H:i T" }}</p>
+        <p class="text-sm text-[var(--muted)]">{{ post.started|portal_time }} – {{ post.ended|portal_time }}</p>
       </div>
       <span class="text-sm">Assigned by {{ post.assigned_by.username|default:"Demo setup" }}</span>
     </div>
   {% endfor %}
+  {% include "pagination.html" with page=history label="Posting history" %}
 </section>
 {% endif %}
 {% endblock %}

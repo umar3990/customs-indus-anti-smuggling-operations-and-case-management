@@ -9,25 +9,23 @@
   <link rel="stylesheet" href="{% static 'theme/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'theme/components.css' %}">
   <link rel="stylesheet" href="{% static 'theme/portal.css' %}">
+  {% block extra_styles %}{% endblock %}
   <script src="{% static 'theme/theme.js' %}"></script>
   <script defer src="{% static 'theme/portal.js' %}"></script>
   <script defer src="{% static 'htmx.min.js' %}"></script>
   <script defer src="{% static 'chart.umd.js' %}"></script>
 </head>
-<body class="min-h-screen grid grid-rows-[auto_1fr_auto]">
+<body class="{% block body_class %}min-h-screen grid grid-rows-[auto_1fr_auto]{% endblock %}">
+  {% block header %}
   <header class="masthead">
     <img src="{% static 'fbr.png' %}" alt="FBR" width="100" height="53">
     <div>
       <p class="text-xs text-[var(--muted)]">Government of Pakistan</p>
       <strong>Federal Board of Revenue</strong>
     </div>
-    <button id="mode" class="icon ml-auto" type="button" hidden>
-      <svg aria-hidden="true" viewBox="0 0 24 24">
-        <path class="moon" d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>
-        <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g>
-      </svg>
-    </button>
+    {% include "mode_button.html" %}
   </header>
+  {% endblock %}
   {% block main %}
   <main class="portal">
     <div class="identity">

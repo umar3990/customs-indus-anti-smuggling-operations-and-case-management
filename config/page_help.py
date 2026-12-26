@@ -8,7 +8,7 @@ GUIDES = {
     ),
     "home": (
         "This is your starting point after sign-in.",
-        "Check your office and roles, then choose a task from the navigation above.",
+        "Check your office and roles, then choose a task from the sidebar or open the menu on a small screen.",
         "Only available sections appear. If an assignment is missing, ask your administrator to check your posting and access.",
     ),
     "profile": (
@@ -63,12 +63,12 @@ GUIDES = {
     ),
     "activity": (
         "Find out who performed an action and when.",
-        "Read the newest events first. Check the account, time and outcome. Open Change details where available.",
+        "Search by action or username and choose a time order. Select Search, then open Change details where available.",
         "Denied means the action was blocked. This history is read-only.",
     ),
     "network": (
         "Find headquarters, branches, stations and storage facilities.",
-        "Search by name or ID, or choose a type. Select a unit name to see its reporting line and team.",
+        "Search by name or ID, choose a type or change the sort order. Select a unit name to see its reporting line and team.",
         "Select Clear to return to all units you can view.",
     ),
     "unit": (
@@ -113,7 +113,7 @@ GUIDES = {
     ),
     "references": (
         "Check information from published FBR documents before relying on it.",
-        "Stage the list if prompted. Choose Needs clarification and apply the filter. Open a source title to check the original wording.",
+        "Stage the list if prompted. Search by entry name or key, or choose Needs clarification and apply the filters. Open a source title to check the original wording.",
         "Retain as reference keeps a citation. Flag for review marks uncertainty. Neither action opens or closes a station.",
     ),
     "revisions": (
