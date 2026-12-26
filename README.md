@@ -1,6 +1,8 @@
-# Web application starter
+# Customs Indus · Anti-Smuggling Operations & Case Management
 
-A generic Django 5.2 and PostgreSQL 16 project. The starter includes a status page, database health check and Django administration. There are no business modules or default accounts.
+Independent proof of concept for the Collectorate of Customs (Enforcement), Indus. Use fictional accounts and records only. The Django 5.2 and PostgreSQL 16 application provides protected sign-in, sign-out, administration and a readiness endpoint. A new database has no accounts.
+
+**Joining the project?** Start with the [developer and AI handoff](docs/handoff.md) and [current status](docs/status.md). The handoff includes the review account setup, open decisions and delivery workflow.
 
 ## Live demo
 
@@ -45,4 +47,4 @@ Read the [contribution guide](CONTRIBUTING.md) and [environment reference](docs/
 
 ## Implementation planning
 
-Start with the [master development plan v2](docs/master-development-plan.md). Business development awaits explicit approval. See the [development plan and public data inventory](docs/development-plan.md) for supporting research.
+Start with the [master development plan v2](docs/master-development-plan.md). Each new increment requires explicit authorization. See the [development plan and public data inventory](docs/development-plan.md) for supporting research.

@@ -1,6 +1,6 @@
 # Increment review log
 
-**No decisions recorded yet.** The [tracker](increments.md) is the source of current status. Append a dated entry for each review attempt. Keep earlier attempts intact. Use only synthetic examples and sanitized evidence.
+**I01 visual direction approved. Functional confirmation pending.** The [tracker](increments.md) is the source of current status. Append a dated entry for each review attempt. Keep earlier attempts intact. Use only synthetic examples and sanitized evidence.
 
 ## Review procedure
 
@@ -42,7 +42,7 @@ TC01–TC05 passed locally. [Backend checks](../tests/test_login.py) covered ina
 
 ### I01-R02
 
-26 December 2026 · Local working tree based on 5f7a4c2 · Owner approved the visual direction. Functional sign-off remains pending. Supersedes R01.
+26 December 2026 · Published in a8099b6 · Owner approved the visual direction. Functional sign-off remains pending. Supersedes R01.
 
 Repeat the sign-in and sign-out sequence above. Verify both emblems, the independent-use notice and the account name. Readiness is now checked separately at /health/. Toggle light and dark mode, reload and check password reveal with the keyboard. Neither screen should offer palette editing.
 

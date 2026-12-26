@@ -1,5 +1,11 @@
 # Working agreements for AI agents
 
+## Session continuity
+
+Read the [handoff](docs/handoff.md) and [current status](docs/status.md) first. For every update, including documentation and fixes, show the owner the observable acceptance criteria before editing. Show changed criteria explicitly when scope changes. At delivery report each criterion with its result, evidence and any remaining gap. Keep routine progress brief. Record confirmed decisions and material open items in the repository so no chat history is required.
+
+For authorized pushes use the [verified SSH procedure](docs/handoff.md#publishing) directly. Preserve other sessions’ edits, including unrelated hunks in shared files.
+
 ## Planning baseline
 
 For Customs Indus work, read the relevant sections of the [master development plan v2](docs/master-development-plan.md). Stay in planning until the user explicitly authorizes implementation. Preserve all blueprint features and the agreed presentation classifications. Check applicable official sources and document uncertainty before implementing each workflow.

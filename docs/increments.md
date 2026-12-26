@@ -1,6 +1,6 @@
 # Incremental development tracker
 
-**I01 authorized for local implementation and awaiting review.** See [master plan v2](master-development-plan.md). No later increment is authorized. The existing generic starter is the prerequisite. IDs are stable. Never renumber them when work changes.
+**I01 published and awaiting functional confirmation.** See [master plan v2](master-development-plan.md). No later increment is authorized. The existing generic starter is the prerequisite. IDs are stable. Never renumber them when work changes.
 
 ## I00 — Requirements validation and readiness
 
@@ -15,10 +15,10 @@ Compare the detailed blueprint requirements with the [scope index](traceability.
 1. Review relevant blueprint clauses, dependencies and existing findings.
 2. Verify applicable official material, currency and scope. Separate assumptions from verified requirements.
 3. Write numbered requirements, for example I01-RQ01.
-4. Write observable acceptance criteria, for example I01-AC01, linked to the requirements.
+4. Write observable acceptance criteria, for example I01-AC01, linked to the requirements. Show them to the owner before editing and highlight any revision.
 5. Write test cases, for example I01-TC01, linked to the criteria. Include role, preconditions, fictional input, action and expected result. Cover relevant success, failure and permission paths.
 6. Design the technical and interface changes, then implement only the authorized scope.
-7. Execute the tests, resolve failures, rerun affected checks and record actual outcomes.
+7. Execute the tests, resolve failures, rerun affected checks and record actual outcomes. Report each criterion and its result to the owner.
 8. Obtain owner review, update the tracker and handoff, then commit, push or deploy only as authorized.
 
 ## How to use this register
