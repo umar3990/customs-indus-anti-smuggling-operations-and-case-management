@@ -39,6 +39,10 @@ With the legacy Compose executable, replace `docker compose` with `docker-compos
 
 Read the [contribution guide](CONTRIBUTING.md) and [environment reference](docs/configuration.md). Run `make check` from an activated development environment.
 
+## Progress and review
+
+[Increment tracker](docs/increments.md) · [Scope index](docs/traceability.md) · [Review log](docs/increment-reviews.md) · [Current status](docs/status.md)
+
 ## Implementation planning
 
 Start with the [master development plan v2](docs/master-development-plan.md). Business development awaits explicit approval. See the [development plan and public data inventory](docs/development-plan.md) for supporting research.

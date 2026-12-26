@@ -5,6 +5,8 @@
 **Audience** Collector and invited reviewers, Collectorate of Customs (Enforcement), Indus<br>
 **Proposed by** Independent MIS initiative. No departmental sponsorship, operational authorization or production approval is assumed.
 
+**Working breakdown** · [74 incremental steps](increments.md) · [Module and scenario index](traceability.md) · [Owner review log](increment-reviews.md). The increments subdivide this plan without changing scope or presentation levels.
+
 ## 1. Decision and scope
 
 **Decision sought from the Collector.** Is the proposed improvement in visibility and accountability worth a supervised workflow review with nominated station, warehouse, investigation, ASO and headquarters representatives?

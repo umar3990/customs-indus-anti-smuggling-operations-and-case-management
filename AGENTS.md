@@ -2,7 +2,16 @@
 
 ## Planning baseline
 
-For Customs Indus work, read the [master development plan v2](docs/master-development-plan.md). Stay in planning until the user explicitly authorizes implementation. Preserve all blueprint features and the agreed presentation classifications. Check applicable official sources and document uncertainty before implementing each workflow.
+For Customs Indus work, read the relevant sections of the [master development plan v2](docs/master-development-plan.md). Stay in planning until the user explicitly authorizes implementation. Preserve all blueprint features and the agreed presentation classifications. Check applicable official sources and document uncertainty before implementing each workflow.
+
+For incremental delivery use [stable increment IDs](docs/increments.md). Work within the authorized ID or batch. Link verification evidence and record owner decisions in the [review log](docs/increment-reviews.md). Never infer acceptance from passing tests, elapsed time or a Git push. Keep the tracker, status and area summary aligned.
+
+## Efficient delivery
+
+- Start from the current status, active ID and relevant blueprint sections. Reuse verified decisions and link existing research. Check current official sources for applicable rules and amendments. Avoid repeating unrelated searches or loading whole documents for a small change.
+- Before implementation, write requirements, then measurable acceptance criteria, then linked test cases in that order. Follow the [increment workflow](docs/increments.md). Keep each decision in one place.
+- Use focused checks during edits and the required regression suite at review. Summarize failures and changes briefly. Avoid duplicate runs on unchanged inputs, generated reports in chat and restating the full plan.
+- Ask only for material decisions. Never trade correctness, source verification, privacy or acceptance coverage for speed.
 
 ## Start a task
 

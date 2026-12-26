@@ -2,6 +2,10 @@
 
 **Planning only.** The [master development plan v2](master-development-plan.md) is ready for review. Await explicit approval before implementation. All rows below are targets, not completed features.
 
+Use the [increment tracker](increments.md) for individual steps, the [traceability index](traceability.md) for dependencies by area and the [review log](increment-reviews.md) for decisions. This table summarizes areas only. Keep partial results visible until every required working step is confirmed. Report preview acceptance separately.
+
+**I00 · Planned.** Requirements validation precedes I01. See the [readiness checklist](increments.md). No implementation is authorized.
+
 | Area | Status | Acceptance scenarios | Evidence / gap |
 |---|---|---|---|
 | M01 Access | Planned | T13 | Pending |
