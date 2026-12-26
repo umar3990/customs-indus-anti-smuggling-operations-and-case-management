@@ -1,6 +1,6 @@
 # Planning and delivery register
 
-Only I01 has been authorized for feature work. See the [master development plan](master-development-plan.md) for scope.
+Only I01 has been authorized for feature work. Render automation is separate infrastructure work. See the [master development plan](master-development-plan.md) for scope.
 
 Use the [increment tracker](increments.md) for individual steps, the [traceability index](traceability.md) for dependencies by area and the [review log](increment-reviews.md) for decisions. This table summarizes areas only. Keep partial results visible until every required working step is confirmed. Report preview acceptance separately.
 
@@ -35,3 +35,9 @@ At review, record owner, evidence, failed checks and next action. Keep untested 
 - Adopted [design system v1](design-system.md) for new Django pages. Run the design and browser suites to check both themes.
 
 - Prepared and tested the public reference pack. No data was activated.
+
+## Existing Render service
+
+- Requirement — Deploy checked main revisions against the existing PostgreSQL database using one web instance.
+- Acceptance — Apply pending migrations before serving, preserve records on restart and block startup on migration failure.
+- Tests — [Release checks](render-setup.md#release-checks) with disposable PostgreSQL, followed by owner verification on Render.

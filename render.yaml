@@ -1,15 +1,13 @@
 # yaml-language-server: $schema=https://render.com/schema/render.yaml.json
 services:
   - type: web
-    name: customs-indus-demo
+    name: indus-as-cms
     runtime: docker
     region: singapore
     plan: free
     branch: main
-    autoDeployTrigger: commit
+    autoDeployTrigger: checksPass
     healthCheckPath: /health/
-    dockerCommand: >-
-      /bin/sh -c 'python manage.py migrate --noinput && exec gunicorn config.wsgi:application --bind "0.0.0.0:${PORT:-10000}"'
     envVars:
       - key: APP_ENV
         value: demo
@@ -17,7 +15,7 @@ services:
         generateValue: true
       - key: DATABASE_URL
         fromDatabase:
-          name: customs-indus-demo-db
+          name: customs-indus-cms-db
           property: connectionString
       - key: DEBUG
         value: "0"
@@ -25,8 +23,10 @@ services:
         value: "1"
 
 databases:
-  - name: customs-indus-demo-db
+  - name: customs-indus-cms-db
     region: singapore
     plan: free
+    databaseName: customs_indus_demo_db
+    user: customs_indus_demo_db_user
     postgresMajorVersion: "16"
     ipAllowList: []

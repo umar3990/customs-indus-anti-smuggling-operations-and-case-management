@@ -1,15 +1,21 @@
-# Put the demo online with Render
+# Existing Render Blueprint
 
-The [Blueprint](../render.yaml) creates the web service and PostgreSQL database together. It generates the secret, connects the database and runs migrations. **Skip manual service creation.** No API key or password needs to be copied.
+The existing Singapore Docker service **indus-as-cms** and Postgres **customs-indus-cms-db** share one [Blueprint](../render.yaml). Keep both resources. The Blueprint supplies DATABASE_URL through the internal connection string and generates SECRET_KEY on initial creation. Keep external database access blocked. No GitHub database credentials or deploy hook are required.
 
-1. Sign in to the [Render Dashboard](https://dashboard.render.com/) with the GitHub account that has access to this repository. Choose a workspace with an unused free PostgreSQL slot.
-2. Click **New → Blueprint**. Connect GitHub if asked. Grant access only to **umar3990/customs-indus-anti-smuggling-operations-and-case-management** and select that repository.
-3. Name the Blueprint **customs-indus-demo**, select **main** and keep **render.yaml** at the repository root. Leave automatic sync enabled.
-4. Review the proposed changes. Expect **one Free Docker web service and one Free PostgreSQL database**, both in Singapore. If Render proposes a charge or changes to an existing resource, stop and review. Otherwise click **Deploy Blueprint**.
-5. When **customs-indus-demo** shows **Live**, open its HTTPS URL. Expect the sign-in page. The Blueprint creates no user accounts. The local review account does not transfer to Render. Append **/health/** to the URL and confirm **Ready**. Bookmark the service URL.
+## One-time repair
 
-**Future updates** — Pushes to main deploy automatically. Local edits stay local until pushed. Check the service’s **Events** and **Logs** if a deploy fails. Share only redacted errors.
+The failed release built successfully and exited 127 because the shell tried to execute a quoted command as one program. The Dockerfile now owns startup.
 
-**Demo only** — The URL is public. Use fictional data. Free web services sleep after 15 idle minutes and local uploads can disappear. Free PostgreSQL expires after **30 days**. Set a reminder for day 25 to export needed data or review an upgrade.
+1. In GitHub Actions enable **Project checks**. In the existing Render Blueprint check branch **main** and path **render.yaml**. For the first sync after the dashboard renames, temporarily turn off Blueprint auto-sync and review the proposed changes after pushing. Use the existing Blueprint only. Stop if Render proposes creating, replacing or deleting resources or changing plans.
+2. Use **Manual sync** on the existing Blueprint after checks pass. In web service Settings → Deploy clear **Docker Command** if the old override remains. Leave **Pre-Deploy Command** empty. Verify **After CI Checks Pass**, one instance and **/health/**. Enable Blueprint auto-sync for future changes.
+3. Compare the deployed commit in Events with GitHub. If necessary deploy the latest passing commit once. Confirm [health](https://customs-indus-demo.onrender.com/health/) returns Ready and [home](https://customs-indus-demo.onrender.com/) opens sign-in. Check logs for migrations and Gunicorn. No user is created automatically. Local accounts stay local.
 
-[Render Blueprint instructions](https://render.com/docs/infrastructure-as-code) · [Free plan limits](https://render.com/docs/free)
+## Release checks
+
+GitHub builds the image, verifies startup fails with an unreachable database, then starts against disposable PostgreSQL, checks migrations and readiness, creates a synthetic user, restarts and tests sign-in. Render's service deployment waits for checks. Blueprint configuration sync is separate.
+
+Each start applies pending committed migrations. Include future Django apps and migration files in both the Docker build context and image. Keep schema changes compatible with the previous release during rollout. Code rollback does not reverse migrations. Back up before destructive changes. Keep one web instance while migrations run on startup.
+
+Use synthetic data only. Free web storage is ephemeral. The current free database expires **25 January 2027**. Upgrade before expiry for continuity and update the Blueprint plan to match any approved paid plan.
+
+[Automatic deploys](https://render.com/docs/deploys) · [Blueprint management](https://render.com/docs/infrastructure-as-code) · [Docker command](https://render.com/docs/docker) · [Free limits](https://render.com/docs/free)

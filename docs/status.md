@@ -1,6 +1,6 @@
 # Current status
 
-[I01 — sign in and sign out](I01.md) is ready for [owner review](increment-reviews.md#i01-r02). Only I01 was authorized. I00 remains open. Hosted verification remains pending.
+[I01 — sign in and sign out](I01.md) is ready for [owner review](increment-reviews.md#i01-r02). Only I01 was authorized. I00 remains open. Render automation changes are authorized separately. [Local verification](increment-reviews.md#render-automation-verification) passed. Hosted verification remains pending.
 
 [Tracker](increments.md) · 0/66 working targets confirmed, 0/5 preview and future explanations confirmed, 0/3 readiness checks confirmed. [Scope index](traceability.md) · [Area summary](tasks.md).
 

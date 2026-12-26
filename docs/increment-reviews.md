@@ -47,3 +47,7 @@ TC01–TC05 passed locally. [Backend checks](../tests/test_login.py) covered ina
 Repeat the sign-in and sign-out sequence above. Verify both emblems, the independent-use notice and the account name. Readiness is now checked separately at /health/. Toggle light and dark mode, reload and check password reveal with the keyboard. Neither screen should offer palette editing.
 
 [TC01–TC06](I01.md) passed locally with 24 Python and 18 Chromium tests. Visually reviewed sign-in at 360 and 1280 pixels in both modes. Hosted and physical-device checks remain open.
+
+## Render automation verification
+
+Separate infrastructure work for the [existing service](render-setup.md#release-checks). Local verification passed 24 backend tests and 18 browser checks against a Docker image with disposable PostgreSQL 16. Startup failed as expected without database access. A fresh schema migrated and the test login survived restart. Compose configuration and Git whitespace checks passed. The tested image included a redundant copy of the same logos removed from the final Dockerfile. A separate clean rebuild was stopped during slow dependency downloads. Hosted sync, live health and owner review remain pending. No feature acceptance inferred.

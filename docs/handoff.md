@@ -10,7 +10,7 @@ The owner is preparing an independent Collector presentation without departmenta
 - The tracker covers 74 delivery increments in 11 checkpoints. I01–I66 are working targets, I67–I71 cover previews and future options, and I72–I74 cover presentation readiness. I00 is a separate open requirements review. The owner chose I01 first.
 - Commit `a8099b6` delivered [I01](I01.md). All four criteria and six cases passed locally, with 24 Python and 18 Chromium tests. [GitHub Actions passed](https://github.com/umar3990/customs-indus-anti-smuggling-operations-and-case-management/actions/runs/51959843699). The owner approved the appearance. Functional confirmation, physical-device checks and hosted verification remain open. Record the owner's explicit decision before counting I01 as confirmed.
 - Next proposed feature is [I02 account and session controls](increments.md#I02). Obtain authorization before implementation. Review deactivation of existing sessions, profile editing and absence of public registration. Keep permission enforcement and activity history tracked under I03 and I04.
-- Separate local work at the I01 handoff changed Render automation, Docker startup, Compose, release CI and related documentation. Those changes were excluded from `a8099b6`. A fresh clone cannot recover them. Coordinate with the owner of that checkout before resuming deployment work. The Render account was reported set up. Service connection, database state and live deployment are unverified. See the [published setup](render-setup.md).
+- The [Render setup](render-setup.md) covers the existing Blueprint and the Docker startup repair. Check GitHub Actions, Blueprint sync and the deployed revision before confirming hosted readiness.
 
 ## Reproduce the review
 

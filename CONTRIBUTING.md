@@ -30,4 +30,4 @@ Avoid scattered environment reads, duplicated magic values and a global miscella
 2. Run `make check` from the activated development environment. Use `make format` for Python formatting and review the diff. Run browser checks for interface changes.
 3. Check migration compatibility and document rollback for deployment changes. Review new files and staged changes for secrets before committing.
 
-GitHub Actions runs the checks on pull requests and pushes to main. The Render Blueprint currently deploys on commit independently of CI. Use pull requests to review checks before merging. No branch protection is configured by these files.
+GitHub Actions runs the checks on pull requests and pushes to main. The Render Blueprint gates automatic service deploys on passing checks. Use pull requests to review checks before merging. No branch protection is configured by these files.

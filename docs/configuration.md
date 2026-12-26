@@ -1,6 +1,6 @@
 # Configuration reference
 
-Django reads the process environment at startup. Restart the service after changing settings. Native development requires exported variables. Compose reads the root .env file and passes selected values to the web service. The [Render Blueprint](../render.yaml) supplies the hosted demo settings automatically.
+Django reads the process environment at startup. Restart the service after changing settings. Native development requires exported variables. Compose reads the root .env file and passes selected values to the web service. For an existing service follow [Render setup](render-setup.md). The [Render Blueprint](../render.yaml) supplies the hosted demo settings automatically.
 
 | Variable | Meaning and default |
 |---|---|

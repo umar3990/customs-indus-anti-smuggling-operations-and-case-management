@@ -32,7 +32,7 @@ uv pip compile --python-version 3.12 requirements-s3.in -c requirements.txt -o r
 
 ## Optional hosted environment
 
-For a Docker web service use the Dockerfile and supply SECRET_KEY, DATABASE_URL and ALLOWED_HOSTS (comma-separated hostnames). Render's external hostname is also recognized. Use TRUST_HTTPS_PROXY=1 only behind a trusted HTTPS proxy that sets the forwarded protocol. Run `python manage.py migrate --noinput` once per release before serving traffic. The default command reads PORT. Use /health/ for readiness.
+For a Docker web service use the Dockerfile and supply SECRET_KEY, DATABASE_URL and ALLOWED_HOSTS (comma-separated hostnames). Render's external hostname is also recognized. Use TRUST_HTTPS_PROXY=1 only behind a trusted HTTPS proxy that sets the forwarded protocol. The default single-instance command runs `python manage.py migrate --noinput` before serving traffic. See [Render setup](render-setup.md) for existing services. The default command reads PORT. Use /health/ for readiness.
 
 Media defaults to local storage without a public media route. For persistent remote storage install `requirements-s3.txt` (Docker build argument `WITH_S3=1`) and set AWS_STORAGE_BUCKET_NAME, AWS_S3_REGION_NAME and credentials through the environment, plus AWS_S3_ENDPOINT_URL if needed. Keep the bucket private. Never upload source documents to a test environment.
 
