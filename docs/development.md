@@ -69,3 +69,7 @@ Apply the accounts migration before serving traffic. Sessions created before I02
 Keep the new table on rollback. Earlier code cannot enforce temporary password replacement or session generations. Restrict access before rollback, invalidate sessions and resolve outstanding temporary credentials before reopening.
 
 Run Gunicorn from the repository root so it loads `gunicorn.conf.py`. The four request threads allow account navigation while a browser holds an idle connection. The container includes the same file. The local concurrency regression is in `tests/accounts.spec.js`.
+
+## Public references
+
+Run `python manage.py stage_references` for a read-only comparison, then `python manage.py stage_references --stage` to queue the bundled extract. Demo startup queues it automatically. The local snapshot fingerprint identifies normalized CSV content, not the underlying publication. Pack receipt time is local ingestion time. Verify source dates, legal validity and amendments independently. Preserve organization migration 0002 and its review history during code rollback.

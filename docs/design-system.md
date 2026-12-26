@@ -20,3 +20,9 @@ Open the [interactive preview](design-preview.html) from this checkout. Choose S
 ## Verification
 
 Run npm ci, npx playwright install chromium and npm run test:design. The suite exercises five widths from 320 to 1440 pixels, both modes, system changes, keyboard navigation, the receipt dialog, custom colors, persistence, reset and print behavior. Screenshots are generated in test-results/. Run the [browser checks](development.md) against the starter as well. Automated axe scans cover the tested preview and starter states. Before wider rollout review on real tablets, other browser engines and with assistive technology.
+
+## Page help
+
+Every Customs Indus screen offers optional plain-language guidance for a first-time operator. Register the route in [page help](../config/page_help.py) and reuse the shared [disclosure](../templates/page_help.html). Explain the task, a first step using the actual control names and the effect of the action. Use role-specific wording where access differs. Keep critical warnings, validation and legal restrictions outside the disclosure.
+
+Acceptance checks for new screens include one initially collapsed guide, keyboard and touch operation without leaving the form, readable layouts in both themes, and no instruction to use unavailable actions. Test by entering a value, opening and closing Help, and checking the value and essential warnings remain.

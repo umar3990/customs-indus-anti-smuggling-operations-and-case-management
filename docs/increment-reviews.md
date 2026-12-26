@@ -120,3 +120,13 @@ Owner approved moving I03, I04 and I05 to the live demo following the batch revi
 [Backend](../tests/test_organization.py) and [browser checks](../tests/accounts.spec.js) exercise isolated synthetic data. Render, real tablets and departmental validation remain open. No live official station records imported.
 
 Local results — 16 distinct backend tests passed across the focused runs, including six organization cases. Two Chromium workflows passed at 360 and 1280 pixels with accessibility checks. Both migrations and fictional setup succeeded locally. Lint and formatting passed.
+
+### I12-I14-R01
+
+27 December 2026 · Local working tree based on 4693914 · [Scope and sources](I12-I14.md). Owner decisions pending for I12, I13 and I14.
+
+1. As an organization manager open References. Inspect the 43 entries, including six clarification flags. The first local dry run wrote nothing. Staging queued 43 records and a repeat wrote zero. Neither mixed DES/MES reference may be accepted as resolved.
+2. Propose a new name for a SIM- unit. A different organization manager must approve. Check the name and roll back the change. Public mentions cannot activate a unit.
+3. Add and edit lookup values. Download the historical CSV under Tariff references, import twice and check 0101.2100 remains intact. Unknown editions are rejected.
+
+13 focused Python checks and two Chromium flows passed at 360 and 1280 pixels in light and dark respectively. Checked [staging and revision tests](../tests/test_references.py), [browser coverage](../tests/accounts.spec.js), lint, migration drift and local startup. The latest official tariff edition, physical devices and Render deployment remain unverified.

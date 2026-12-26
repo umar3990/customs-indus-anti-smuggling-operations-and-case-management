@@ -137,3 +137,101 @@ class Posting(models.Model):
         }
         if self.duty in allowed and self.unit.kind not in allowed[self.duty]:
             raise ValidationError("The selected duty does not apply to this type of unit.")
+
+
+class ReferencePack(models.Model):
+    fingerprint = models.CharField(unique=True, max_length=64)
+    schema = models.PositiveIntegerField()
+    received = models.DateTimeField(auto_now_add=True)
+    sources = models.JSONField()
+    previous = models.ForeignKey("self", on_delete=models.PROTECT, null=True)
+    missing = models.JSONField(default=list)
+
+    def __str__(self):
+        return f"Pack {self.pk} · {self.fingerprint[:10]}"
+
+
+class Candidate(models.Model):
+    pack = models.ForeignKey(ReferencePack, related_name="entries", on_delete=models.PROTECT)
+    key = models.CharField(max_length=120)
+    data = models.JSONField()
+    difference = models.CharField(max_length=20)
+    conflict = models.BooleanField(default=False)
+    decision = models.CharField(max_length=24, default="pending")
+    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True)
+    reviewed = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["pack", "key"], name="unique_pack_entry")]
+
+    def __str__(self):
+        return self.label
+
+    @property
+    def label(self):
+        return self.data.get("display_name") or self.data["label"]
+
+    @property
+    def source(self):
+        return self.pack.sources[self.data["source_id"]]
+
+
+class UnitRevision(models.Model):
+    unit = models.ForeignKey(Unit, on_delete=models.PROTECT, related_name="revisions")
+    before = models.CharField(max_length=120)
+    after = models.CharField(max_length=120)
+    reason = models.CharField(max_length=240)
+    proposed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+    )
+    proposed = models.DateTimeField(auto_now_add=True)
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, related_name="+"
+    )
+    approved = models.DateTimeField(null=True)
+    reversed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, related_name="+"
+    )
+    reversed_at = models.DateTimeField(null=True)
+    previous = models.ForeignKey("self", on_delete=models.PROTECT, null=True)
+
+    def __str__(self):
+        return f"{self.unit.code} · {self.after}"
+
+
+class Lookup(models.Model):
+    class Kind(models.TextChoices):
+        GOODS = "goods", "Goods category"
+        UNIT = "measure", "Measurement unit"
+        DOCUMENT = "document", "Document type"
+
+    kind = models.CharField(max_length=16, choices=Kind.choices)
+    code = models.CharField(max_length=32, validators=[identifier])
+    label = models.CharField(max_length=120)
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["kind", "code"], name="lookup_code_per_list")
+        ]
+        ordering = ["kind", "label"]
+
+    def __str__(self):
+        return self.label
+
+
+class Tariff(models.Model):
+    source = models.CharField(max_length=40)
+    edition = models.CharField(max_length=32)
+    code = models.CharField(max_length=9)
+    description = models.CharField(max_length=240)
+    imported_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    imported = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["edition", "code"], name="tariff_edition_code")
+        ]
+
+    def __str__(self):
+        return f"{self.code} · {self.description}"

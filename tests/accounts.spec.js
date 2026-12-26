@@ -128,3 +128,50 @@ for (const [width, mode] of [[360,'light'],[1280,'dark']]) {
     await page.getByRole('button',{name:'Sign out'}).click();
   });
 }
+
+for (const [width, mode] of [[360,'light'],[1280,'dark']]) {
+  test('reference review ' + mode, async ({page},info) => {
+    test.setTimeout(60000);
+    await page.setViewportSize({width,height:880});
+    await page.emulateMedia({colorScheme:mode});
+    await login(page,process.env.I02_USER || 'review.manager',process.env.I02_PASSWORD);
+    await page.getByRole('link',{name:'References',exact:true}).click();
+    const stage = page.getByRole('button',{name:'Stage for review'});
+    if (await stage.count()) await stage.click();
+    await page.locator('#filter').selectOption('conflicts');
+    await page.getByRole('button',{name:'Apply filters'}).click();
+    await expect(page.getByText(/Hub Mygarhi/).first()).toBeVisible();
+    await inspect(page,info,'references');
+    for (const [name,file] of [['Unit revisions','revisions'],['Lookup lists','lookups'],['Tariff references','tariff']]) {
+      await page.getByRole('link',{name,exact:true}).click();
+      await inspect(page,info,file);
+    }
+    await page.getByRole('button',{name:'Sign out'}).click();
+  });
+}
+
+for (const [width, mode] of [[360,'light'],[1280,'dark']]) {
+  test('page help ' + mode, async ({page},info) => {
+    await page.setViewportSize({width,height:850});
+    await page.emulateMedia({colorScheme:mode});
+    await page.goto(home);
+    const guide = page.locator('.page-help');
+    const toggle = guide.locator('summary');
+    await expect(guide.locator('div')).toBeHidden();
+    await expect(page.getByText(/Never enter government credentials/)).toBeVisible();
+    await toggle.press('Enter');
+    await expect(guide.locator('div')).toBeVisible();
+    await inspect(page,info,'login-help');
+    await toggle.press('Space');
+    await login(page,process.env.I02_USER || 'review.manager',process.env.I02_PASSWORD);
+    await page.getByRole('link',{name:'References',exact:true}).click();
+    await page.getByRole('link',{name:'Lookup lists'}).click();
+    await page.locator('#id_label').fill('Kilogram');
+    await toggle.click();
+    await expect(guide).toContainText('Measurement unit');
+    await inspect(page,info,'lookup-help');
+    await toggle.click();
+    await expect(guide.locator('div')).toBeHidden();
+    await expect(page.locator('#id_label')).toHaveValue('Kilogram');
+  });
+}

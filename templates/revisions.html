@@ -1,0 +1,26 @@
+{% extends "reference_base.html" %}
+{% block reference %}
+<section class="panel network-form">
+  <h2 class="font-semibold text-xl">Propose a name change</h2>
+  <p class="my-4">Only active simulation units with a SIM- code are eligible. Approval changes the displayed name and preserves earlier postings.</p>
+  <form method="post" class="space-y-4">{% csrf_token %}{{ form.as_div }}<button class="primary">Submit proposal</button></form>
+</section>
+<section class="panel mt-5">
+  <h2 class="font-semibold text-xl mb-3">Revision history</h2>
+  {% for row in rows %}
+    <div class="account-row">
+      <div><a href="{% url 'unit' row.unit_id %}">{{ row.unit.code }}</a> · {{ row.before }} → <strong>{{ row.after }}</strong>
+        <p>{{ row.reason }}</p>
+        <p class="text-sm">Proposed by {{ row.proposed_by.username }} · {{ row.proposed|date:"d M Y H:i" }}</p>
+        {% if row.approved %}<p class="text-sm">Approved by {{ row.approved_by.username }} · {{ row.approved|date:"d M Y H:i" }}</p>{% endif %}
+        {% if row.reversed_at %}<p class="text-sm">Rolled back by {{ row.reversed_by.username }} · {{ row.reversed_at|date:"d M Y H:i" }}</p>{% endif %}
+      </div>
+      {% if not row.reversed_at %}
+      <form method="post" action="{% url 'revise' row.pk %}">{% csrf_token %}
+        {% if row.approved %}<button name="action" value="undo">Roll back</button>
+        {% elif row.proposed_by_id == user.pk %}<span class="badge">Awaiting another reviewer</span>{% else %}<button class="primary" name="action" value="approve">Approve revision</button>{% endif %}
+      </form>{% endif %}
+    </div>
+  {% empty %}<p>No proposed changes.</p>{% endfor %}
+</section>
+{% endblock %}

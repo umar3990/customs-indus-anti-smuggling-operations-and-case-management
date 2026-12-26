@@ -4,11 +4,11 @@ Planning baseline · 26 December 2026 · Collector demonstration
 
 The [master blueprint v1.0](../Assets/customs-indus-master-requirements-and-system-blueprint.md) controls scope. Use the [architecture decision](decisions/0001-demo-architecture.md), [design system](design-system.md) and [presentation walkthrough](collector-demo.md) for implementation. Treat the public extracts as candidate reference data. All people, assignments, cases, evidence and amounts in the demonstration must be synthetic.
 
-For scope, build order and acceptance, use the [master development plan v2](master-development-plan.md). No implementation is authorized yet.
+For scope, build order and acceptance, use the [master development plan v2](master-development-plan.md). See [status](status.md) for authorized increments.
 
 ## 1. Reference data available now
 
-The [source register](../reference/sources.csv) links 14 public documents and discovery pages. The [station mentions](../reference/station_mentions.csv) and [catalog](../reference/catalog.csv) contain normalized display labels and internal source keys. The keys identify published entries, never official station codes. Dates of publication cannot establish current operating status.
+The [source register](../reference/sources.csv) links 15 public documents and discovery pages. The [station mentions](../reference/station_mentions.csv) and [catalog](../reference/catalog.csv) contain normalized display labels and internal source keys. The keys identify published entries, never official station codes. Dates of publication cannot establish current operating status.
 
 | Evidence | Safe use in planning | Unresolved |
 |---|---|---|
@@ -34,7 +34,7 @@ These rows are external references. They must never generate internal regions, s
 
 **Available today.** From the repository root run `python -m tools.reference_pack > reference-review.json` to validate and export a snapshot. The command reads only the three public CSV files. It never accesses private folders, fetches remote content or writes to Django. Run `python -m pytest tests/test_reference_pack.py` with the normal development environment.
 
-**First implementation.** Build a Django command with dry-run as default. Import into a review queue. Store document ID, provision, source URL, retrieval date, source fingerprint, extraction version, reviewer, decision, valid dates and superseding reference. Enforce uniqueness by source version and entry. Reimporting an identical file must produce zero writes. Present additions, changes, conflicts and missing entries separately. Approval creates a dated revision in one transaction. Preserve earlier revisions and never deactivate a location because it disappears from a feed.
+**First implementation.** The [I12–I14 workflow](I12-I14.md) provides a Django command with dry-run as default. The following describes the full target, including remaining operational validation. Import into a review queue. Store document ID, provision, source URL, retrieval date, source fingerprint, extraction version, reviewer, decision, valid dates and superseding reference. Enforce uniqueness by source version and entry. Reimporting an identical file must produce zero writes. Present additions, changes, conflicts and missing entries separately. Approval creates a dated revision in one transaction. Preserve earlier revisions and never deactivate a location because it disappears from a feed.
 
 **Subsequent automation.** Check published Customs SROs, CGOs, tariff editions and public office notices weekly through an approved source adapter or reviewed file upload. Do not rely on the free web process staying awake. Require an explicit feed format, allowed hosts, size limits, timeouts and schema checks. Mark a failed or empty feed stale and keep the previous snapshot. Send proposed changes for review. No recurring job or live FBR integration is configured.
 

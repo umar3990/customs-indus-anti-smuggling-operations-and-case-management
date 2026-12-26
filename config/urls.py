@@ -31,7 +31,7 @@ urlpatterns = [
     path("organization/", include("organization.urls")),
     path("profile/", views.profile, name="profile"),
     path("password/", views.password, name="password"),
-    path("admin/password_change/", views.password),
+    path("admin/password_change/", views.password, name="admin-password"),
     path("roles/", views.roles, name="roles"),
     path("roles/<int:pk>/", views.roles, name="role"),
     path("accounts/<int:pk>/access/", views.assignment, name="assignment"),

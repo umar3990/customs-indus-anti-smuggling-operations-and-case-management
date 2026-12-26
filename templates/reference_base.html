@@ -1,0 +1,11 @@
+{% extends "workspace.html" %}
+{% block workspace %}
+<h1 class="mb-4">{{ title }}</h1>
+<nav class="links" aria-label="Reference tools">
+  <a href="{% url 'references' %}">Review queue</a>
+  <a href="{% url 'revisions' %}">Unit revisions</a>
+  <a href="{% url 'lookups' %}">Lookup lists</a>
+  <a href="{% url 'tariff' %}">Tariff references</a>
+</nav>
+{% block reference %}{% endblock %}
+{% endblock %}

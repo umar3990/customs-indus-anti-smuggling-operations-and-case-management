@@ -78,3 +78,12 @@
 @media(max-width:620px) {
   .unit-row {grid-template-columns:1fr;justify-items:start;gap:6px}
 }
+
+.page-help {margin-bottom:1rem; font-size:.9375rem; border-radius:var(--radius)}
+.page-help summary {display:list-item; width:fit-content; padding-inline:12px; color:var(--info); background:var(--info-bg); border-radius:var(--radius)}
+.page-help summary:hover {text-decoration:underline; text-underline-offset:3px}
+.page-help[open] {background:var(--info-bg); color:var(--ink)}
+.page-help > div {max-width:78ch; padding:0 16px 16px}
+.page-help p + p {margin-top:.5rem}
+.portal .page-help {margin:12px 0 0}
+@media print {.page-help {display:none}}

@@ -1,0 +1,56 @@
+{% extends "reference_base.html" %}
+{% block reference %}
+<section class="panel">
+  <h2 class="text-xl font-semibold">FBR public references</h2>
+  <p class="my-4">Station mentions are candidates for review. They do not establish active offices or reporting lines.</p>
+  {% if stale %}<p class="badge stop">The source pack is missing or invalid. Previous records retained.</p>
+  {% elif summary.repeat %}<p class="badge ok">This version is already staged</p>
+  {% else %}
+    <dl class="context-grid mb-4">
+      <div><dt>New</dt><dd>{{ summary.added|default:0 }}</dd></div>
+      <div><dt>Changed</dt><dd>{{ summary.changed|default:0 }}</dd></div>
+      <div><dt>Needs clarification</dt><dd>{{ summary.conflicts|default:0 }}</dd></div>
+      <div><dt>Missing</dt><dd>{{ summary.missing }}</dd></div>
+    </dl>
+    <form method="post">{% csrf_token %}<button class="primary" name="action" value="stage">Stage for review</button></form>
+  {% endif %}
+</section>
+{% if pack %}
+<section class="panel mt-5">
+  <form class="filters">
+    <div><label for="pack">Source version</label><select id="pack" name="pack">{% for version in packs %}
+      <option value="{{ version.pk }}" {% if version == pack %}selected{% endif %}>Pack {{ version.pk }} · {{ version.received|date:"d M Y H:i" }}</option>
+    {% endfor %}</select></div>
+    <div><label for="filter">Show</label><select name="filter" id="filter">
+      <option value="">All entries</option>
+      <option value="pending" {% if mode == 'pending' %}selected{% endif %}>Pending</option>
+      <option value="conflicts" {% if mode == 'conflicts' %}selected{% endif %}>Needs clarification</option>
+      <option value="added" {% if mode == 'added' %}selected{% endif %}>New</option>
+      <option value="changed" {% if mode == 'changed' %}selected{% endif %}>Changed</option>
+      <option value="unchanged" {% if mode == 'unchanged' %}selected{% endif %}>Unchanged</option>
+    </select></div>
+    <button>Apply filters</button>
+  </form>
+  <p class="my-4 text-sm text-[var(--muted)]">{{ rows.paginator.count }} entries · Extract v{{ pack.schema }} · {{ pack.fingerprint|slice:":12" }}</p>
+  {% if pack.missing %}<p class="badge warn">Missing from this version — {{ pack.missing|join:", " }}. No units deactivated.</p>{% endif %}
+  {% for row in rows %}
+    <article class="account-row">
+      <div>
+        <h2 class="font-semibold">{{ row.label }} · {% firstof row.data.kind row.data.category %}</h2>
+        <p class="text-sm text-[var(--muted)]">{{ row.key }} · {{ row.difference|capfirst }} · <a href="{{ row.source.url }}">{{ row.source.title }}</a></p>
+        <p class="text-sm">{{ row.source.locator }}</p>
+        {% if row.conflict %}<p class="badge warn">{{ row.data.review_note }}</p>{% elif row.data.scope %}<p class="text-sm">{{ row.data.scope }}</p>{% endif %}
+        {% if row.old and row.difference == "changed" %}<p>Previously {{ row.old.label }} · {{ row.old.source.title }} · {{ row.old.data.review_note }} {{ row.old.data.scope }}</p>{% endif %}
+      </div>
+      {% if row.decision == "pending" and pack == packs.first %}
+        <form class="links" method="post" action="{% url 'decide' row.pk %}">{% csrf_token %}
+          {% if not row.conflict %}<button name="decision" value="retained">Retain as reference</button>{% endif %}
+          <button name="decision" value="flagged">Flag for review</button>
+        </form>
+      {% else %}<span class="badge">{{ row.decision|capfirst }} {{ row.reviewer.username }} {{ row.reviewed|date:"d M Y" }}</span>{% endif %}
+    </article>
+  {% empty %}<p>No entries match this filter.</p>{% endfor %}
+  {% include "reference_pages.html" %}
+</section>
+{% endif %}
+{% endblock %}

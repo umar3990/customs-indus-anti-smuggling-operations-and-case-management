@@ -14,12 +14,14 @@
       <a href="{% url 'home' %}">Home</a>
       <a href="{% url 'profile' %}">My profile</a>
       {% if request.access.organization %}<a href="{% url 'network' %}">Organization</a><a href="{% url 'roster' %}">Personnel</a>{% endif %}
+      {% if request.access.manage_units %}<a href="{% url 'references' %}">References</a>{% endif %}
       {% if request.access.directory %}<a href="{% url 'directory' %}">{% if request.access.technical %}Account management{% else %}Officer directory{% endif %}</a>{% endif %}
       {% if request.access.technical %}<a href="{% url 'roles' %}">Roles and permissions</a>{% endif %}
       {% if request.access.audit %}<a href="{% url 'activity' %}">Activity log</a>{% endif %}
     </nav>
   {% endif %}
   {% for message in messages %}<p class="badge {% if message.tags == 'error' %}stop{% else %}ok{% endif %} mb-4" role="status">{{ message }}</p>{% endfor %}
+  {% include "page_help.html" %}
   {% block workspace %}{% endblock %}
 </main>
 {% endblock %}

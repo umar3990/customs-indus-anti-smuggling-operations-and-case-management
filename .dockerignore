@@ -27,3 +27,12 @@
 **/[Pp][Rr][Ii][Vv][Aa][Tt][Ee]-*
 !Assets/FBR Pakistan Glossy Emblem.png
 !Assets/pakistan-customs-logo.png
+!tools/__init__.py
+!tools/reference_pack.py
+!reference/sources.csv
+!reference/catalog.csv
+!reference/station_mentions.csv
+!organization/management/
+!organization/management/*.py
+!organization/management/commands/
+!organization/management/commands/*.py

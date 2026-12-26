@@ -1,6 +1,6 @@
 # Incremental development tracker
 
-**I01 and I02 confirmed. I03–I05 ready for review.** See [master plan v2](master-development-plan.md). I06–I11 ready for review. No later increment is authorized. The existing generic starter is the prerequisite. IDs are stable. Never renumber them when work changes.
+**I01 and I02 confirmed. I03–I05 ready for review.** See [master plan v2](master-development-plan.md). I06–I11 and I12–I14 ready for review. No later increment is authorized. The existing generic starter is the prerequisite. IDs are stable. Never renumber them when work changes.
 
 **I05a** · [Demo data provisioning](I05a.md) is a child of I05, ready for review. No change to parent counts.
 
@@ -74,9 +74,9 @@ Each checkpoint is a convenient end-to-end review, not a separate release or tim
 | <a id="I09"></a>I09 | Minimal roster | [I07](#I07) | 4 | T01 | Create, edit and deactivate a fictional officer with ID and designation. Keep account linkage optional. No HR functions. | Ready for review | [Batch review](increment-reviews.md#i06-i11-r01) |
 | <a id="I10"></a>I10 | Roster import | [I09](#I09) | 4 | T01 | Preview a small staff file, report a missing office, correct it and reimport without duplicates. | Ready for review | [Batch review](increment-reviews.md#i06-i11-r01) |
 | <a id="I11"></a>I11 | Assignments and scope | [I08](#I08) [I09](#I09) [I10](#I10) | 2, 4, 21 | T01, T07, T13 | Assign an SI or MIS lead, station team, regional DC and custodian. Transfer one person and verify prior office access ends while history remains. | Ready for review | [Batch review](increment-reviews.md#i06-i11-r01) |
-| <a id="I12"></a>I12 | Reference staging | [I06](#I06) | 3 | T14 | Dry-run the public pack twice. Preserve source version and unresolved DES/MES aliases. Create no active posts automatically. | Planned | — |
-| <a id="I13"></a>I13 | Reference approval | [I12](#I12) | 3 | T14 | Compare a changed source, approve a synthetic unit and roll back its revision. A missing feed cannot deactivate a unit. | Planned | — |
-| <a id="I14"></a>I14 | Editable lookup lists | [I12](#I12) | 3, 11 | T02 | Add goods categories, units and document types. Import a sample versioned tariff code with leading zeros. Reject an unknown source. | Planned | — |
+| <a id="I12"></a>I12 | Reference staging | [I06](#I06) | 3 | T14 | Dry-run the public pack twice. Preserve source version and unresolved DES/MES aliases. Create no active posts automatically. | Ready for review | [Batch review](increment-reviews.md#i12-i14-r01) |
+| <a id="I13"></a>I13 | Reference approval | [I12](#I12) | 3 | T14 | Compare a changed source, approve a synthetic unit and roll back its revision. A missing feed cannot deactivate a unit. | Ready for review | [Batch review](increment-reviews.md#i12-i14-r01) |
+| <a id="I14"></a>I14 | Editable lookup lists | [I12](#I12) | 3, 11 | T02 | Add goods categories, units and document types. Import a sample versioned tariff code with leading zeros. Reject an unknown source. | Ready for review | [Batch review](increment-reviews.md#i12-i14-r01) |
 
 ## 3. Shift visibility and guidance
 

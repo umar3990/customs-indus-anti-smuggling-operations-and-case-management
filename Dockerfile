@@ -21,6 +21,8 @@ COPY manage.py gunicorn.conf.py ./
 COPY config/ config/
 COPY accounts/ accounts/
 COPY organization/ organization/
+COPY tools/ tools/
+COPY reference/ reference/
 COPY templates/ templates/
 COPY --from=assets /app/static/build/ static/build/
 RUN SECRET_KEY=build-only DATABASE_URL=postgresql://localhost/build python manage.py collectstatic --noinput

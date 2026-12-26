@@ -1,0 +1,20 @@
+{% extends "reference_base.html" %}
+{% block reference %}
+<section class="panel">
+  <h2 class="text-xl font-semibold">Import historical PCT codes</h2>
+  <p class="my-4">Use the reviewed <a href="https://download1.fbr.gov.pk/Docs/2025629106147620FInanceAct2025.pdf#page=130">2025 Finance Act</a> sample format. Only pct25 · 2025-26 is enabled. Historical references carry no current duty rate.</p>
+  <a href="?sample=1">Download sample CSV</a>
+  <form class="space-y-4 mt-5" method="post" enctype="multipart/form-data">
+    {% csrf_token %}<label for="tariff">Reviewed UTF-8 CSV</label>
+    <input id="tariff" name="tariff" type="file" accept=".csv" required>
+    <button class="primary">Import codes</button>
+  </form>
+</section>
+<section class="panel mt-5">
+  <form class="filters mb-4"><div><label for="q">PCT code prefix</label><input type="text" id="q" name="q" value="{{ q }}"></div><button>Search</button></form>
+  {% for row in rows %}
+    <div class="account-row"><div><strong>{{ row.code }}</strong> · {{ row.description }}</div><span class="badge">{{ row.source }} · {{ row.edition }}</span></div>
+  {% empty %}<p>No matching codes.</p>{% endfor %}
+  {% include "reference_pages.html" %}
+</section>
+{% endblock %}

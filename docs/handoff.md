@@ -2,7 +2,7 @@
 
 Start with [current status](status.md), the [tracker](increments.md) and the latest [review](increment-reviews.md). Read [AGENTS.md](../AGENTS.md) and [engineering conventions](../CONTRIBUTING.md). Check `git status -sb` and `git log -3 --oneline` before editing. Treat tracker decisions as authoritative if a historical note below is superseded.
 
-## Resume at I06–I11
+## Resume after I12–I14
 
 The owner is preparing an independent Collector presentation without departmental validation. Keep the supplied FBR and Pakistan Customs branding, a visible independent-use notice and fictional data. See the [design system](design-system.md). Never request government credentials or commit local accounts, secrets, private documents or raw inbox contents.
 
@@ -15,7 +15,7 @@ The owner is preparing an independent Collector presentation without departmenta
 
 [I05a](I05a.md) adds optional demo provisioning. Only the public key and sealed hashes travel with source. Future developers can prepare new reviewed batches using the public key. Keep prior batch definitions available for fresh installs. Operator-held private files cannot be recovered from Git.
 
-[I06–I11](I06-I11.md) await [review](increment-reviews.md#i06-i11-r01). Explicit organization read or management grants are Collectorate-wide. Other posted officers see their assigned unit, and regional DC duty extends to descendants. Use the shared scope functions in organization/services.py. Verify any future case permissions separately. Obtain authorization before I12–I14 reference staging, approval and lookups.
+[I06–I11](I06-I11.md) await [review](increment-reviews.md#i06-i11-r01). Explicit organization read or management grants are Collectorate-wide. Other posted officers see their assigned unit, and regional DC duty extends to descendants. Use the shared scope functions in organization/services.py. Verify any future case permissions separately. [I12–I14](I12-I14.md) await [owner review](increment-reviews.md#i12-i14-r01). Public references remain separate from active records. Obtain authorization before I15–I20.
 
 ## Reproduce the review
 

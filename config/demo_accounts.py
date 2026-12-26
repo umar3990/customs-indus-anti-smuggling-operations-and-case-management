@@ -55,7 +55,12 @@ def initialize():
 
 if __name__ == "__main__":
     secret = os.getenv("APP_MASTER_KEY")
-    if secret or os.getenv("DEMO_ADMIN_PASSWORD") or os.getenv("DEMO_OFFICER_PASSWORD"):
+    if (
+        os.getenv("APP_ENV") == "demo"
+        or secret
+        or os.getenv("DEMO_ADMIN_PASSWORD")
+        or os.getenv("DEMO_OFFICER_PASSWORD")
+    ):
         os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
         django.setup()
         initialize()
@@ -66,3 +71,10 @@ if __name__ == "__main__":
             from organization.demo import seed
 
             seed()
+        if settings.APP_ENV == "demo":
+            from organization.references import stage
+
+            try:
+                stage(commit=True)
+            except (OSError, ValueError):
+                print("Reference pack unavailable. Existing references retained.")

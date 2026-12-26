@@ -57,3 +57,7 @@ Use synthetic data only. Free web storage is ephemeral. The current free databas
 I06–I11 add two migrations and a one-time fictional directory under the existing APP_MASTER_KEY demo setup. A completed I05a receipt is required. Keep the key configured. There are ten synthetic units and ten synthetic people with SIM- identifiers. A collision skips the directory batch. Only original I05a account IDs from the provisioning event are eligible for automatic linkage. Existing roles and grants stay unchanged. Use a technical administrator for the walkthrough. Grant **View all offices and personnel** explicitly for network-wide oversight. Do not use real staff files.
 
 For a local disposable review database after migration run `python manage.py shell -c 'from organization.demo import seed; seed(local=True)'`. This requires APP_ENV=local. The live path never runs on production. Preserve posting tables and history on rollback.
+
+## Reference review
+
+I12–I14 require no new variables. Demo startup stages the bundled public extracts after migrations. Invalid or absent input leaves existing data unchanged. Only reviewed updates to the source files enter the pack. There is no remote feed or automatic authorization of offices.

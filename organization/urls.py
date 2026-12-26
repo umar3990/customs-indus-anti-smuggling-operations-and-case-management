@@ -1,8 +1,15 @@
 from django.urls import path
 
-from . import views
+from . import review, views
 
 urlpatterns = [
+    path("references/", review.references, name="references"),
+    path("references/<int:pk>/", review.decide, name="decide"),
+    path("revisions/", review.revisions, name="revisions"),
+    path("revisions/<int:pk>/", review.revise, name="revise"),
+    path("lookups/", review.lookups, name="lookups"),
+    path("lookups/<int:pk>/", review.lookups, name="lookup"),
+    path("tariff/", review.tariff, name="tariff"),
     path("", views.network, name="network"),
     path("units/new/", views.edit, name="unit-create"),
     path("units/<int:pk>/", views.detail, name="unit"),
