@@ -1,6 +1,6 @@
 # Current status
 
-I01 confirmed. [I02 confirmed](increment-reviews.md#i02-confirmation). [I03–I05](increment-reviews.md#i03-i05-r01) approved for demo deployment, pending functional confirmation. I00 remains open. [On-commit deployment](increment-reviews.md#fast-deployment) is approved for the demo. [Local verification](increment-reviews.md#render-automation-verification) passed. See [one-time administrator setup](render-setup.md#first-demo-login). Hosted sign-in remains pending.
+I01 confirmed. [I02 confirmed](increment-reviews.md#i02-confirmation). [I03–I05](increment-reviews.md#i03-i05-r01) approved for demo deployment, pending functional confirmation. [I05a](I05a.md) ready for review locally. I00 remains open. [On-commit deployment](increment-reviews.md#fast-deployment) is approved for the demo. [Local verification](increment-reviews.md#render-automation-verification) passed. See [one-time administrator setup](render-setup.md#first-demo-login). Hosted sign-in remains pending.
 
 [Tracker](increments.md) · 2/66 working targets confirmed, 0/5 preview and future explanations confirmed, 0/3 readiness checks confirmed. [Scope index](traceability.md) · [Area summary](tasks.md).
 

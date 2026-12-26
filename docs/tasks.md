@@ -47,3 +47,7 @@ At review, record owner, evidence, failed checks and next action. Keep untested 
 - Requirement — Initialize the independent demo from private startup settings without adding a public registration route.
 - Acceptance — In demo only, one private setup password creates a missing first administrator with mandatory replacement. Preserve the two-password setup for empty databases. Never overwrite users, revive disabled administrators or promote a conflicting username.
 - Tests — [Provisioning cases](../tests/test_demo_accounts.py) cover both setup paths, officer-only databases, collisions, disabled administrators, invalid configuration, non-demo environments, first-use replacement and restart safety. Check both logins on Render after private setup.
+
+## I05a
+
+[Encrypted demo provisioning](I05a.md) ready for local review. [Operator instructions](render-setup.md#one-time-encrypted-setup-i05a).

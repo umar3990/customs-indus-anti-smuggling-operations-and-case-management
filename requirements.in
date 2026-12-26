@@ -6,3 +6,4 @@ weasyprint
 segno
 python-barcode
 dj-database-url
+PyNaCl>=1.6.2,<2

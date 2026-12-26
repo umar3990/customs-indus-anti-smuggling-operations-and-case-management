@@ -14,6 +14,7 @@
 !gunicorn.conf.py
 !config/
 !config/*.py
+!config/i05a-01.sealed
 !accounts/
 !accounts/*.py
 !accounts/migrations/

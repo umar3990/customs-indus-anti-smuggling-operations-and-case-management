@@ -103,3 +103,7 @@ TC1–TC4 passed locally. 25 focused backend and 12 Chromium checks passed, incl
 ### I03–I05 deployment
 
 Owner approved moving I03, I04 and I05 to the live demo following the batch review. The application uses existing Render settings and database migrations. Create roles and assign access through the live workspace. Keep credentials out of Python files and Git. Hosted access and formal increment confirmation are tracked separately.
+
+### I05a-R01
+
+26 December 2026 · Local working tree based on 6633c22. [Criteria and cases](I05a.md). 20 focused PostgreSQL tests passed. Verified the generated key pair and three temporary passwords against the encrypted hashes locally. Private files excluded. Render deployment and owner confirmation pending.

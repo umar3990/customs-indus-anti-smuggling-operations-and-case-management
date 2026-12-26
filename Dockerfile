@@ -25,4 +25,4 @@ COPY --from=assets /app/static/build/ static/build/
 RUN SECRET_KEY=build-only DATABASE_URL=postgresql://localhost/build python manage.py collectstatic --noinput
 USER web
 EXPOSE 8000
-CMD ["sh","-c","python manage.py migrate --noinput && python -m config.demo_accounts && unset DEMO_ADMIN_PASSWORD DEMO_OFFICER_PASSWORD && exec gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000}"]
+CMD ["sh","-c","python manage.py migrate --noinput && python -m config.demo_accounts && unset APP_MASTER_KEY DEMO_ADMIN_PASSWORD DEMO_OFFICER_PASSWORD && exec gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000}"]

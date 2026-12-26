@@ -10,7 +10,8 @@
           <p class="text-sm text-[var(--muted)]">{{ event.actor }}{% if event.actor_id %} (#{{ event.actor_id }}){% endif %} · <time datetime="{{ event.happened|date:'c' }}">{{ event.happened|date:"d M Y, H:i:s T" }}</time></p>
           {% if event.changes %}<details><summary>Change details</summary>
             {% for key,value in event.changes.items %}<p class="text-sm">{{ key|capfirst }} —
-              {% if key == "fields" %}{{ value|join:", "|default:"No fields changed" }}
+              {% if key == "accounts" %}{{ value|join:", "|default:"No new accounts" }}
+              {% elif key == "fields" %}{{ value|join:", "|default:"No fields changed" }}
               {% elif value.name %}{{ value.name }} · Directory {{ value.directory_read|yesno:"allowed,denied" }} · Log {{ value.audit_read|yesno:"allowed,denied" }}
               {% elif value %}{{ value.office|default:"Unassigned" }} · Role IDs {{ value.roles|join:", "|default:"None" }}
               {% else %}None{% endif %}</p>{% endfor %}

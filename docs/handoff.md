@@ -13,6 +13,8 @@ The owner is preparing an independent Collector presentation without departmenta
 - [I03–I05](I03-I05.md) await [owner review](increment-reviews.md#i03-i05-r01). Grant directory or activity viewing through Roles and permissions and Assign access. Office labels confer no authority. No new Render secrets or seed accounts. Obtain approval before I06.
 - The [Render setup](render-setup.md) covers the existing Blueprint and the Docker startup repair. Check GitHub Actions, Blueprint sync and the deployed revision before confirming hosted readiness.
 
+[I05a](I05a.md) adds optional demo provisioning. Only the public key and sealed hashes travel with source. Future developers can prepare new reviewed batches using the public key. Keep prior batch definitions available for fresh installs. Operator-held private files cannot be recovered from Git.
+
 ## Reproduce the review
 
 Use [Docker setup](../README.md#local-start) for a walkthrough or [native setup](development.md) for tests. Use a disposable local database. No prior session files are required. For Docker, create an ordinary active user through Account management as a superuser, then replace the temporary password at first sign-in. For native browser tests, in a second activated terminal using the same local database and environment, run the following once on a fresh database.

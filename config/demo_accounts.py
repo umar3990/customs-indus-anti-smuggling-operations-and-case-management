@@ -54,7 +54,12 @@ def initialize():
 
 
 if __name__ == "__main__":
-    if os.getenv("DEMO_ADMIN_PASSWORD") or os.getenv("DEMO_OFFICER_PASSWORD"):
+    secret = os.getenv("APP_MASTER_KEY")
+    if secret or os.getenv("DEMO_ADMIN_PASSWORD") or os.getenv("DEMO_OFFICER_PASSWORD"):
         os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
         django.setup()
         initialize()
+        if secret:
+            from config.provision import provision
+
+            provision(secret)

@@ -5,7 +5,9 @@ asgiref==3.14.0
 brotli==1.2.1
     # via fonttools
 cffi==2.1.1
-    # via weasyprint
+    # via
+    #   pynacl
+    #   weasyprint
 cssselect2==0.10.1
     # via weasyprint
 dj-database-url==3.2.0
@@ -28,6 +30,8 @@ pycparser==3.12
     # via cffi
 pydyf==0.13.0
     # via weasyprint
+pynacl==1.6.2
+    # via -r requirements.in
 pyphen==0.19.0
     # via weasyprint
 python-barcode==0.16.1

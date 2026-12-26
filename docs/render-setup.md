@@ -10,9 +10,19 @@ The failed release built successfully and exited 127 because the shell tried to 
 2. Use **Manual sync** on the existing Blueprint after checks pass. In web service Settings → Deploy clear **Docker Command** if the old override remains. Leave **Pre-Deploy Command** empty. Verify **On Commit**, one instance and **/health/**. Enable Blueprint auto-sync for future changes.
 3. Compare the deployed commit in Events with GitHub. If necessary deploy the latest passing commit once. Confirm [health](https://customs-indus-demo.onrender.com/health/) returns Ready and [home](https://customs-indus-demo.onrender.com/) opens sign-in. Check logs for migrations and Gunicorn. No account is created without explicit setup passwords. Local accounts stay local.
 
+## One-time encrypted setup (I05a)
+
+For this optional demo batch use the existing service **indus-as-cms → Environment**. Store the private key and temporary logins in a password manager. Keep them out of Git, screenshots and chat.
+
+1. Set `APP_MASTER_KEY` to the single line inside the original operator’s local `.local/render-secrets/APP_MASTER_KEY.txt`. Keep the existing Django SECRET_KEY. Do not set the legacy bootstrap variables alongside this method.
+2. After deploying I05a use **Save and deploy** and check for **Demo setup applied**. Keep this variable for future encrypted demo batches. Docker unsets it before serving web traffic.
+3. Use the corresponding entries in `.local/render-secrets/i05a-01-logins.txt` only for newly created accounts. Existing users retain their passwords. Replace temporary passwords at first login. Check the branded directory and activity log. Never clear an existing database to repeat setup.
+
+The [seed matrix](I05a.md) describes access and official terminology. The admin is created only when no superuser or conflicting admin username exists. A pre-existing role or username skips that fictional account. A receipt prevents replay after successful provisioning, including skipped entries. Use the live UI for subsequent corrections. A missing or invalid key skips this batch. If lost, use a fresh key pair for future batches and update Render. Existing passwords are unaffected.
+
 ## First demo login
 
-If an administrator already exists, **no new Render settings are needed**. Open the application home page, sign in again after I02 and use **Account management** to manage officers.
+For manual setup without I05a, if an administrator already exists, **no new Render settings are needed**. Open the application home page, sign in again after I02 and use **Account management** to manage officers.
 
 For the first administrator only, including an existing database with officers but no superuser, follow these steps.
 

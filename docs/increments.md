@@ -2,6 +2,8 @@
 
 **I01 and I02 confirmed. I03–I05 ready for review.** See [master plan v2](master-development-plan.md). No later increment is authorized. The existing generic starter is the prerequisite. IDs are stable. Never renumber them when work changes.
 
+**I05a** · [Demo data provisioning](I05a.md) is a child of I05, ready for review. No change to parent counts.
+
 ## I00 — Requirements validation and readiness
 
 **Open.** The owner selected I01 first. The wider readiness review remains pending and is tracked separately from the 74 delivery increments. No application code, data import or deployment is part of I00.

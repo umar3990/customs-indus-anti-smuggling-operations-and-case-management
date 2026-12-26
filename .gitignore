@@ -33,3 +33,7 @@ htmlcov/
 playwright-report/
 *.log
 /reference-review.json
+
+# Render demo key and initial passwords
+APP_MASTER_KEY*
+*-logins.txt

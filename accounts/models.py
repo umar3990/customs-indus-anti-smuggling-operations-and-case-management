@@ -70,3 +70,11 @@ def signed_out(sender, user, **kwargs):
 @receiver(user_login_failed)
 def rejected_login(sender, **kwargs):
     record(None, "Sign in", denied=True)
+
+
+class SeedReceipt(models.Model):
+    batch = models.CharField(max_length=80, primary_key=True)
+    applied_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.batch
