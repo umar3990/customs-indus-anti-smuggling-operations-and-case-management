@@ -1,0 +1,229 @@
+<%- include('../partials/head', { title }) %>
+<%- include('partials/shell_start') %>
+
+<nav class="explorer-nav-strip" aria-label="Tables">
+  <% for (const t of tableList) { %>
+    <a class="explorer-nav-item" href="<%= basePath %>/database/<%= t.name %>/" <% if (t.name === schema.name) { %>aria-current="page"<% } %>>
+      <%= t.name %> (<%= t.count %>)
+    </a>
+  <% } %>
+</nav>
+
+<div class="links justify-between mb-4">
+  <div>
+    <h1 class="explorer-mono"><%= schema.name %></h1>
+    <p class="text-sm text-[var(--muted)] mt-1"><%= schema.model %> · <%= schema.description %></p>
+  </div>
+  <div class="links">
+    <% if (schema.editable !== false) { %>
+      <a class="primary" href="<%= basePath %>/database/<%= schema.name %>/new/">Create record</a>
+    <% } else { %>
+      <span class="badge">Read-only migration log</span>
+    <% } %>
+  </div>
+</div>
+
+<details class="panel mb-5">
+  <summary>Schema definition (<%= schema.columns.length %> columns · PK: <%= schema.pk %> · Source: <%= schema.source %>)</summary>
+  <div class="explorer-scroll mt-3">
+    <table class="explorer-table">
+      <thead>
+        <tr>
+          <th>Column</th>
+          <th>Data type</th>
+          <th>Nullable</th>
+          <th>Constraints &amp; keys</th>
+          <th>Default</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for (const col of schema.columns) { %>
+          <tr>
+            <td class="explorer-mono font-semibold"><%= col.name %></td>
+            <td class="explorer-mono"><%= col.type %></td>
+            <td>
+              <% if (col.nullable) { %>
+                <span class="badge warn">NULL allowed</span>
+              <% } else { %>
+                <span class="badge">NOT NULL</span>
+              <% } %>
+            </td>
+            <td>
+              <div class="explorer-tag-row">
+                <% if (col.pk) { %><span class="badge ok">PK</span><% } %>
+                <% if (col.unique) { %><span class="badge">UNIQUE</span><% } %>
+                <% if (col.auto) { %><span class="badge">AUTO</span><% } %>
+                <% if (col.fk) { %>
+                  <a href="<%= basePath %>/database/<%= col.fk.table %>/" class="badge">FK → <%= col.fk.table %>.<%= col.fk.column %> (<%= col.fk.onDelete %>)</a>
+                <% } %>
+                <% if (col.sensitiveKind === 'hash') { %><span class="badge warn">Synthetic hash</span><% } %>
+                <% if (col.sensitiveKind === 'token') { %><span class="badge warn">Synthetic token</span><% } %>
+              </div>
+            </td>
+            <td class="explorer-mono">
+              <% if (col.default === null) { %>
+                <span class="explorer-null">NULL</span>
+              <% } else if (col.default !== undefined) { %>
+                <%= typeof col.default === 'object' ? JSON.stringify(col.default) : (col.default === '' ? '""' : String(col.default)) %>
+              <% } else { %>
+                —
+              <% } %>
+            </td>
+            <td class="explorer-cell-wrap text-xs text-[var(--muted)]"><%= col.description || '—' %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+  <% if (schema.uniqueTogether && schema.uniqueTogether.length) { %>
+    <p class="text-xs text-[var(--muted)] mt-3">Composite unique constraints: <%= schema.uniqueTogether.map(u => '(' + u.join(', ') + ')').join(', ') %></p>
+  <% } %>
+</details>
+
+<section class="panel mb-5" aria-label="Search and filter records">
+  <form class="filters" method="get" action="<%= basePath %>/database/<%= schema.name %>/">
+    <div class="grow min-w-[200px]">
+      <label for="q">Search all columns</label>
+      <input id="q" type="text" name="q" maxlength="150" value="<%= q %>" placeholder="Type value to search...">
+    </div>
+    <div>
+      <label for="filter_col">Filter column</label>
+      <select id="filter_col" name="filter_col">
+        <option value="">Any column</option>
+        <% for (const col of schema.columns) { %>
+          <option value="<%= col.name %>" <%= filterCol === col.name ? 'selected' : '' %>><%= col.name %></option>
+        <% } %>
+      </select>
+    </div>
+    <div>
+      <label for="filter_val">Filter value</label>
+      <input id="filter_val" type="text" name="filter_val" maxlength="150" value="<%= filterVal %>" placeholder="value, true/false, __null__">
+    </div>
+    <div>
+      <label for="per_page">Rows / page</label>
+      <select id="per_page" name="per_page">
+        <option value="10" <%= result.perPage === 10 ? 'selected' : '' %>>10</option>
+        <option value="20" <%= result.perPage === 20 ? 'selected' : '' %>>20</option>
+        <option value="50" <%= result.perPage === 50 ? 'selected' : '' %>>50</option>
+      </select>
+    </div>
+    <input type="hidden" name="sort" value="<%= result.sort %>">
+    <input type="hidden" name="dir" value="<%= result.dir %>">
+    <button type="submit" class="primary">Apply</button>
+    <a href="<%= basePath %>/database/<%= schema.name %>/">Clear</a>
+  </form>
+</section>
+
+<div class="links justify-between text-sm text-[var(--muted)] mb-3">
+  <p>
+    Showing <strong><%= result.rows.length %></strong> of <strong><%= result.total %></strong> matching record<%= result.total === 1 ? '' : 's' %>
+    <% if (result.total !== result.totalUnfiltered) { %> (total in table: <%= result.totalUnfiltered %>)<% } %>
+    · Sorted by <code class="explorer-mono"><%= result.sort %></code> (<%= result.dir %>)
+  </p>
+  <p>Page <%= result.page %> of <%= result.numPages %></p>
+</div>
+
+<div class="explorer-scroll mb-5">
+  <table class="explorer-table">
+    <thead>
+      <tr>
+        <th>Actions</th>
+        <% for (const col of schema.columns) { %>
+          <th>
+            <a href="<%= makeSortUrl(col.name) %>">
+              <%= col.name %>
+              <% if (result.sort === col.name) { %><span aria-hidden="true"><%= result.dir === 'asc' ? '▲' : '▼' %></span><% } %>
+            </a>
+            <div class="text-[0.7rem] font-normal text-[var(--muted)]"><%= col.type %></div>
+            <% if (col.sensitiveKind === 'hash') { %><span class="explorer-pill warn">hash</span><% } %>
+            <% if (col.sensitiveKind === 'token') { %><span class="explorer-pill warn">synthetic</span><% } %>
+          </th>
+          <% if (schema.syntheticCredentials && col.name === 'password') { %>
+            <th>
+              demo_plaintext_password
+              <div class="text-[0.7rem] font-normal text-[var(--muted)]">sandbox helper</div>
+              <span class="explorer-pill stop">plaintext</span>
+            </th>
+          <% } %>
+        <% } %>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (result.rows.length === 0) { %>
+        <tr>
+          <td colspan="<%= schema.columns.length + 1 + (schema.syntheticCredentials ? 1 : 0) %>" class="text-center py-8 text-[var(--muted)]">
+            No records in <strong><%= schema.name %></strong><% if (q || filterVal) { %> match the current filters<% } else { %> (empty table — included for complete schema visibility)<% } %>.
+            <% if (schema.editable !== false) { %><a href="<%= basePath %>/database/<%= schema.name %>/new/">Create the first record</a>.<% } %>
+          </td>
+        </tr>
+      <% } else { %>
+        <% for (const row of result.rows) { %>
+          <% const pkVal = row[schema.pk]; %>
+          <tr>
+            <td>
+              <div class="flex gap-3 text-xs">
+                <a href="<%= basePath %>/database/<%= schema.name %>/<%= encodeURIComponent(pkVal) %>/">View</a>
+                <% if (schema.editable !== false) { %><a href="<%= basePath %>/database/<%= schema.name %>/<%= encodeURIComponent(pkVal) %>/edit/">Edit</a><% } %>
+              </div>
+            </td>
+            <% for (const col of schema.columns) { %>
+              <% const val = row[col.name]; %>
+              <td class="<%= (col.type === 'jsonb' || col.isJsonPreview || col.sensitiveKind === 'hash') ? 'explorer-cell-wrap' : '' %>">
+                <% if (val === null || val === undefined) { %>
+                  <span class="explorer-null">NULL</span>
+                <% } else if (col.fk) { %>
+                  <a href="<%= basePath %>/database/<%= col.fk.table %>/<%= encodeURIComponent(val) %>/" class="explorer-mono"><%= val %></a>
+                <% } else if (col.type === 'boolean') { %>
+                  <span class="badge <%= val ? 'ok' : 'stop' %>"><%= val ? 'true' : 'false' %></span>
+                <% } else if (col.type === 'jsonb' || col.isJsonPreview) { %>
+                  <% const formatted = prettyJson(val); %>
+                  <% if (formatted === '{}' || formatted === '[]') { %>
+                    <span class="explorer-mono text-[var(--muted)]"><%= formatted %></span>
+                  <% } else { %>
+                    <details>
+                      <summary class="py-0 min-h-0 text-xs font-semibold">Inspect JSON (<%= formatted.length %> chars)</summary>
+                      <pre class="explorer-code mt-1"><%= formatted %></pre>
+                    </details>
+                  <% } %>
+                <% } else if (col.sensitiveKind === 'hash') { %>
+                  <div class="explorer-mono text-xs"><%= val %></div>
+                <% } else if (val === '') { %>
+                  <span class="explorer-null">empty ""</span>
+                <% } else { %>
+                  <span class="<%= col.pk || col.sensitiveKind === 'token' || col.type === 'timestamptz' ? 'explorer-mono' : '' %>"><%= val %></span>
+                <% } %>
+              </td>
+              <% if (schema.syntheticCredentials && col.name === 'password') { %>
+                <% const plain = getSyntheticPlaintext(row.id); %>
+                <td>
+                  <% if (plain) { %>
+                    <span class="explorer-mono font-semibold text-[var(--warning)]"><%= plain %></span>
+                  <% } else { %>
+                    <span class="explorer-null">not recorded</span>
+                  <% } %>
+                </td>
+              <% } %>
+            <% } %>
+          </tr>
+        <% } %>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<% if (result.hasPrevious || result.hasNext) { %>
+  <nav class="links justify-center" aria-label="Record pages">
+    <% if (result.hasPrevious) { %>
+      <a href="<%= makePageUrl(1) %>">First</a>
+      <a href="<%= makePageUrl(result.previousPage) %>">Previous</a>
+    <% } %>
+    <span>Page <%= result.page %> of <%= result.numPages %></span>
+    <% if (result.hasNext) { %>
+      <a href="<%= makePageUrl(result.nextPage) %>">Next</a>
+      <a href="<%= makePageUrl(result.numPages) %>">Last</a>
+    <% } %>
+  </nav>
+<% } %>
+
+<%- include('partials/shell_end') %>

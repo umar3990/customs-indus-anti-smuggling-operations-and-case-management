@@ -1,0 +1,171 @@
+<%- include('../partials/head', { title }) %>
+<%- include('partials/shell_start') %>
+
+<nav class="explorer-nav-strip" aria-label="Tables">
+  <% for (const t of tableList) { %>
+    <a class="explorer-nav-item" href="<%= basePath %>/database/<%= t.name %>/" <% if (t.name === schema.name) { %>aria-current="page"<% } %>>
+      <%= t.name %> (<%= t.count %>)
+    </a>
+  <% } %>
+</nav>
+
+<div class="links justify-between mb-5">
+  <div>
+    <p class="text-sm text-[var(--muted)]"><a href="<%= basePath %>/database/<%= schema.name %>/" class="explorer-mono"><%= schema.name %></a> / Record detail</p>
+    <h1 class="explorer-mono mt-1"><%= schema.pk %> = <%= record[schema.pk] %></h1>
+  </div>
+  <% if (schema.editable !== false) { %>
+    <div class="links">
+      <a class="primary" href="<%= basePath %>/database/<%= schema.name %>/<%= encodeURIComponent(record[schema.pk]) %>/edit/">Edit record</a>
+      <a href="<%= basePath %>/database/<%= schema.name %>/<%= encodeURIComponent(record[schema.pk]) %>/?confirm=delete" class="text-[var(--danger)] font-semibold">Delete record</a>
+    </div>
+  <% } else { %>
+    <span class="badge">Read-only migration log</span>
+  <% } %>
+</div>
+
+<% if (confirmDelete && schema.editable !== false) { %>
+  <section class="panel mb-5 border-[var(--danger)]" role="alert">
+    <h2 class="text-lg font-bold text-[var(--danger)]">Confirm deletion</h2>
+    <p class="text-sm mt-2">
+      Delete record <code class="explorer-mono"><%= schema.name %> (<%= schema.pk %>=<%= record[schema.pk] %>)</code> from the isolated demonstration database?
+      Constraints (<code>ON DELETE PROTECT</code>, <code>CASCADE</code>, <code>SET NULL</code>) will be enforced.
+    </p>
+    <div class="links mt-4">
+      <form method="post" action="<%= basePath %>/database/<%= schema.name %>/<%= encodeURIComponent(record[schema.pk]) %>/delete/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+        <button type="submit" class="explorer-btn-danger font-bold">Yes, delete record</button>
+      </form>
+      <a href="<%= basePath %>/database/<%= schema.name %>/<%= encodeURIComponent(record[schema.pk]) %>/">Cancel</a>
+    </div>
+  </section>
+<% } %>
+
+<% if (schema.syntheticCredentials) { %>
+  <section class="panel mb-5" aria-labelledby="cred-compare">
+    <h2 id="cred-compare" class="text-base font-bold mb-2">Synthetic credential inspection (isolated demo only)</h2>
+    <div class="context-grid">
+      <div>
+        <dt><span class="badge warn">SYNTHETIC DEMO PLAINTEXT</span> (sandbox helper, not stored in schema)</dt>
+        <dd class="mt-2">
+          <% if (plaintext) { %>
+            <code class="explorer-code font-bold"><%= plaintext %></code>
+          <% } else { %>
+            <span class="explorer-null">not recorded</span>
+          <% } %>
+        </dd>
+      </div>
+      <div>
+        <dt><span class="badge">SYNTHETIC HASH</span> (stored in <code>auth_user.password</code>)</dt>
+        <dd class="mt-2"><code class="explorer-code"><%= record.password %></code></dd>
+      </div>
+    </div>
+  </section>
+<% } %>
+
+<section class="panel mb-5" aria-labelledby="cols-heading">
+  <h2 id="cols-heading" class="text-lg font-bold mb-3">Column values (<%= schema.columns.length %>)</h2>
+  <div class="explorer-scroll">
+    <table class="explorer-table">
+      <thead>
+        <tr>
+          <th>Column</th>
+          <th>Data type</th>
+          <th>Constraints</th>
+          <th>Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for (const col of schema.columns) { %>
+          <% const val = record[col.name]; %>
+          <tr>
+            <td class="explorer-mono font-semibold"><%= col.name %></td>
+            <td class="explorer-mono text-xs"><%= col.type %></td>
+            <td>
+              <div class="explorer-tag-row">
+                <% if (col.pk) { %><span class="badge ok">PK</span><% } %>
+                <% if (col.unique) { %><span class="badge">UNIQUE</span><% } %>
+                <% if (col.nullable) { %><span class="badge warn">NULL</span><% } else { %><span class="badge">NOT NULL</span><% } %>
+                <% if (col.fk) { %><span class="badge">FK → <%= col.fk.table %></span><% } %>
+              </div>
+            </td>
+            <td class="explorer-cell-wrap" style="max-width:600px">
+              <% if (val === null || val === undefined) { %>
+                <span class="explorer-null">NULL</span>
+              <% } else if (col.fk) { %>
+                <a href="<%= basePath %>/database/<%= col.fk.table %>/<%= encodeURIComponent(val) %>/" class="explorer-mono"><%= val %></a>
+              <% } else if (col.type === 'boolean') { %>
+                <span class="badge <%= val ? 'ok' : 'stop' %>"><%= val ? 'true' : 'false' %></span>
+              <% } else if (col.type === 'jsonb' || col.isJsonPreview) { %>
+                <pre class="explorer-code"><%= prettyJson(val) %></pre>
+              <% } else if (val === '') { %>
+                <span class="explorer-null">empty ""</span>
+              <% } else { %>
+                <span class="explorer-mono"><%= val %></span>
+              <% } %>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="context-grid">
+  <section class="panel" aria-labelledby="out-fk">
+    <h2 id="out-fk" class="text-base font-bold mb-3">Outgoing foreign keys (<%= relations.outgoing.length %>)</h2>
+    <% if (relations.outgoing.length === 0) { %>
+      <p class="text-sm text-[var(--muted)]">This table has no outgoing foreign keys.</p>
+    <% } else { %>
+      <ul class="space-y-3">
+        <% for (const rel of relations.outgoing) { %>
+          <li class="border-t border-[var(--line)] pt-3 first:border-t-0 first:pt-0 text-sm">
+            <div class="explorer-tag-row">
+              <strong class="explorer-mono"><%= rel.column %></strong> → <span class="explorer-mono"><%= rel.targetTable %>.<%= rel.targetColumn %></span>
+              <span class="badge"><%= rel.onDelete %></span>
+            </div>
+            <div class="mt-1">
+              <% if (rel.value === null || rel.value === undefined) { %>
+                <span class="explorer-null">NULL</span>
+              <% } else if (rel.targetRow) { %>
+                <a href="<%= basePath %>/database/<%= rel.targetTable %>/<%= encodeURIComponent(rel.value) %>/"><%= rel.label %></a>
+              <% } else { %>
+                <span class="badge stop">Dangling ref: <%= rel.value %></span>
+              <% } %>
+            </div>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+  </section>
+
+  <section class="panel" aria-labelledby="in-fk">
+    <h2 id="in-fk" class="text-base font-bold mb-3">Incoming related records (<%= relations.incoming.length %>)</h2>
+    <% if (relations.incoming.length === 0) { %>
+      <p class="text-sm text-[var(--muted)]">No other tables reference this table.</p>
+    <% } else { %>
+      <ul class="space-y-4">
+        <% for (const rel of relations.incoming) { %>
+          <li class="border-t border-[var(--line)] pt-3 first:border-t-0 first:pt-0 text-sm">
+            <div class="explorer-tag-row">
+              <a href="<%= basePath %>/database/<%= rel.sourceTable %>/" class="explorer-mono font-bold"><%= rel.sourceTable %></a>
+              <span class="text-[var(--muted)]">via <code><%= rel.sourceColumn %></code></span>
+              <span class="badge <%= rel.onDelete === 'PROTECT' ? 'stop' : (rel.onDelete === 'CASCADE' ? 'warn' : '') %>">ON DELETE <%= rel.onDelete %></span>
+            </div>
+            <% if (rel.matches.length === 0) { %>
+              <p class="text-xs text-[var(--muted)] mt-1">0 linked records.</p>
+            <% } else { %>
+              <ul class="mt-2 space-y-1">
+                <% for (const m of rel.matches) { %>
+                  <li><a href="<%= basePath %>/database/<%= rel.sourceTable %>/<%= encodeURIComponent(m.pk) %>/" class="explorer-mono"><%= m.label %></a></li>
+                <% } %>
+              </ul>
+            <% } %>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+  </section>
+</div>
+
+<%- include('partials/shell_end') %>
