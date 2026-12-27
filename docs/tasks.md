@@ -1,6 +1,6 @@
 # Planning and delivery register
 
-I01 and I02 confirmed. I03–I05, I06–I11, I12–I14, I15–I20 and I21–I30 authorized. Render automation is separate infrastructure work. See the [master development plan](master-development-plan.md) for scope.
+I01 and I02 confirmed. I03–I05, I06–I11, I12–I14, I15–I20 I21–I30 and I31–I37 authorized. The [I31–I37 local review](verification-outcomes.md) records evidence and open decisions. Render automation is separate infrastructure work. See the [master development plan](master-development-plan.md) for scope.
 
 Use the [increment tracker](increments.md) for individual steps, the [traceability index](traceability.md) for dependencies by area and the [review log](increment-reviews.md) for decisions. This table summarizes areas only. Keep partial results visible until every required working step is confirmed. Report preview acceptance separately.
 

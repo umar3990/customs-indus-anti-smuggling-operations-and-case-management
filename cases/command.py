@@ -36,7 +36,7 @@ PERIODS = {
     "fy": "Financial year (Jul–Jun)",
     "custom": "Custom dates",
 }
-STAGES = {"submitted": "Awaiting verification", "draft": "Draft", "all": "All intake stages"}
+STAGES = {"submitted": "Submitted cases", "draft": "Draft", "all": "All intake stages"}
 DAY = timedelta(days=1)
 
 

@@ -42,12 +42,13 @@ def officer_label(officer):
 
 
 def log(case, user, action):
-    Event.objects.create(case=case, actor=user, action=action)
+    event = Event.objects.create(case=case, actor=user, action=action)
     record(
         user,
         "Restricted file activity" if case.restricted else action,
         "" if case.restricted else "Case " + case.code,
     )
+    return event
 
 
 def outstanding(case):

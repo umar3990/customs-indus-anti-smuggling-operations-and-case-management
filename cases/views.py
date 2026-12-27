@@ -232,7 +232,8 @@ def detail(request, ref, tab="overview"):
         "goods": case.goods.select_related("vehicle"),
         "files": case.files.select_related("uploader").defer("content"),
         "records": case.records.select_related("operator", "party"),
-        "history": case.events.select_related("actor"),
+        "papers": case.files.filter(kind="draft").defer("content"),
+        "history": case.events.select_related("actor", "outcome", "outcome__proposal"),
     }
     papers = {
         key: label for key, label in PAPERS.items() if key != "grounds" or case.kind == "seizure"
@@ -340,4 +341,40 @@ def reconcile(request):
     record(request.user, "Shift reconciliation viewed", str(day))
     return render(
         request, "case_reconcile.html", dict(title="Shift reconciliation", page=page, day=day)
+    )
+
+
+@portal
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def outcomes(request, ref):
+    from .outcomes import LABELS, DecisionForm, apply, options
+
+    post = request.method == "POST"
+    case = authorized(request, ref, post)
+    allowed = options(case, request.access, request.user)
+    action = request.GET.get("action")
+    if (action or post) and action not in allowed:
+        raise PermissionDenied
+    form = (
+        DecisionForm(request.POST if post else None, case=case, action=action) if action else None
+    )
+    if post and form.is_valid():
+        if request.POST.get("revision") != str(case.revision):
+            form.add_error(None, "The case changed. Reopen this action before saving.")
+        elif apply(case, form, action, request.user):
+            return redirect("case-outcomes", ref=ref)
+    return render(
+        request,
+        "case_outcomes.html",
+        dict(
+            case=case,
+            title="Verification and decisions",
+            form=form,
+            label=LABELS.get(action),
+            actions=[(key, LABELS[key]) for key in allowed],
+            page=paginate(
+                request, case.decisions.select_related("actor", "proposal").order_by("-pk")
+            ),
+        ),
     )

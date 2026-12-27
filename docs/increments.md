@@ -1,6 +1,6 @@
 # Incremental development tracker
 
-**I01 and I02 confirmed. I03–I05 ready for review.** See [master plan v2](master-development-plan.md). I06–I11 and I12–I14 ready for review. I15–I20 authorized together and awaiting review. I21–I30 authorized together for intake and evidence. I31 remains planned. The existing generic starter is the prerequisite. IDs are stable. Never renumber them when work changes.
+**I01 and I02 confirmed. I03–I05 ready for review.** See [master plan v2](master-development-plan.md). I06–I11 and I12–I14 ready for review. I15–I20 authorized together and awaiting review. I21–I30 authorized together for intake and evidence. I31–I37 are implemented locally for review. See [verification and controlled outcomes](verification-outcomes.md). The existing generic starter is the prerequisite. IDs are stable. Never renumber them when work changes.
 
 **I05a** · [Demo data provisioning](I05a.md) is a child of I05, ready for review. No change to parent counts.
 
@@ -108,13 +108,13 @@ Each checkpoint is a convenient end-to-end review, not a separate release or tim
 
 | ID | Deliverable | Needs | Blueprint §27 | Scenario | Confirm by observing | Status | Evidence / decision |
 |---|---|---|---|---|---|---|---|
-| <a id="I31"></a>I31 | Printable forms | [I23](#I23) [I26](#I26) | 15 | T01, T02 | Create a watermarked memo and inventory from a reviewed sample layout. Keep previous PDF versions when data changes. | Planned | — |
-| <a id="I32"></a>I32 | Officer verification | [I28](#I28) [I29](#I29) [I31](#I31) | 16, 18 | T01, T02 | Verify or return the submission through an authorized account. Reject operator impersonation. Preserve signed paper and lock submitted sensitive fields. | Planned | — |
-| <a id="I33"></a>I33 | Correction request | [I32](#I32) | 17 | T06 | Block direct editing. Show old value, proposed value, reason, supporting attachment and designated reviewer. | Planned | — |
-| <a id="I34"></a>I34 | Correction decision | [I33](#I33) | 17, 18 | T06 | Test rejection, stale and self-approval denial, then approve one field only. Retain both values, requester, reviewer and times. | Planned | — |
-| <a id="I35"></a>I35 | Detention return | [I27](#I27) [I32](#I32) | 26 | T03 | Review owner documents, record authorization, return one line and upload its receipt. The remaining goods stay open. | Planned | — |
-| <a id="I36"></a>I36 | Convert detention | [I32](#I32) | 8, 9 | T04 | Record notice and grounds against the existing case. Show two events under one case ID. No timer triggers seizure. | Planned | — |
-| <a id="I37"></a>I37 | Case history | [I34](#I34) [I35](#I35) [I36](#I36) | 7, 18 | T06, T15 | Open one timeline showing participants, evidence versions, corrections and item outcomes in order. Extend it with every subsequent action. | Planned | — |
+| <a id="I31"></a>I31 | Printable forms | [I23](#I23) [I26](#I26) | 15 | T01, T02 | Create a watermarked memo and inventory from a reviewed sample layout. Keep previous PDF versions when data changes. | Local review | [Review cases](verification-outcomes.md) |
+| <a id="I32"></a>I32 | Officer verification | [I28](#I28) [I29](#I29) [I31](#I31) | 16, 18 | T01, T02 | Verify or return the submission through an authorized account. Reject operator impersonation. Preserve signed paper and lock submitted sensitive fields. | Local review | [Review cases](verification-outcomes.md) |
+| <a id="I33"></a>I33 | Correction request | [I32](#I32) | 17 | T06 | Block direct editing. Show old value, proposed value, reason, supporting attachment and designated reviewer. | Local review | [Review cases](verification-outcomes.md) |
+| <a id="I34"></a>I34 | Correction decision | [I33](#I33) | 17, 18 | T06 | Test rejection, stale and self-approval denial, then approve one field only. Retain both values, requester, reviewer and times. | Local review | [Review cases](verification-outcomes.md) |
+| <a id="I35"></a>I35 | Detention return | [I27](#I27) [I32](#I32) | 26 | T03 | Review owner documents, record authorization, return one line and upload its receipt. The remaining goods stay open. | Local review | [Review cases](verification-outcomes.md) |
+| <a id="I36"></a>I36 | Convert detention | [I32](#I32) | 8, 9 | T04 | Record notice and grounds against the existing case. Show two events under one case ID. No timer triggers seizure. | Local review | [Review cases](verification-outcomes.md) |
+| <a id="I37"></a>I37 | Case history | [I34](#I34) [I35](#I35) [I36](#I36) | 7, 18 | T06, T15 | Open one timeline showing participants, evidence versions, corrections and item outcomes in order. Extend it with every subsequent action. | Local review | [Review cases](verification-outcomes.md) |
 
 ## 6. Custody and warehouse
 

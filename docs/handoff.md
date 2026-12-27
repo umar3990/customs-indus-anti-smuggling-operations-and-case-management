@@ -104,3 +104,7 @@ Check Render's commit and health, sign-in redirect, two files RG/DT/0047 and RG/
 ## Collector reporting continuation
 
 [Collector and Control Room plan](collector-reporting.md). I75 is committed as a review candidate. Access, filters, exports and geographic cautions are recorded in the plan and review log. Local backend and browser checks pass. GitHub main is verified; Render still needs deployment verification. The [GitHub deploy workflow](render-setup.md#github-triggered-deployment) requires a regenerated `RENDER_DEPLOY_HOOK_URL` repository secret. Owner acceptance remains open. I75 adds migrations only, with no seed rows or accounts required.
+
+## I31–I37 continuation
+
+Use the [station batch review](increment-reviews.md#i31i37--station-verification-and-outcomes) and [acceptance cases](verification-outcomes.md). Review a station case under **Papers**, **Verification and decisions**, and **History**. Migrate the existing database before opening these pages. Preserve the initial operation classification in intake reporting. A conversion decision records the later seizure stage on the same file. Owner acceptance remains open.

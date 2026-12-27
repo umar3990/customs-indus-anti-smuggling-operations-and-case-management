@@ -205,3 +205,9 @@ All 27 Chromium checks passed in the local release run. Four authenticated downl
 | Responsive presentation | The complete browser suite passed 30 checks. Collector dashboard, case screens and shared portal checks include 360px light and 1280px dark runs with accessibility and overflow checks. |
 
 `make check`: 87 backend checks passed; migration drift absent. `bash .local/collector-browser-final`: 30 browser checks passed, followed by restart persistence verification. One existing WeasyPrint/HarfBuzz deprecation warning remains. Local evidence does not establish official workflow acceptance, Render deployment, physical device behavior or verified station geography. No live data or hosted schema was changed. Owner confirmation is pending.
+
+## I31–I37 · station verification and outcomes
+
+Owner authorized implementation following the intake batch. Owner acceptance is pending. [Requirements, acceptance criteria and review cases](verification-outcomes.md) cover Papers, Verification and decisions, Evidence and History. The database changes are additive. Existing cases receive no inferred verification or disposition. No additional accounts or secrets are required.
+
+Exercise a submitted MIS entry with its assigned operational officer and a regional DC. The requesting station can propose a change to the paper serial, interception place or preparer. A direct entry by the assigned officer cannot currently complete independent verification. Confirm the authorized substitute before enabling that path. Corrections to other locked fields require separate field-specific validation. Review requires the approved Indus formats and delegation instructions before operational adoption.

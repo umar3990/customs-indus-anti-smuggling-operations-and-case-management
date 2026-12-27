@@ -369,3 +369,69 @@ def test_command_duty_and_filters(group, django_user_model):
     assert period("fy", date(2026, 6, 30))[0] == date(2025, 7, 1)
     assert period("quarter", date(2026, 8, 12))[0] == date(2026, 7, 1)
     assert safe("  =SUM(A1)").startswith("'")
+
+
+def test_independent_verification_and_conversion(group):
+    mis, officer = group["004"], group["003"]
+    case = create(mis)
+    case.submitted = timezone.now()
+    case.save()
+    assert add(mis, case, "decisions/?action=verify", reason="Checked").status_code == 403
+    assert add(officer, case, "decisions/?action=return", reason="Clarify count").status_code == 302
+    assert case.workflow_status == "Clarification requested"
+    assert (
+        add(officer, case, "decisions/?action=verify", reason="Checked papers").status_code == 302
+    )
+    assert case.workflow_status == "Verified"
+    assert add(officer, case, "decisions/?action=verify", reason="Again").status_code == 403
+    assert group["010"].get(url(case, "decisions/")).status_code == 404
+
+
+def test_papers_correction_and_line_outcomes(group):
+    mis, officer, dc = group["004"], group["003"], group["002"]
+    case = create(mis)
+
+    def decide(client, action, **values):
+        return add(client, case, f"decisions/?action={action}", reason="Reviewed papers", **values)
+
+    for _ in range(2):
+        assert add(mis, case, "goods/", **item()).status_code == 302
+        assert mis.post(url(case, "papers/prepare/"), {"kind": "inventory"}).status_code == 302
+    assert list(
+        case.files.filter(kind="draft").order_by("pk").values_list("version", flat=True)
+    ) == [1, 2]
+    assert mis.get(url(case, "papers/")).status_code == 200
+    ids = {}
+    for kind in ("proof", "notice", "owner", "memo"):
+        assert add(mis, case, "files/", **upload(kind=kind)).status_code == 302
+        ids[kind] = case.files.get(kind=kind).pk
+    case.submitted = timezone.now()
+    case.save()
+    assert decide(officer, "verify").status_code == 302
+    for value in ("North gate", "South gate"):
+        assert (
+            decide(mis, "request", field="place", after=value, document=ids["memo"]).status_code
+            == 302
+        )
+    first, second = case.decisions.filter(action="request").order_by("pk")
+    assert decide(dc, "approve", proposal=first.pk).status_code == 302
+    assert decide(dc, "approve", proposal=second.pk).status_code == 200
+    assert decide(dc, "reject", proposal=second.pk).status_code == 302
+    case.refresh_from_db()
+    assert case.place == "North gate"
+    values = dict(
+        item=case.goods.first().pk,
+        document=ids["proof"],
+        authority=ids["notice"],
+        claimant=ids["owner"],
+    )
+    assert decide(officer, "release", **values).status_code == 302
+    assert decide(officer, "release", **values).status_code == 200
+    assert decide(officer, "convert", document=ids["notice"]).status_code == 302
+    assert decide(officer, "convert", document=ids["notice"]).status_code == 403
+    history = mis.get(url(case, "history/"))
+    assert history.status_code == 200
+    assert b"North gate" in history.content
+    assert f"Returned line G{values['item']}".encode() in history.content
+    assert case.workflow_status == "Converted to seizure"
+    assert mis.get(url(case, "decisions/")).status_code == 200

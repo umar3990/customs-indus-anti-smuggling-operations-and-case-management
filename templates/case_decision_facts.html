@@ -1,0 +1,6 @@
+{% if row.field %}<p>{{ row.field }} · {{ row.before }} → {{ row.after }}</p>{% endif %}
+{% if row.proposal %}<p>{{ row.proposal }}</p>{% endif %}
+{% if row.item_id %}<p>Returned line G{{ row.item_id }}</p>{% endif %}
+{% if row.document_id %}<a href="{% url 'case-download' case.reference row.document_id %}">Evidence E{{ row.document_id }}</a>{% endif %}
+{% if row.authority_id %}<a href="{% url 'case-download' case.reference row.authority_id %}">Authorization E{{ row.authority_id }}</a>{% endif %}
+{% if row.claimant_id %}<a href="{% url 'case-download' case.reference row.claimant_id %}">Claimant document E{{ row.claimant_id }}</a>{% endif %}

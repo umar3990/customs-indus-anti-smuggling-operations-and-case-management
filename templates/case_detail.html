@@ -5,11 +5,12 @@
 <div class="panel mb-4">
   <div class="links justify-between"><strong>{{ case.station_label }}</strong>
     <div>{% if case.restricted %}<span class="badge warn">Restricted</span>{% endif %}
-    <span class="badge">{% if case.submitted %}Awaiting officer verification{% else %}Draft{% endif %}</span></div>
+    <span class="badge">{{ case.workflow_status }}</span></div>
   </div>
   <p class="meta">{{ case.get_route_display }} · {{ case.occurred|portal_time }} · {{ case.place }}</p>
 </div>
 <nav class="reference-tabs case-tabs" aria-label="Case sections">
+<a href="{% url 'case-outcomes' case.reference %}">Verification and decisions</a>
 {% for key,label in tabs.items %}<a {% if key == tab %}aria-current="page"{% endif %} href="{% url 'case-tab' case.reference key %}">{{ label }}</a>{% endfor %}
 </nav>
 {% if tab == "overview" %}
@@ -44,6 +45,9 @@
   <form class="links" method="post" action="{% url 'case-print' case.reference %}" data-download>{% csrf_token %}
     {% for key,label in papers.items %}<button name="kind" value="{{ key }}">{{ label }}</button>{% endfor %}
   </form>{% endif %}
+  <h3>Stored paper versions</h3>
+  {% for copy in page %}<p><a href="{% url 'case-download' case.reference copy.pk %}">{{ copy.description }} · v{{ copy.version }}</a> · {{ copy.uploaded|portal_time }}</p>{% empty %}<p>No papers prepared.</p>{% endfor %}
+  {% include "pagination.html" with label="Stored papers" %}
   {% include "case_guide.html" %}
 </section>
 {% else %}
@@ -84,6 +88,7 @@
       <p>{{ row.party|default:"" }} · <a href="{% url 'case-download' case.reference row.document_id %}">Document E{{ row.document_id }}</a>{% if row.proof_id %} · <a href="{% url 'case-download' case.reference row.proof_id %}">Proof E{{ row.proof_id }}</a>{% endif %}</p>
       <p class="meta">Entered by {{ row.operator|person_name }} · {{ row.entered|portal_time }}</p>
     {% else %}<strong>{{ row.action }}</strong><p class="meta">{{ row.actor|person_name }} · {{ row.at|portal_time }}</p>
+      {% if row.outcome %}<p>{{ row.outcome.reason }}</p>{% include "case_decision_facts.html" with row=row.outcome %}{% endif %}
     {% endif %}
     {% if editable %}{% if tab == 'goods' or tab == 'vehicles' or tab == 'people' %}<a href="?edit={{ row.pk }}">Edit entry</a>{% endif %}{% endif %}
   </article>

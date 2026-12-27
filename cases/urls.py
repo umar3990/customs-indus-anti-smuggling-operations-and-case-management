@@ -10,5 +10,6 @@ urlpatterns = [
     path("<uuid:ref>/", views.detail, name="case-detail"),
     path("<uuid:ref>/papers/prepare/", views.prepare, name="case-print"),
     path("<uuid:ref>/files/<int:pk>/", views.download, name="case-download"),
+    path("<uuid:ref>/decisions/", views.outcomes, name="case-outcomes"),
     path("<uuid:ref>/<slug:tab>/", views.detail, name="case-tab"),
 ]

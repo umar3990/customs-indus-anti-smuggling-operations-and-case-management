@@ -47,7 +47,7 @@
       <a href="{% querystring category=id focus=None page=None %}#returns"><span>{{ label }}</span><b>{{ n }}</b><progress aria-label="{{ label }} cases" value="{{ n }}" max="{{ total.count }}"></progress></a>
     {% empty %}<p>No matching inventory lines.</p>{% endfor %}
     <h2>Intake stage</h2>
-    <a href="{% querystring stage='submitted' focus=None page=None %}"><span>Awaiting officer verification</span><b>{{ stages.submitted }}</b><progress aria-label="Submitted cases" value="{{ stages.submitted }}" max="{{ stage_max }}"></progress></a>
+    <a href="{% querystring stage='submitted' focus=None page=None %}"><span>Submitted cases</span><b>{{ stages.submitted }}</b><progress aria-label="Submitted cases" value="{{ stages.submitted }}" max="{{ stage_max }}"></progress></a>
     <a href="{% querystring stage='draft' focus=None page=None %}"><span>Draft · excluded from shift returns</span><b>{{ stages.draft }}</b><progress aria-label="Draft cases" value="{{ stages.draft }}" max="{{ stage_max }}"></progress></a>
     <a href="{% querystring stage='all' focus=None page=None %}">Include both stages</a>
   </section>
@@ -73,7 +73,7 @@
   <a href="{% querystring focus='zero' page=None %}#returns">Confirmed zero · {{ zeros }}</a>{% endif %}
   <a href="{% querystring focus='unscheduled' page=None %}#returns">Unscheduled groups · {{ unscheduled }}</a>
 </div>
-<p class="notice">{% if filtered %}Select all operations, all goods and Awaiting verification to compare counts with returns.{% else %}Reports may include activity outside your case clearance. Review differences before drawing conclusions.{% endif %} Register shortcuts narrow this list only. Exports include the full applied reporting selection.</p>
+<p class="notice">{% if filtered %}Select all operations, all goods and Submitted cases to compare counts with returns.{% else %}Reports may include activity outside your case clearance. Review differences before drawing conclusions.{% endif %} Register shortcuts narrow this list only. Exports include the full applied reporting selection.</p>
 <p class="meta">{{ focus_label }} · {{ page.paginator.count }} groups</p>
 {% for row in page %}
 <article class="command-duty">

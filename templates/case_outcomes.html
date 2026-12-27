@@ -1,0 +1,11 @@
+{% extends "workspace.html" %}{% block workspace %}
+<h1>{{ case.code }} · Verification and decisions</h1>
+<div class="links"><a href="{% url 'case-detail' case.reference %}">Case overview</a><a href="{% url 'case-tab' case.reference 'history' %}">Case history</a></div>
+<details class="panel"><summary>Using this section</summary><p>Upload supporting papers under Evidence before recording a decision. A return for clarification keeps the submission locked. Append the response or request a correction.</p></details>
+<nav class="links" aria-label="Available decisions">{% for key,text in actions %}<a href="?action={{ key }}">{{ text }}</a>{% endfor %}</nav>
+{% if label == "Request a correction" %}<p class="notice">Reviewer · Regional Deputy Collector · {{ case.region|default:"Region unassigned" }}</p>{% endif %}
+{% if form %}<section class="panel network-form"><h2>{{ label }}</h2>{% include "case_form.html" %}</section>{% endif %}
+<section class="panel"><h2>Decision register</h2>{% for row in page %}
+<article class="shift-entry"><strong>#{{ row.pk }} · {{ row.action|capfirst }}</strong><p>{{ row.actor|person_name }} · {{ row.at|portal_time }} · {{ row.reason }}</p>
+{% include "case_decision_facts.html" %}
+</article>{% empty %}<p>No decisions recorded.</p>{% endfor %}{% include "pagination.html" with label="Decisions" %}</section>{% endblock %}

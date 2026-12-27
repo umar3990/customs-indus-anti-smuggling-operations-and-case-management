@@ -50,6 +50,22 @@ class Case(models.Model):
         return self.code
 
     @property
+    def workflow_status(self):
+        if not self.submitted:
+            return "Draft"
+        last = (
+            self.decisions.filter(action__in=["verify", "return", "convert"])
+            .order_by("-pk")
+            .values_list("action", flat=True)
+            .first()
+        )
+        return {
+            "verify": "Verified",
+            "return": "Clarification requested",
+            "convert": "Converted to seizure",
+        }.get(last, "Awaiting officer verification")
+
+    @property
     def code(self):
         return f"CI-{self.pk:07d}"
 
@@ -235,3 +251,23 @@ class Event(models.Model):
 
     def __str__(self):
         return self.action
+
+
+class CaseAction(models.Model):
+    event = models.OneToOneField(Event, on_delete=KEEP, null=True, related_name="outcome")
+    case = models.ForeignKey(Case, on_delete=KEEP, related_name="decisions")
+    actor = models.ForeignKey(USER, on_delete=KEEP)
+    at = models.DateTimeField(auto_now_add=True)
+    action = models.CharField(max_length=20)
+    reason = models.CharField(max_length=480)
+    field = models.CharField(max_length=20, blank=True)
+    before = models.TextField(blank=True)
+    after = models.TextField(blank=True)
+    document = models.ForeignKey(Evidence, on_delete=KEEP, null=True, related_name="+")
+    authority = models.ForeignKey(Evidence, on_delete=KEEP, null=True, related_name="+")
+    claimant = models.ForeignKey(Evidence, on_delete=KEEP, null=True, related_name="+")
+    item = models.ForeignKey(Item, on_delete=KEEP, null=True)
+    proposal = models.OneToOneField("self", on_delete=KEEP, null=True, related_name="decision")
+
+    def __str__(self):
+        return f"#{self.pk} {self.field}: {self.before} → {self.after}"

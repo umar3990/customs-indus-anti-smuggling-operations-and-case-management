@@ -75,6 +75,9 @@ for (const [width,mode] of [[360,'light'],[1280,'dark']]) {
     await button('Submit for verification').click();
     await button('Confirm').click();
     await expect(page.getByText('Awaiting officer verification',{exact:true})).toBeVisible();
+    await tab('Verification and decisions');
+    await page.getByRole('link',{name:'Request a correction'}).click();
+    await inspect(page,info,'correction-request');
   });
 }
 
