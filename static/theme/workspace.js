@@ -39,7 +39,7 @@ document.querySelector('.validation')?.focus();
 document.addEventListener('submit', event => {
   const form = event.target;
   const button = event.submitter;
-  if (event.defaultPrevented || form.method !== 'post') return;
+  if (event.defaultPrevented || form.method !== 'post' || form.hasAttribute('data-download')) return;
   if (form.getAttribute('aria-busy') === 'true') {
     event.preventDefault();
     return;
@@ -68,4 +68,19 @@ function submitConfirmed(form, button) {
   approved = button;
   try { form.requestSubmit(button); }
   finally { approved = null; }
+}
+
+const goodsCategory = document.querySelector('.intake #id_category');
+if (goodsCategory) {
+  const hint = document.getElementById('id_attributes_helptext');
+  const updateHint = () => {
+    const label = goodsCategory.selectedOptions[0]?.textContent || '';
+    if (hint) hint.textContent = /medicine|food/i.test(label)
+      ? 'Record batch, storage and expiry. Explain if expiry is unavailable.'
+      : /electronics/i.test(label)
+        ? 'Enter serials under identifying marks and record model and specifications.'
+        : 'Record identifying details specific to this category.';
+  };
+  goodsCategory.addEventListener('change',updateHint);
+  updateHint();
 }

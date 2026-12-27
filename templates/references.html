@@ -34,7 +34,7 @@
           {% if not row.conflict %}<button name="decision" value="retained">Retain as reference</button>{% endif %}
           <button name="decision" value="flagged">Flag for review</button>
         </form>
-      {% else %}<span class="badge">{{ row.decision|capfirst }} {{ row.reviewer.username }} {{ row.reviewed|portal_date }}</span>{% endif %}
+      {% else %}<span class="badge">{{ row.decision|capfirst }} {{ row.reviewer|person_name }} {{ row.reviewed|portal_date }}</span>{% endif %}
     </article>
   {% empty %}{% include "empty.html" with message="No entries match this filter." %}{% endfor %}
   {% include "pagination.html" with page=rows label="Review queue" %}

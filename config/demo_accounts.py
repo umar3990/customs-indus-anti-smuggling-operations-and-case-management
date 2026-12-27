@@ -63,7 +63,12 @@ if __name__ == "__main__":
     ):
         os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
         django.setup()
-        initialize()
+        from config.review_release import release, render_target
+
+        if render_target():
+            release(secret)
+        else:
+            initialize()
         if secret:
             from config.provision import provision
 
@@ -74,6 +79,12 @@ if __name__ == "__main__":
             from shifts.demo import seed as seed_shifts
 
             seed_shifts()
+            from cases.demo import seed as seed_cases
+
+            seed_cases()
+            from organization.presentation import refresh
+
+            refresh()
         if settings.APP_ENV == "demo":
             from organization.references import stage
 

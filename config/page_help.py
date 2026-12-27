@@ -1,6 +1,31 @@
 """Short, optional task guidance keyed by Django route name."""
 
 GUIDES = {
+    "cases": (
+        "Review case intake within your assignment.",
+        "Search by numeric case ID, station or serial. Open the case ID to see its files.",
+        "A draft does not count toward shift reconciliation.",
+    ),
+    "case-new": (
+        "Register one detention or direct seizure.",
+        "Enter event details, then save to add people, inventory and evidence.",
+        "Use training records only. Preserve the original paper serial and signed copy.",
+    ),
+    "case-detail": (
+        "Review the operation and check missing steps.",
+        "Use the case sections to add details and preserve original documents.",
+        "Submit from Overview after checking all entries. Submission locks the particulars.",
+    ),
+    "case-tab": (
+        "Work on a single case.",
+        "Save each entry before changing sections. Use Evidence for originals, then Service and consent for outcomes.",
+        "Use Papers to prepare a copy for signature. Record proof of service separately.",
+    ),
+    "case-reconcile": (
+        "Compare station reports with case intake.",
+        "Choose the date the shift started and open Included cases.",
+        "Check late entries and scope before investigating differences. Missing reports are not zero.",
+    ),
     "shifts": (
         "Check expected reports for each station and shift.",
         "Choose start dates and filters, then select Search. Open a station to file or inspect a report.",
@@ -14,7 +39,7 @@ GUIDES = {
     "shift-detail": (
         "Review the station handover and its history.",
         "Read the guidance and check duty officers and counts. Authorized officers can file once the shift ends.",
-        "Corrections need a reason and independent review. Never put personal information in examples.",
+        "Corrections need a reason and independent review. Keep personal information out of review notes.",
     ),
     "shift-rules": (
         "Keep versions of the instructions used for reporting.",
@@ -94,7 +119,7 @@ GUIDES = {
     "network": (
         "Find headquarters, branches, stations and storage facilities.",
         "Search by name or ID, choose a type or change the sort order. Select a unit name to see its reporting line and team.",
-        "Select Clear to return to all units you can view.",
+        "Use the FBR listings to check published names. Only operational units have teams and assignments.",
     ),
     "unit": (
         "Check where this unit reports and who works here.",
@@ -142,7 +167,7 @@ GUIDES = {
         "Retain as reference keeps a citation. Flag for review marks uncertainty. Neither action opens or closes a station.",
     ),
     "revisions": (
-        "Review a proposed name change for a simulation unit.",
+        "Review a proposed name change for an office.",
         "Choose a unit, enter its proposed name and explain why. Select Submit proposal for another manager to review.",
         "Approval updates the name. Roll back restores the previous name if no later change is in the way.",
     ),
@@ -158,7 +183,7 @@ GUIDES = {
     ),
     "tariff": (
         "Look up historical Pakistan Customs Tariff (PCT) classifications.",
-        "Search by the first digits of a code. For imports, download the sample CSV and keep the code column as text so leading zeros remain.",
+        "Search by the first digits of a code. For imports, download the CSV template and keep the code column as text so leading zeros remain.",
         "Use the listed source and edition. Conflicting rows block the import and leave existing codes unchanged.",
     ),
 }

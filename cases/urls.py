@@ -1,0 +1,13 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path("", views.register, name="cases"),
+    path("new/", views.create, name="case-new"),
+    path("reconcile/", views.reconcile, name="case-reconcile"),
+    path("<uuid:ref>/", views.detail, name="case-detail"),
+    path("<uuid:ref>/papers/prepare/", views.prepare, name="case-print"),
+    path("<uuid:ref>/files/<int:pk>/", views.download, name="case-download"),
+    path("<uuid:ref>/<slug:tab>/", views.detail, name="case-tab"),
+]

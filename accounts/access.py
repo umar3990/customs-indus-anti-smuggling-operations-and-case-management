@@ -58,3 +58,23 @@ class Access:
         return (
             self.shift_hq or self.shift_reporter or bool(self.posting and self.posting.duty == "dc")
         )
+
+    @property
+    def case_reader(self):
+        return any(role.case_read for role in self.roles)
+
+    @property
+    def case_clearance(self):
+        return any(role.case_restricted for role in self.roles)
+
+    @property
+    def intake(self):
+        return bool(
+            self.posting
+            and self.posting.unit.kind in ("DES", "MES")
+            and self.posting.duty in ("lead", "inspection", "mis")
+        )
+
+    @property
+    def cases(self):
+        return self.case_reader or self.intake or bool(self.posting and self.posting.duty == "dc")

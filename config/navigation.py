@@ -17,6 +17,19 @@ GROUPS = (
         (
             Section("Home", "home"),
             Section(
+                "Case register",
+                "cases",
+                (
+                    "case-new",
+                    "case-detail",
+                    "case-tab",
+                    "case-download",
+                    "case-print",
+                    "case-reconcile",
+                ),
+                "cases",
+            ),
+            Section(
                 "Shift reporting",
                 "shifts",
                 ("shift-detail", "shift-calendar", "shift-rules", "shift-alerts"),

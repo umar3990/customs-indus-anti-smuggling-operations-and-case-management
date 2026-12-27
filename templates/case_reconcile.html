@@ -1,0 +1,19 @@
+{% extends "workspace.html" %}
+{% block workspace %}
+<div class="links justify-between mb-5"><h1>Shift reconciliation</h1><a href="{% url 'cases' %}">Case register</a></div>
+<section class="panel intake">
+  <form class="filters" method="get"><div><label for="day">Shift start date (PKT)</label><input type="date" name="day" id="day" value="{{ day|date:'Y-m-d' }}"></div><button class="primary">Compare</button></form>
+  <p class="notice">Only visible submitted cases are counted, using the event time. Reported figures may cover a wider scope. Compare each column independently.</p>
+  {% for shift in page %}
+  <article class="shift-entry"><h2>{{ shift.label }} · {{ shift.name }}</h2>
+    <p class="meta">{{ shift.start|portal_time }} – {{ shift.end|portal_time }}</p>
+    {% if not shift.report %}<span class="badge warn">Report missing</span>{% elif shift.match %}<span class="badge ok">Counts match</span>{% else %}<span class="badge warn">Review difference</span>{% endif %}
+    <p>Visible cases {{ shift.intake.total }} · Detentions {{ shift.intake.detentions }} · Direct seizures {{ shift.intake.seizures }} · Entered after shift {{ shift.intake.late }}</p>
+    {% if shift.report %}<p>Reported cases {{ shift.report.cases }} · Detentions {{ shift.report.detentions }} · Seizures {{ shift.report.seizures }}</p>{% endif %}
+    <a href="{% url 'shift-detail' shift.pk %}">Shift record</a>
+    <details><summary>Included cases</summary>{% for c in shift.lines %}<p><a href="{% url 'case-detail' c.reference %}">{{ c.code }}</a> · Event {{ c.occurred|portal_time }} · Entered {{ c.entered|portal_time }}</p>{% empty %}<p>No visible cases.</p>{% endfor %}</details>
+  </article>
+  {% empty %}{% include "empty.html" with message="No expected station shifts for this date." %}{% endfor %}
+  {% include "pagination.html" with label="Shift comparisons" %}
+</section>
+{% endblock %}

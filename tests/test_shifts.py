@@ -166,7 +166,7 @@ def test_alerts(team, client):
 
 def test_versions(team, client):
     item = night()
-    assert b"Fictional guidance" in client.get(path(item)).content
+    assert b"Reporting guidance" in client.get(path(item)).content
     values = dict(
         title="Revised",
         effective=local_day(),

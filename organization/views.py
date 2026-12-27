@@ -16,7 +16,7 @@ from config.pagination import paginate
 
 from .forms import OfficerForm, PostingForm, UnitForm, UploadForm
 from .intake import HEADER, parse, preview
-from .models import FACILITIES, LEAVES, STATIONS, Officer, Posting, Unit
+from .models import FACILITIES, LEAVES, STATIONS, Officer, Posting, ReferencePack, Unit
 from .services import assign, change_status, serialize_changes, visible_people, visible_units
 
 
@@ -40,9 +40,47 @@ def scoped(request, people):
     return (visible_people if people else visible_units)(request.access)
 
 
+def indus_directory(request, directory):
+    if not request.access.all_units:
+        raise PermissionDenied
+    pack = ReferencePack.objects.order_by("-pk").first()
+    if not pack:
+        raise Http404
+    stations = directory == "stations"
+    rows = pack.entries.select_related("pack")
+    if stations:
+        rows = rows.filter(data__source_id="indus26", data__kind__in=["DES", "MES", "MIXED"])
+        field = "data__display_name"
+    else:
+        rows = rows.filter(data__source_id="office25", key__in=["multan", "general"])
+        field = "data__label"
+    rows, controls = list_controls(
+        request,
+        rows,
+        "Station name" if stations else "Office name",
+        (field + "__icontains",),
+        {"source": ("Source order", "key"), "name": ("Name A–Z", field)},
+    )
+    record(request.user, "Indus directory viewed", target=directory)
+    return render(
+        request,
+        "indus_directory.html",
+        dict(
+            title="Indus stations" if stations else "Indus offices",
+            directory=directory,
+            stations=stations,
+            controls=controls,
+            page=paginate(request, rows),
+        ),
+    )
+
+
 @login_required
 def network(request, people=False):
     rows = scoped(request, people)
+    directory = request.GET.get("directory")
+    if not people and directory in ("stations", "offices"):
+        return indus_directory(request, directory)
     rows, controls = list_controls(
         request,
         rows,
@@ -78,6 +116,9 @@ def network(request, people=False):
         request,
         "network.html",
         dict(
+            has_directory=not people
+            and request.access.all_units
+            and ReferencePack.objects.exists(),
             title="Personnel" if people else "Organization",
             people=people,
             page=paginate(request, rows, 25),
@@ -179,7 +220,7 @@ def posting(request, pk):
 @manager
 def sample(request):
     return HttpResponse(
-        ",".join(HEADER) + "\r\nEX-101,Sample Officer,Inspector,SIM-DES1\r\n",
+        ",".join(HEADER) + "\r\nIND-101,Raheel Ahmed,Inspector,SIM-DES1\r\n",
         content_type="text/csv",
         headers={"Content-Disposition": 'attachment; filename="roster-template.csv"'},
     )

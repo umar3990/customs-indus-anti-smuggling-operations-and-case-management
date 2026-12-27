@@ -7,6 +7,7 @@ from django.utils import timezone
 
 class AccessState(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    previous_username = models.CharField(max_length=150, unique=True, null=True, editable=False)  # noqa: DJ001
     generation = models.PositiveBigIntegerField(default=0)
     temporary = models.BooleanField(default=False)
     office = models.CharField("Office label", max_length=100, blank=True)
@@ -31,6 +32,10 @@ class Role(models.Model):
     network_read = models.BooleanField("View all offices and personnel", default=False)
     shift_coordinate = models.BooleanField(
         "Monitor all shifts and coordinate alerts", default=False
+    )
+    case_read = models.BooleanField("Read case files across all stations", default=False)
+    case_restricted = models.BooleanField(
+        "Include restricted cases within existing case scope", default=False
     )
     shift_read = models.BooleanField("Monitor all station shifts", default=False)
     shift_manage = models.BooleanField(

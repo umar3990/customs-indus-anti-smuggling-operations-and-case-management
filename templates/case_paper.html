@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>{{ case.code }} · {% if kind == "memo" %}{{ case.get_kind_display }} memorandum{% else %}{{ file.description }}{% endif %}</title>
+<style>
+@page {
+  size:A4; margin:37mm 16mm 19mm;
+  @top-center {content:element(letterhead);width:100%}
+  @bottom-left {content:"{{ case.code }}   /   V{{ file.version }}     •     TRAINING COPY   ·   NO OFFICIAL EFFECT";font: bold 8pt "DejaVu Sans";color:#384c59;border-top:0.35mm solid #18384a;width:82%}
+  @bottom-right {content:"Page " counter(page) " of " counter(pages);font:8pt "DejaVu Sans";border-top:0.35mm solid #18384a;width:18%}
+}
+body {font:8.6pt/1.28 "DejaVu Sans";color:#172e40;margin:0;overflow-wrap:anywhere}
+header {position:running(letterhead);width:100%;border-bottom:0.75mm double #15384d;padding-bottom:3mm}
+header table {margin:0}
+header td {border:0;vertical-align:middle;text-align:center;padding:0}
+header td:first-child,header td:last-child {width:30mm}
+img {width:28mm;height:20mm;object-fit:contain}
+.heading {font: bold 10pt/1.45 "DejaVu Serif";text-transform:uppercase}
+.office {font: bold 9.5pt/1.6 "DejaVu Serif"}
+h1 {text-align:center;font: bold 14pt "DejaVu Serif";text-transform:uppercase;letter-spacing:.6pt;margin:0 0 3mm}
+h2 {font:bold 9pt "DejaVu Sans";text-transform:uppercase;letter-spacing:.45pt;border-bottom:.25mm solid #8298a4;margin:3mm 0 1mm;padding-bottom:1mm}
+h1,h2,thead {break-after:avoid}
+p {margin:1.2mm 0}
+table {border-collapse:collapse;width:100%;table-layout:fixed}
+td,th {border:.2mm solid #bcc8cf;padding:1.1mm 1.4mm;vertical-align:top;text-align:left}
+th {background:#edf2f4;font-size:8pt;font-weight:bold}
+tr,.signatures,.block {break-inside:avoid}
+.meta th {width:16%}
+.fine {font-size:8pt;color:#354d5b}
+.small {font-size:8pt}
+.blank {border-bottom:.2mm solid #87959c;height:6mm;padding-top:1.5mm}
+.signatures td {border:0;border-top:.25mm solid #364957;padding:1.5mm 0}
+.signatures table {border-spacing:4mm 0;border-collapse:separate}
+.signatures {padding-top:10mm}
+.end {border-top:.2mm solid #9eacb4;margin-top:3mm;padding:2mm 0}
+</style></head><body>
+<header><table><tr>
+<td><img src="indus:customs" alt="Pakistan Customs"></td>
+<td><div class="heading">Government of Pakistan<br>Federal Board of Revenue</div>
+<div class="office">Office of the Collector of Customs<br>(Enforcement), Indus</div></td>
+<td><img src="indus:fbr" alt="Federal Board of Revenue"></td>
+</tr></table></header>
+<h1>{% if kind == 'memo' %}{% if case.kind == 'seizure' %}Seizure{% else %}Detention{% endif %} Memorandum{% elif kind == 'grounds' %}Written Grounds of Seizure{% else %}{{ file.description }}{% endif %}</h1>
+<table class="meta">
+<tr><th>Case ID</th><td>{{ case.code }}</td><th>Paper serial</th><td>{{ case.serial|default:"Not recorded" }}</td></tr>
+<tr><th>Station</th><td>{{ case.station_label }}</td><th>Occurrence</th><td>{{ case.occurred|portal_time }}</td></tr>
+<tr><th>Location</th><td>{{ case.place }}</td><th>Operation</th><td>{{ case.get_kind_display }}</td></tr>
+<tr><th>Officer</th><td>{{ case.officer_label }}</td><th>Prepared by</th><td>{{ case.preparer }}</td></tr>
+</table>
+{% if kind == 'grounds' %}
+<h2>Communication to the person from whose possession the goods were seized</h2>
+<p class="blank">Name and capacity</p><p class="blank">Address</p>
+<p class="fine">Section 171, Customs Act, 1969 · This record is separate from a show-cause notice under section 180.</p>
+{% endif %}
+{% if kind == 'memo' or kind == 'grounds' %}
+<h2>Authority and recorded grounds</h2>
+<p><strong>{{ case.authority }}</strong></p><p>{{ case.grounds|linebreaksbr }}</p>
+{% for vehicle in case.vehicles.all %}<p><b>Conveyance {{ vehicle.registration }}</b> · {{ vehicle.make }} · {{ vehicle.status }} · {{ vehicle.location }}{% if vehicle.basis %} · {{ vehicle.basis }}{% endif %}</p>{% endfor %}
+{% endif %}
+{% if kind != "index" and kind != "receipt" %}
+<h2>Schedule of goods</h2>
+<table class="small">
+<thead><tr><th style="width:8%">Item</th><th style="width:37%">Description and marks</th><th style="width:23%">Quantity and weight</th><th>Condition and packing</th></tr></thead>
+<tbody>{% for item in case.goods.all %}
+<tr><td>G{{ item.pk }}</td><td><b>{{ item.description }}</b><br>{{ item.category_label }}{% if item.marks %} · {{ item.marks }}{% endif %}{% if item.attributes %}<br>{{ item.attributes }}{% endif %}{% if item.vehicle %}<br>{{ item.vehicle }}{% endif %}</td>
+<td>{{ item.quantity|quantity:item.unit_label }}{% if item.weight %}<br>{{ item.weight|quantity:"kg" }}{% endif %}{% if item.value != None %}<br>{{ item.value|pkr }}{% endif %}</td>
+<td>{{ item.quality }} · {{ item.condition }}<br>{{ item.packages }} package{{ item.packages|pluralize }} · {{ item.packing }}{% if item.expiry %}<br>Expires {{ item.expiry|portal_date }}{% endif %}</td></tr>
+{% empty %}<tr><td colspan="4">Inventory not yet recorded</td></tr>{% endfor %}</tbody></table>
+<h2>Persons concerned and witnesses</h2>
+<table class="small"><thead><tr><th style="width:24%">Capacity</th><th style="width:45%">Name and particulars</th><th>Signature and time</th></tr></thead>
+<tbody>{% for person in case.parties.all %}<tr><td>{{ person.role }}</td><td>{{ person.name }}{% if person.snapshot %}<br>{{ person.snapshot }}{% endif %}{% if person.details %}<br>{{ person.details }}{% endif %}</td><td style="height:7mm"></td></tr>
+{% empty %}<tr><td colspan="3">No participants recorded</td></tr>{% endfor %}</tbody></table>
+{% endif %}
+{% if kind == 'index' or kind == 'memo' and files %}
+<h2>Evidence and enclosure register</h2>
+{% for row in files %}<div class="block"><p><b>{{ row }}</b> · {{ row.description }} · {{ row.source }} · {% if row.item_id %}G{{ row.item_id }}{% else %}Case file{% endif %}</p>
+<p class="fine">{{ row.uploader|person_name }} · {{ row.uploaded|portal_time }}<br>SHA-256 · {{ row.digest }}</p></div>
+{% empty %}<p>No enclosures recorded</p>{% endfor %}
+{% endif %}
+{% if kind == "receipt" or kind == "grounds" or kind == "memo" %}
+<div class="block"><h2>Service and acknowledgement of receipt</h2>
+<p class="blank">Document reference and recipient capacity</p>
+<p class="blank">Date, time, place and method</p>
+<p class="blank">Outcome, proof of delivery or reason for non-receipt</p>
+<p class="fine">Acknowledgement records receipt only. Record consent, its scope and supporting evidence separately.</p>
+</div>
+{% if kind == 'receipt' %}
+<h2>Service history</h2>
+{% for event in case.records.all %}<div class="block"><p>{{ event.happened|portal_time }} · {{ event.category }} · {{ event.person }} · {{ event.officer }}</p><p>{{ event.method }} · {{ event.notes }} · E{{ event.document_id }}{% if event.proof_id %} · Proof E{{ event.proof_id }}{% endif %}</p></div>{% empty %}<p>No service events recorded.</p>{% endfor %}
+{% endif %}
+{% endif %}
+<div class="signatures">
+<table><tr><td>Officer · date and time</td><td>Witness · date and time</td><td>{% if kind == 'index' %}Reviewing officer{% else %}Recipient · date and time{% endif %}</td></tr></table>
+<p class="fine end">Entered by {{ case.operator|person_name }} · {{ case.entered|portal_time }}<br>Printed by {{ user|person_name }} · {% now "d M Y H:i T" %} · {{ case.guidance }} · Version {{ file.version }}</p>
+</div>
+</body></html>

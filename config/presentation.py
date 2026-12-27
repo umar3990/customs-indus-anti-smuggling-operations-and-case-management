@@ -39,3 +39,19 @@ def pkr(value: Decimal | int | None) -> str:
     amount = Decimal(value)
     places = max(2, -amount.as_tuple().exponent)
     return f"PKR {amount:,.{places}f}"
+
+
+@register.filter
+def person_name(user):
+    if not user:
+        return ""
+    return user.get_full_name() or user.get_username()
+
+
+@register.filter
+def procedure_text(value):
+    return {
+        "Illustrative shift procedure · I15–I20": "Station reporting · Internal scheduling guidance",
+        "No pauses in this example": "Continuous elapsed time",
+        "Use fictional details only. Confirm zero only after checking the register.": "Confirm zero activity only after checking the station register.",
+    }.get(value, value)

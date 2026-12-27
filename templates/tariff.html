@@ -2,8 +2,8 @@
 {% block reference %}
 <section class="panel">
   <h2 class="text-xl font-semibold">Import historical PCT codes</h2>
-  <p class="my-4">Use the reviewed <a href="https://download1.fbr.gov.pk/Docs/2025629106147620FInanceAct2025.pdf#page=130">2025 Finance Act</a> sample format. Only pct25 · 2025-26 is enabled. Historical references carry no current duty rate.</p>
-  <a href="?sample=1">Download sample CSV</a>
+  <p class="my-4">Use the reviewed <a href="https://download1.fbr.gov.pk/Docs/2025629106147620FInanceAct2025.pdf#page=130">2025 Finance Act</a> classification schedule. Only pct25 · 2025-26 is enabled. Historical references carry no current duty rate.</p>
+  <a href="?sample=1">Download CSV template</a>
   <form class="space-y-4 mt-5" method="post" enctype="multipart/form-data">
     {% csrf_token %}<label for="tariff">Reviewed UTF-8 CSV</label>
     <input id="tariff" name="tariff" type="file" accept=".csv" required>

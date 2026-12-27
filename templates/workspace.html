@@ -54,7 +54,7 @@
     {% include "page_help.html" %}
   </div>
   {% if active_section.route != 'home' and navigation_groups %}
-    <div class="account-context">{{ user.username }} · {% if request.access.technical %}Technical administrator{% else %}{{ request.access.roles|join:", "|default:"No role assigned" }}{% endif %} · {{ request.access.office|default:"Office unassigned" }}</div>
+    <div class="account-context">{{ user|person_name }} · {% if request.access.technical %}Technical administrator{% elif request.access.posting and not request.access.roles %}{{ request.access.posting.get_duty_display }}{% else %}{{ request.access.roles|join:", "|default:"No role assigned" }}{% endif %} · {{ request.access.office|default:"Office unassigned" }}</div>
   {% endif %}
   {% include "feedback.html" %}
   {% block workspace %}{% endblock %}

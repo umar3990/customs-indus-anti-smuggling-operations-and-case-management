@@ -92,7 +92,7 @@ def apply_revision(revision, actor, rollback):
     unit = revision.unit
     head = current_revision(unit)
     if not unit.active or not unit.code.startswith("SIM-") or revision.reversed_at:
-        raise ValidationError("Only active simulation records are eligible.")
+        raise ValidationError("Select an eligible active office.")
     if rollback:
         if head != revision or unit.name != revision.after:
             raise ValidationError("Only the current unchanged revision can be rolled back.")
@@ -122,7 +122,7 @@ def import_tariff(upload, actor):
     try:
         reader = csv.reader(io.StringIO(upload.read().decode("utf-8-sig"), newline=""), strict=True)
         if next(reader, None) != ["source_id", "edition", "code", "description"]:
-            raise ValidationError("Use the sample headings.")
+            raise ValidationError("Use the headings from the CSV template.")
         rows = list(reader)
     except (UnicodeError, csv.Error) as exc:
         raise ValidationError("Unreadable UTF-8 CSV.") from exc

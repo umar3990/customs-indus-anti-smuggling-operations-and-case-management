@@ -13,6 +13,7 @@
     </div>
   {% endif %}
 </div>
+{% if has_directory %}{% include "indus_links.html" %}{% endif %}
 <section class="panel" aria-label="{{ title }}">
   {% include "list_controls.html" with extra="network_filters.html" %}
   <p class="my-5 text-sm text-[var(--muted)]">{{ page.paginator.count }} record{{ page.paginator.count|pluralize }} · {% if request.access.all_units %}Collectorate{% else %}Your assigned area{% endif %}</p>

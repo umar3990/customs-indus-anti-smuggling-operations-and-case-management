@@ -2,7 +2,7 @@
 {% block workspace %}
 <section class="panel">
   <h1>Import personnel</h1>
-  <p class="my-4">Use fictional personnel only. Supply up to 100 rows and an active office code for each person. New personnel start as team members without logins.</p>
+  <p class="my-4">Use training records only. Supply up to 100 rows and an active office code for each person. New personnel start as team members without logins.</p>
   <a href="{% url 'roster-sample' %}">Download CSV template</a>
   <form class="space-y-4 my-5" method="post" enctype="multipart/form-data">
     {% csrf_token %}{% include "fields.html" %}<button class="primary">Preview import</button>

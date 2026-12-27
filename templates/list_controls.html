@@ -11,7 +11,7 @@
   </div>
   {% if request.GET.size %}<input type="hidden" name="size" value="{{ request.GET.size }}">{% endif %}
   <button class="primary">{{ submit|default:"Search" }}</button>
-  <a href="{{ request.path }}">Clear</a>
+  <a href="{{ request.path }}{% if directory %}?directory={{ directory }}{% endif %}">Clear</a>
 </form>
 </details>
 {% if controls.query or status or kind or mode %}

@@ -15,7 +15,7 @@ class Rule(models.Model):
     source = models.CharField("Source or instruction reference", max_length=220)
     effective = models.DateField("Effective from")
     grace = models.PositiveIntegerField(
-        "Demonstration target after shift end (minutes)", null=True, blank=True
+        "Reporting target after shift end (minutes)", null=True, blank=True
     )
     escalate = models.PositiveIntegerField(
         "Escalate after shift end (minutes)", null=True, blank=True
@@ -84,7 +84,7 @@ class Report(models.Model):
     version = models.PositiveIntegerField()
     author = models.ForeignKey(USER, on_delete=models.PROTECT)
     created = models.DateTimeField(auto_now_add=True)
-    officers = models.CharField("Officers on duty (fictional names or IDs)", max_length=400)
+    officers = models.CharField("Officers on duty (names or staff IDs)", max_length=400)
     zero = models.BooleanField("I confirm zero enforcement activity", default=False)
     cases = models.PositiveIntegerField("Cases registered", default=0)
     detentions = models.PositiveIntegerField(default=0)

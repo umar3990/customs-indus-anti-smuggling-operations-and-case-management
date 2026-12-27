@@ -41,3 +41,9 @@
 !shifts/*.py
 !shifts/migrations/
 !shifts/migrations/*.py
+
+!cases/
+!cases/*.py
+!cases/migrations/
+!cases/migrations/*.py
+!config/indus-review-20261227.sealed

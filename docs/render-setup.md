@@ -1,5 +1,14 @@
 # Existing Render Blueprint
 
+## December development reset
+
+The owner authorized a single replacement without backup on the named Render development service and local i01. The December release supersedes the legacy login instructions below for these targets. The existing APP_MASTER_KEY must match the sealed batch. No additional credential setting or public database access is required.
+
+On startup after migrations, `config.review_release` checks demo mode, exact service ID, hostname and database name, decrypts only password hashes and uses an advisory lock. In a single transaction it replaces application records, accounts, sessions, admin history and evidence, preserving schema, permissions and migration history. A failure rolls the replacement back. The `indus-review-20261227` receipt prevents replay. Never delete that receipt. Do not apply this procedure to production or copy private registers. Retire the reset path after hosted verification.
+
+See [handoff](handoff.md#december-review) for sign-in, outstanding scope and post-deploy checks. The same synthetic profiles and scenarios are generated independently. Runtime timestamps, document hashes, UUIDs and shift windows can differ. Password changes never propagate between databases.
+
+
 The existing Singapore Docker service **indus-as-cms** and Postgres **customs-indus-cms-db** share one [Blueprint](../render.yaml). Keep both resources. The Blueprint supplies DATABASE_URL through the internal connection string and generates SECRET_KEY on initial creation. Keep external database access blocked. No GitHub database credentials or deploy hook are required.
 
 ## One-time repair
@@ -65,3 +74,19 @@ I12–I14 require no new variables. Demo startup stages the bundled public extra
 ### I15–I20 shift reporting
 
 The image includes the shifts app. Startup applies accounts migrations 0005–0006 and shifts 0001–0002. Existing demo provisioning with APP_MASTER_KEY and the fictional directory receipt runs the one-time [calendar setup](I15-I20.md#boundaries-and-operation). It grants the provisioned Collector demo role monitoring access and skips sample stations that already have shifts. No new secret, account or worker is needed. Without fictional provisioning use Roles and permissions, Rules and guidance, then Calendar. Check the hosted revision and scoped access separately. For rollback retain the additive tables and columns and restore the previous image. Preserve reporting history before any schema reversal.
+
+### I21–I30 case files
+
+The current branch stores synthetic case originals, later versions and generated review papers in the same PostgreSQL database as the case. No bucket or new secret is required for this batch. Retain the existing database across builds. Startup applies accounts 0007 and cases 0001. Do not reverse these migrations or replace the database to roll back the web image. Local Docker users must keep the database volume. See [storage decision 0004](decisions/0004-case-storage.md).
+
+The [Render free tier](https://render.com/docs/free) limits PostgreSQL to 1 GB and expires free databases after 30 days. Check the database dashboard for the actual date and available space. Upgrade or migrate before expiry. A database backup must include case binaries. Keep exports out of Git and verify an isolated restore by comparing original and downloaded digests. Retention after database expiry or deletion is not provided by the application.
+
+The existing demo provisioning path seeds missing illustrative goods categories and units once and grants the previously provisioned demo Collector role case reading. Existing lookup values are preserved. The posted demo Sub-Inspector can enter field cases. For paper entry, create an individual fictional MIS account in Account management and link its profile to the fictional MIS officer under Personnel. Without demo provisioning configure the roster, individual logins and lookups through the portal.
+
+Hosted check after an authorized push — upload a small synthetic file, save its digest and URL, restart or redeploy the same service against the same database, download after signing in, compare the digest and verify a second station is denied. Do not claim hosted durability until verified.
+
+### Earlier named training profiles (superseded on the development service)
+
+After migrations, the existing encrypted demo startup runs the one-time `presentation-01` refresh after intake seeding. No new secret is needed. Eligible original accounts become `ahsan.siddiqui` and `hamza.farooq`. Previous usernames remain valid at portal sign-in. Passwords, IDs and permissions stay unchanged. Existing names and collisions can prevent renaming. The technical administrator retains the existing login. Never import local accounts or files.
+
+On a disposable local review database with the original directory, intake lookups and linked review accounts, run `python manage.py shell -c 'from organization.presentation import refresh; refresh(local=True)'` once. The local station accounts use `hamza.farooq` and `areeba.khalid`. Review the unsubmitted detention RG/DT/0047 in the case register. The refresh leaves existing evidence and historical snapshots intact.

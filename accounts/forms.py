@@ -1,10 +1,29 @@
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm, UserCreationForm
+from django.contrib.auth.forms import (
+    AuthenticationForm,
+    PasswordChangeForm,
+    SetPasswordForm,
+    UserCreationForm,
+)
 
 from .models import AccessState, Role
 
 User = get_user_model()
+
+
+class PortalLoginForm(AuthenticationForm):
+    def clean(self):
+        username = self.cleaned_data.get("username")
+        if username:
+            alias = (
+                AccessState.objects.filter(previous_username=username)
+                .values_list("user__username", flat=True)
+                .first()
+            )
+            if alias and not User.objects.filter(username=username).exists():
+                self.cleaned_data["username"] = alias
+        return super().clean()
 
 
 class ProfileForm(forms.ModelForm):
@@ -14,6 +33,12 @@ class ProfileForm(forms.ModelForm):
 
 
 class CreateAccountForm(UserCreationForm):
+    def clean_username(self):
+        username = super().clean_username()
+        if AccessState.objects.filter(previous_username__iexact=username).exists():
+            raise forms.ValidationError("That username is already reserved.")
+        return username
+
     class Meta(UserCreationForm.Meta):
         fields = ("username", *ProfileForm.Meta.fields)
 
@@ -47,6 +72,8 @@ class RoleForm(forms.ModelForm):
             "audit_read",
             "network_read",
             "network_manage",
+            "case_read",
+            "case_restricted",
             "shift_read",
             "shift_coordinate",
             "shift_manage",

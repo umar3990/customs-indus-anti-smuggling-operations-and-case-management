@@ -1,0 +1,25 @@
+{% extends "workspace.html" %}
+{% block workspace %}
+<div class="links justify-between mb-5">
+  <h1>Case register</h1>
+  <div class="links">
+    {% if request.access.shifts %}<a href="{% url 'case-reconcile' %}">Reconcile shifts</a>{% endif %}
+    {% if request.access.intake %}<a class="primary" href="{% url 'case-new' %}">Start a case</a>{% endif %}
+  </div>
+</div>
+<section class="panel">
+  {% include "list_controls.html" with extra="case_filters.html" %}
+  <p class="text-sm my-4">{{ page.paginator.count }} visible case{{ page.paginator.count|pluralize }} · Pakistan time</p>
+  <table class="records" aria-label="Registered cases">
+    <thead><tr><th scope="col">Case and station</th><th scope="col">Event</th><th scope="col">Intake</th></tr></thead>
+    <tbody>{% for row in page %}
+      <tr><td><a href="{% url 'case-detail' row.reference %}">{{ row.code }}</a> · {{ row.station_label }}
+        <p class="text-sm">{{ row.get_kind_display }} · {{ row.serial|default:"No paper serial" }}</p></td>
+        <td>{{ row.occurred|portal_time }}<p class="text-sm">{{ row.place }}</p></td>
+        <td>{% if row.restricted %}<span class="badge warn">Restricted</span>{% endif %}
+          <span class="badge">{% if row.submitted %}Submitted{% else %}Draft{% endif %}</span></td></tr>
+    {% empty %}<tr><td colspan="3">{% include "empty.html" with message="No cases in this selection." %}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% include "pagination.html" with label="Case register" %}
+</section>
+{% endblock %}

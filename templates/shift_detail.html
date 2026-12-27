@@ -5,9 +5,9 @@
   <p>{{ item.start|portal_time }} – {{ item.end|portal_time }}</p>
   {% if item.filed %}<p class="badge ok">{% if item.zero %}Confirmed zero{% else %}Activity{% endif %} · Filed {{ item.filed|portal_time }}{% if item.late %} · Late{% endif %}</p>
   {% elif item.end > now %}<p class="badge">Filing opens at shift end</p>
-  {% elif item.overdue %}<p class="badge stop">Overdue · demonstration target</p>
+  {% elif item.overdue %}<p class="badge stop">Overdue · reporting target</p>
   {% else %}<p class="badge warn">Outstanding</p>{% endif %}
-  {% if item.due %}<p>Demonstration target · {{ item.due|portal_time }}</p>
+  {% if item.due %}<p>Reporting target · {{ item.due|portal_time }}</p>
     <p>{% if not item.filed and now >= item.escalation %}Escalated{% else %}Escalation threshold{% endif %} · {{ item.escalation|portal_time }} · {{ item.rule.recipient }}</p>
   {% else %}<p class="notice warn">Deadline unverified</p>{% endif %}
 </section>
@@ -24,14 +24,14 @@
   {% else %}<p>Report on file. Review the handover and any outstanding follow-up.</p>{% endif %}
   {% if can_file and now >= item.end and not waiting %}
     <details {% if not current or form.is_bound %}open{% endif %}><summary>{% if current %}Request correction{% else %}Station report{% endif %}</summary>
-    <p class="meta">Use fictional data. Enter counts from the register. For zero activity leave goods blank and all counts at zero.</p>
+    <p class="meta">Enter counts from the register. For zero activity leave goods blank and all counts at zero.</p>
     <form method="post" class="space-y-4">{% csrf_token %}{% include "fields.html" %}
       <button class="primary" name="action" value="file" data-confirm="Check the duty team and activity. This version will remain in report history.">{% if current %}Submit correction{% else %}Submit report{% endif %}</button>
     </form></details>
   {% endif %}
   {% if now >= item.end %}
     <h3>Follow-up</h3>
-    {% if item.assignee %}<p>Assigned to {{ item.assignee.username }}</p>{% endif %}
+    {% if item.assignee %}<p>Assigned to {{ item.assignee|person_name }}</p>{% endif %}
     {% if item.acknowledged %}<p>Acknowledged {{ item.acknowledged|portal_time }}</p>{% endif %}
     {% if item.resolved %}<p>Resolved {{ item.resolved|portal_time }}</p>
     {% else %}
@@ -48,13 +48,13 @@
 {% for report in reports %}
 <article class="shift-entry">
   <h3>Version {{ report.version }} · {{ report.decision }} {% if report == current %}<span class="badge ok">Current</span>{% endif %}</h3>
-  <p class="meta">{{ report.author.username }} · {{ report.created|portal_time }}</p>
+  <p class="meta">{{ report.author|person_name }} · {{ report.created|portal_time }}</p>
   <p>Duty officers · {{ report.officers }}</p>
   <p>{% if report.zero %}Confirmed zero{% else %}Cases {{ report.cases }} · Detentions {{ report.detentions }} · Seizures {{ report.seizures }}{% endif %}</p>
   {% if report.goods %}<p>Goods and activity · {{ report.goods }}</p>{% endif %}
   <p>Pending actions · {{ report.pending }}</p><p>Handover · {{ report.handover }}</p>
   {% if report.reason %}<p>Correction reason · {{ report.reason }}</p>{% endif %}
-  {% if report.reviewer %}<p>Reviewed by {{ report.reviewer.username }} · {{ report.reviewed|portal_time }}</p>{% endif %}
+  {% if report.reviewer %}<p>Reviewed by {{ report.reviewer|person_name }} · {{ report.reviewed|portal_time }}</p>{% endif %}
   {% if report == waiting and manage and report.author_id != user.pk %}
   <form method="post" class="links">{% csrf_token %}<input type="hidden" name="proposal" value="{{ report.pk }}">
     <button class="primary" name="action" value="approve" data-confirm="Use this version for station reporting?">Approve correction</button>
@@ -65,8 +65,8 @@
 {% include "pagination.html" with page=reports label="Versions" %}
 </section>
 <section class="panel mt-5"><h2>Action history</h2>
-{% for event in events %}<p>{{ event.action }} · {{ event.actor.username }} · {{ event.at|portal_time }}</p>{% endfor %}
-<p>Published by {{ item.publisher.username|default:"Calendar setup" }} · {{ item.published|portal_time }}</p>
+{% for event in events %}<p>{{ event.action }} · {{ event.actor|person_name }} · {{ event.at|portal_time }}</p>{% endfor %}
+<p>Published by {{ item.publisher|person_name|default:"Calendar setup" }} · {{ item.published|portal_time }}</p>
 {% include "pagination.html" with page=events label="Actions" %}
 </section>
 {% endblock %}

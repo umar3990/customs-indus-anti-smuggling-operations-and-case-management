@@ -1,0 +1,12 @@
+{% extends "workspace.html" %}
+{% block workspace %}
+<div class="links justify-between mb-5"><h1>Start a case</h1><a href="{% url 'cases' %}">Case register</a></div>
+<section class="panel account-editor network-form intake">
+  <h2>{{ station }}</h2>
+  <p>Enter the actual event time in Pakistan time. The system records your login and entry time separately.</p>
+  <p class="notice warn">Use training records only. Confirm authority and record the grounds. A detention does not establish seizure or confiscation.</p>
+  <form class="space-y-4" method="post">{% csrf_token %}{% include "fields.html" %}
+    <button class="primary">Save draft</button>
+  </form>
+</section>
+{% endblock %}

@@ -89,17 +89,21 @@ test('an idle browser connection leaves account navigation available', async ({p
   }
 });
 
-for (const width of [768,1280]) {
+for (const width of [360,768,1280]) {
   test('workspace and permissions at ' + width, async ({page},info) => {
     await page.setViewportSize({width,height:900});
     await page.emulateMedia({colorScheme:'light'});
     await login(page,process.env.I02_USER || 'review.manager',process.env.I02_PASSWORD);
     await expect(page.getByText('Technical administrator',{exact:true})).toBeVisible();
     await expect(page.getByText('Unassigned',{exact:true})).toBeVisible();
+    await page.getByText('Future workflows · Visual preview').click();
+    await expect(page.locator('.planned section')).toHaveCount(6);
+    await expect(page.locator('.planned :is(input,button,form,a)')).toHaveCount(0);
     await inspect(page,info,'workspace-light');
     await page.getByRole('button',{name:'Use dark mode'}).press('Enter');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+    await page.locator('.planned:not([open]) summary').click();
     await inspect(page,info,'workspace-dark');
     await navigate(page,'Roles and permissions');
     await inspect(page,info,'roles');
@@ -155,6 +159,12 @@ for (const [width, mode] of [[360,'light'],[1280,'dark']]) {
     await page.getByRole('button',{name:'Apply filters'}).click();
     await expect(page.getByText(/Hub Mygarhi/).first()).toBeVisible();
     await inspect(page,info,'references');
+    await navigate(page,'Organization');
+    await page.getByRole('link',{name:'FBR station list'}).click();
+    await inspect(page,info,'station-list');
+    await page.getByRole('link',{name:'FBR office list'}).click();
+    await inspect(page,info,'office-list');
+    await navigate(page,'References');
     for (const [name,file] of [['Unit revisions','revisions'],['Lookup lists','lookups'],['Tariff references','tariff']]) {
       await page.getByRole('link',{name,exact:true}).click();
       await inspect(page,info,file);

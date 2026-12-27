@@ -245,3 +245,30 @@ button[aria-disabled=true]::after {content:" …"}
   .shift-area .records tr {grid-template-columns:minmax(0,1fr)}
   .shift-area .records td:last-child:not([colspan]) {grid-area:auto;text-align:left}
 }
+
+.intake :is(h2,h3) {font-size:1.15rem;font-weight:700;margin-bottom:12px}
+.intake h3 {font-size:1rem;margin-top:16px}
+.intake p {margin:10px 0}
+.intake .meta,.case-data dt {color:var(--muted);font-size:.875rem}
+.case-data dd {margin:2px 0 14px}
+.intake .steps {padding-left:20px;list-style:disc;margin-bottom:16px}
+.intake input:is([type=date],[type=datetime-local],[type=number]),.intake textarea {display:block;width:100%;min-width:0;min-height:var(--target);padding:10px;border-radius:7px;border:1px solid var(--control);color:var(--ink);background:var(--surface)}
+.intake form {max-width:760px}
+.intake label:has(input[type=checkbox]) {display:flex;gap:10px;align-items:center;min-height:44px}
+.intake .panel {min-width:0}
+.intake .case-tabs a:not(.primary) {padding:11px 12px;font-size:.87rem}
+@media(min-width:721px) {.intake .case-tabs a:not(.primary) {flex:1 1 21%}}
+@media(max-width:390px) {
+  .workspace .intake .case-tabs a:not(.primary) {display:flex;align-items:center;justify-content:center;flex:1 1 46%;min-width:0;min-height:44px;padding:6px 4px}
+}
+
+.planned summary {cursor:pointer;font-weight:700;color:var(--action)}
+.planned .meta {margin:12px 0}
+.preview-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.preview-grid section {padding:16px;border-radius:var(--radius);border:1px solid var(--line);min-width:0}
+.preview-grid h3,.preview-strip {display:flex;align-items:center;gap:8px}
+.preview-grid h3 {font-weight:700}
+.preview-grid p {font-size:.9rem;line-height:1.55}
+.preview-strip {background:var(--canvas);padding:16px 8px;justify-content:space-evenly;text-align:center;margin:14px 0;border-radius:var(--radius);font-size:.85rem;flex-wrap:wrap}
+.preview-strip svg {width:90px;display:block;margin:auto}
+.preview-strip b {color:var(--action)}

@@ -1,0 +1,23 @@
+{% extends "workspace.html" %}
+{% block workspace %}
+<h1 class="mb-5">{{ title }}</h1>
+{% include "indus_links.html" %}
+<section class="panel" aria-label="{{ title }}">
+  <p class="mb-5">{% if stations %}The FBR adjudication schedule lists these locations under Customs Enforcement, Indus. Combined DES and MES entries remain together until their separate identities are confirmed.{% else %}The Indus procurement notice identifies Custom House on LMQ Road, Multan, and its General Branch. It does not establish a sub-office reporting structure.{% endif %}</p>
+  <p class="notice warn">For reference only. Use Operational units for postings and case activity.</p>
+  {% include "list_controls.html" with extra="indus_filter.html" %}
+  <p class="meta my-5">{{ page.paginator.count }} matching record{{ page.paginator.count|pluralize }}</p>
+  <table class="records" aria-label="{{ title }}">
+    <thead><tr><th scope="col">Name</th><th scope="col">FBR source</th><th scope="col">Type</th></tr></thead>
+    <tbody>{% for row in page %}
+      <tr><td><strong>{{ row.label }}</strong>
+        {% if stations and row.conflict %}<p class="meta">{{ row.data.review_note }}</p>{% endif %}</td>
+        <td><a href="{{ row.source.url }}">{{ row.source.title }}</a>
+        {% if stations %}<p class="meta">Row {{ row.data.table_row }} ({{ row.data.entry }})</p>{% endif %}</td>
+        <td>{% if row.data.kind == "MIXED" %}DES / MES{% elif stations %}{{ row.data.kind }}{% else %}{{ row.data.category|capfirst }}{% endif %}</td>
+</tr>
+    {% empty %}<tr><td colspan="3">No matching records.</td></tr>{% endfor %}</tbody>
+  </table>
+  {% include "pagination.html" with label="Results" %}
+</section>
+{% endblock %}

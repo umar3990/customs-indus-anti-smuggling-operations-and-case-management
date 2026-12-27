@@ -2,10 +2,10 @@
 {% block title %}Workspace · Customs Indus{% endblock %}
 {% block workspace %}
 <section class="workspace-intro">
-  <div><h1>My workspace</h1><p>Signed in as <strong>{{ user.get_username }}</strong></p></div>
+  <div><h1>My workspace</h1><p>Signed in as <strong>{{ user|person_name }}</strong></p></div>
   <dl>
     <div><dt>Office</dt><dd>{{ request.access.office|default:"Unassigned" }}</dd></div>
-    <div><dt>Roles</dt><dd>{% if request.access.technical %}Technical administrator{% else %}{{ request.access.roles|join:", "|default:"Unassigned" }}{% endif %}</dd></div>
+    <div><dt>Roles</dt><dd>{% if request.access.technical %}Technical administrator{% elif request.access.posting and not request.access.roles %}{{ request.access.posting.get_duty_display }}{% else %}{{ request.access.roles|join:", "|default:"Unassigned" }}{% endif %}</dd></div>
     {% if request.access.posting %}<div><dt>Current duty</dt><dd>{{ request.access.posting.get_duty_display }}</dd></div>{% endif %}
   </dl>
 </section>
@@ -26,6 +26,7 @@
 <section class="shortcuts">
   <h2>Quick actions</h2>
   <div class="action-grid">
+    {% if request.access.cases %}<a href="{% url 'cases' %}">{% include "glyph.html" with icon="cases" %}<span>Case register<small>Review intake, evidence and notices</small></span>{% include "glyph.html" with icon="arrow" %}</a>{% endif %}
     {% if request.access.shifts %}<a href="{% url 'shifts' %}">{% include "glyph.html" with icon="shifts" %}<span>Shift coverage<small>Check station reports and alerts</small></span>{% include "glyph.html" with icon="arrow" %}</a>{% endif %}
     {% if request.access.manage_units %}
       <a href="{% url 'person-create' %}">{% include "glyph.html" with icon="roster" %}<span>Register an officer<small>Add a person to the roster</small></span>{% include "glyph.html" with icon="arrow" %}</a>
@@ -41,6 +42,7 @@
     <a href="{% url 'profile' %}">{% include "glyph.html" with icon="profile" %}<span>Update personal details<small>Manage your contact information</small></span>{% include "glyph.html" with icon="arrow" %}</a>
   </div>
 </section>
+{% include "planned_workflows.html" %}
 <div class="links account-tools">
   <a href="{% url 'password' %}">Change password</a>
   {% if user.is_staff %}<a href="{% url 'admin:index' %}">Open administration</a>{% endif %}

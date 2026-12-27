@@ -1,0 +1,7 @@
+<form class="space-y-4" method="post" {% if tab == 'files' %}enctype="multipart/form-data"{% endif %}>
+  {% csrf_token %}<input name="revision" type="hidden" value="{{ case.revision }}">
+  {% include "fields.html" %}
+  <div class="links"><button class="primary" {% if tab == 'records' %}data-confirm="Record this event and preserve its details in the case file?"{% endif %}>Save entry</button>
+    {% if editing %}<a href="{% url 'case-tab' case.reference tab %}">Cancel</a>{% endif %}
+  </div>
+</form>

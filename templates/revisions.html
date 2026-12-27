@@ -2,7 +2,7 @@
 {% block reference %}
 <section class="panel network-form">
   <h2 class="font-semibold text-xl">Propose a name change</h2>
-  <p class="my-4">Only active simulation units with a SIM- code are eligible. Approval changes the displayed name and preserves earlier postings.</p>
+  <p class="my-4">Select an eligible active office. Approval changes the displayed name and preserves earlier postings.</p>
   <form method="post" class="space-y-4">{% csrf_token %}{% include "fields.html" %}<button class="primary">Submit proposal</button></form>
 </section>
 <section class="panel mt-5">
@@ -12,9 +12,9 @@
     <div class="account-row">
       <div><a href="{% url 'unit' row.unit_id %}">{{ row.unit.code }}</a> · {{ row.before }} → <strong>{{ row.after }}</strong>
         <p>{{ row.reason }}</p>
-        <p class="text-sm">Proposed by {{ row.proposed_by.username }} · {{ row.proposed|portal_time }}</p>
-        {% if row.approved %}<p class="text-sm">Approved by {{ row.approved_by.username }} · {{ row.approved|portal_time }}</p>{% endif %}
-        {% if row.reversed_at %}<p class="text-sm">Rolled back by {{ row.reversed_by.username }} · {{ row.reversed_at|portal_time }}</p>{% endif %}
+        <p class="text-sm">Proposed by {{ row.proposed_by|person_name }} · {{ row.proposed|portal_time }}</p>
+        {% if row.approved %}<p class="text-sm">Approved by {{ row.approved_by|person_name }} · {{ row.approved|portal_time }}</p>{% endif %}
+        {% if row.reversed_at %}<p class="text-sm">Rolled back by {{ row.reversed_by|person_name }} · {{ row.reversed_at|portal_time }}</p>{% endif %}
       </div>
       {% if not row.reversed_at %}
       <form method="post" action="{% url 'revise' row.pk %}">{% csrf_token %}

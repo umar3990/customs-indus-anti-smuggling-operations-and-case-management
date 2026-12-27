@@ -114,3 +114,20 @@ def test_lookups_tariff(manager, client):
     assert Tariff.objects.get().code == "0101.2100"
     assert b"Conflicting" in upload(SAMPLE.replace("horses", "other")).content
     assert Tariff.objects.get().description.endswith("horses")
+
+
+def test_indus_directory(manager, client, django_user_model):
+    stage(commit=True)
+    assert stage(commit=True)["writes"] == 0
+    path = "/organization/?directory="
+    stations = client.get(path + "stations")
+    assert stations.context["page"].paginator.count == 25
+    assert stations.content.count(b"DES / MES") == 2
+    assert b"SRO2129.pdf" in stations.content
+    assert client.get(path + "stations&q=Guddu").context["page"].paginator.count == 1
+    offices = client.get(path + "offices")
+    assert offices.context["page"].paginator.count == 2
+    assert b"Custom House Multan" in offices.content and b"General Branch" in offices.content
+    assert not Unit.objects.exists()
+    client.force_login(django_user_model.objects.create_user("unassigned"))
+    assert client.get(path + "stations").status_code == 403

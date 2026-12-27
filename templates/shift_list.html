@@ -25,7 +25,7 @@
     <strong>{{ page.paginator.count }} matching shift{{ page.paginator.count|pluralize }}</strong>
     <span class="meta">Updated {{ now|portal_time }}</span>
   </div>
-  <p class="meta">Overdue and escalation use demonstration targets only. Open a station to review its report.</p>
+  <p class="meta">Overdue and escalation use reporting targets only. Open a station to review its report.</p>
   <table class="records" aria-label="Station shifts">
     <thead><tr><th scope="col">Station</th><th scope="col">Shift and timing</th><th scope="col">Status</th></tr></thead>
     <tbody>
@@ -34,7 +34,7 @@
         <p class="meta">{{ row.region.name|default:"Region unassigned" }}</p></td>
         <td>{{ row.name }} · {{ row.day|portal_date }}
           <p class="meta">{{ row.start|time:"H:i" }} – {{ row.end|time:"H:i" }}{% if row.end.date != row.start.date %} next day{% endif %}</p>
-          {% if row.assignee %}<p class="meta">Assigned to {{ row.assignee.username }}</p>{% endif %}
+          {% if row.assignee %}<p class="meta">Assigned to {{ row.assignee|person_name }}</p>{% endif %}
         </td>
         <td><span class="badge {% if row.filed %}ok{% elif row.state == 'Overdue' %}stop{% elif row.state == 'Outstanding' %}warn{% endif %}">{{ row.state }}</span>
           {% if row.late %}<p class="meta">Filed late</p>{% endif %}

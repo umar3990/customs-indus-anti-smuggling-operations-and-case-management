@@ -1,0 +1,5 @@
+<nav class="links mb-5" aria-label="Organization directories">
+  <a href="{% url 'network' %}" {% if not directory %}aria-current="page"{% endif %}>Operational units</a>
+  <a href="?directory=stations" {% if stations %}aria-current="page"{% endif %}>FBR station list</a>
+  <a href="?directory=offices" {% if directory == "offices" %}aria-current="page"{% endif %}>FBR office list</a>
+</nav>

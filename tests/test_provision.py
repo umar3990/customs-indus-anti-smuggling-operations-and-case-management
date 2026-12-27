@@ -72,3 +72,27 @@ def test_invalid_input(batch, settings, django_user_model, capsys):
     assert not django_user_model.objects.exists()
     assert not Role.objects.exists() and not SeedReceipt.objects.exists()
     assert key not in capsys.readouterr().out
+
+
+def test_named_directory_on_repeat_deploy(batch, django_user_model):
+    from cases.demo import seed as intake
+    from cases.models import Case
+    from organization.demo import seed as directory
+    from organization.presentation import refresh
+    from shifts.demo import seed as calendar
+
+    key, sealed, password = batch
+    for _ in range(2):
+        provision(key, sealed)
+        directory()
+        calendar()
+        intake()
+        refresh()
+    users = django_user_model.objects
+    assert users.count() == 3
+    for login, old in (("ahsan.siddiqui", "demo.collector"), ("hamza.farooq", "demo.subinspector")):
+        user = users.get(username=login)
+        assert user.accessstate.previous_username == old
+        assert user.check_password(password)
+        assert user.accessstate.roles.count() == 1
+    assert Case.objects.get(serial="RG/DT/0047").operator.username == "hamza.farooq"

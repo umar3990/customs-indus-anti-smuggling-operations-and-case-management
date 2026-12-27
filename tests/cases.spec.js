@@ -1,0 +1,77 @@
+const { test, expect } = require('@playwright/test');
+const { randomBytes } = require('node:crypto');
+const home = process.env.TEST_BASE_URL || 'http://127.0.0.1:8000/';
+
+async function inspect(page, info, name) {
+  await expect(page.getByRole('heading', {level:1})).toBeVisible();
+  await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+  const violations = await page.evaluate(async () =>
+    (await axe.run(document)).violations.map(v => [v.id, v.nodes.map(n => n.target)]));
+  expect(violations, name).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+  await page.screenshot({path:info.outputPath(name + '.png'),fullPage:true});
+}
+
+async function navigate(page, name) {
+  await page.locator('#navigation-content').waitFor({state:'attached'});
+  const open = page.getByRole('button',{name:'Open menu'});
+  if (await open.isVisible()) await open.click();
+  await page.getByRole('navigation',{name:'Workspace'}).getByRole('link',{name,exact:true}).click();
+}
+
+async function login(page, username, password) {
+  await page.goto(home);
+  await page.getByLabel('Username').fill(username);
+  await page.getByLabel('Password', {exact:true}).fill(password);
+  await page.getByRole('button',{name:'Sign in'}).click();
+}
+
+for (const [width,mode] of [[360,'light'],[1280,'dark']]) {
+  test('case intake '+mode, async ({page},info) => {
+    test.setTimeout(90000);
+    await page.setViewportSize({width,height:880});
+    await page.emulateMedia({colorScheme:mode});
+    await login(page,'trial.field',process.env.CASE_TEST_PASSWORD);
+    await navigate(page,'Case register');
+    await inspect(page,info,'register');
+    await page.getByRole('link',{name:'Start a case'}).click();
+    await inspect(page,info,'intake');
+    const value = 'Field '+randomBytes(4).toString('hex');
+    await page.locator('#id_kind').selectOption('seizure');
+    await page.locator('#id_route').selectOption('field');
+    for(const key of ['preparer','place','authority','grounds']) await page.locator('#id_'+key).fill(value);
+    const button = name => page.getByRole('button',{name,exact:true});
+    await button('Save draft').click();
+    const tab = name => page.getByRole('navigation',{name:'Case sections'}).getByRole('link',{name,exact:true}).click();
+    await tab('People');
+    await page.locator('#id_role').selectOption('Possessor');
+    await page.locator('#id_name').fill(value);
+    await button('Save entry').click();
+    await tab('Inventory');
+    await page.locator('#id_category').selectOption({label:'General merchandise'});
+    await page.locator('#id_unit').selectOption({label:'kg'});
+    await page.locator('#id_quantity').fill('2');
+    for(const key of ['description','quality','condition']) await page.locator('#id_'+key).fill(value);
+    await inspect(page,info,'inventory');
+    await button('Save entry').click();
+    await tab('Evidence');
+    await page.locator('#id_kind').selectOption('photo');
+    await page.locator('#id_source').fill(value);
+    await page.locator('#id_description').fill(value);
+    await page.locator('#id_attachment').setInputFiles({name:'sample.png',mimeType:'image/png',buffer:await page.screenshot()});
+    await button('Save entry').click();
+    await expect(page.getByRole('link',{name:/Download E/})).toBeVisible();
+    await inspect(page,info,'evidence');
+    await tab('Service and consent');
+    await inspect(page,info,'service');
+    await tab('Papers');
+    const download=page.waitForEvent('download');
+    await button('Written grounds of seizure').click();
+    expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
+    await tab('Overview');
+    await inspect(page,info,'case');
+    await button('Submit for verification').click();
+    await button('Confirm').click();
+    await expect(page.getByText('Awaiting officer verification',{exact:true})).toBeVisible();
+  });
+}

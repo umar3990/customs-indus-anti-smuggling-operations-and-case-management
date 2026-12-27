@@ -26,16 +26,16 @@ def seed(*, local=False):
     day = local_day()
     rule = Rule.objects.create(
         title="Station handover",
-        source="Illustrative shift procedure · I15–I20",
+        source="Station reporting · Internal scheduling guidance",
         effective=day - timedelta(days=1),
         grace=30,
         escalate=60,
-        exceptions="No pauses in this example",
+        exceptions="Continuous elapsed time",
         responsible="Station lead or MIS officer",
         recipient="Regional DC and HQ",
         instructions="Check the duty roster.\nReconcile counts with the station register.\nRecord outstanding tasks and handover.",
         documents="Duty roster and station register",
-        warning="Use fictional details only. Confirm zero only after checking the register.",
+        warning="Confirm zero activity only after checking the station register.",
     )
     source = Event.objects.filter(
         action="Demo setup applied", target="i05a-01", actor="Demo provisioning"

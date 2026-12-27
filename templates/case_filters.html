@@ -1,0 +1,4 @@
+<div><label for="kind">Operation</label><select id="kind" name="kind"><option value="">All operations</option>
+{% for key,name in kinds %}<option value="{{ key }}" {% if kind == key %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>
+<div><label for="status">Intake</label><select id="status" name="status"><option value="">All stages</option>
+<option value="draft" {% if status == 'draft' %}selected{% endif %}>Draft</option><option value="submitted" {% if status == 'submitted' %}selected{% endif %}>Submitted</option></select></div>

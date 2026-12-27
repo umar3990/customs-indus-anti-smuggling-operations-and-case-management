@@ -1,0 +1,4 @@
+<h3>{{ item }} · {{ item.category_label }}</h3>
+<p>{{ item.quantity|quantity:item.unit_label }} · Weight {{ item.weight|quantity:"kg" }} · Packages {{ item.packages }} · {{ item.packing }}</p>
+<p>Quality {{ item.quality }} · Condition {{ item.condition }} · {{ item.marks }} · {{ item.attributes }}</p>
+<p>Value {{ item.value|pkr }} · Expiry {{ item.expiry|portal_date }} · Vehicle {{ item.vehicle|default:"—" }}</p>

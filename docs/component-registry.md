@@ -14,3 +14,7 @@
 | Errors | templates/error_panel.html | Shared by 403, 404 and 500. Avoid request details and database-dependent content. |
 
 Use shared theme tokens and workspace styles. For a genuinely new reusable behavior, add its location, intended use and a regression test here. Verification examples live in tests/test_standards.py, tests/test_pagination.py and tests/accounts.spec.js.
+
+## Case intake
+
+See [I21–I30](I21-I30.md) for the first S04–S06 use. Reuse cases.services.visible for scoped case reads, cases.files for private versioned originals, and cases.services.packet for marked intake PDFs. Keep permissions in the view and events in the case record. Approved layouts, verification, corrections and lifecycle history remain separate increments.

@@ -2,9 +2,9 @@
 {% block shifts %}
 <section class="panel account-editor network-form">
   <h2>Schedule station reporting</h2>
-  <p>Choose an example or set your own hours. Publish up to 31 start dates. An earlier end time means the following day.</p>
+  <p>Choose a shift pattern or set your own hours. Publish up to 31 start dates. An earlier end time means the following day.</p>
   <div class="links my-4">{% for name,hours in presets.items %}<a href="?preset={{ name }}">{{ name }} · {{ hours.0|time:"H:i" }}–{{ hours.1|time:"H:i" }}</a>{% endfor %}</div>
-  <p class="notice warn">Demonstration schedule. Check stations and times before publishing. Published shifts retain their selected rule version.</p>
+  <p class="notice warn">Check stations and times before publishing. Published shifts retain their selected rule version.</p>
   <form method="post" class="space-y-4">{% csrf_token %}{% include "fields.html" %}
     <button class="primary" data-confirm="Create an expected report for every selected station and start date?">Publish shifts</button>
   </form>

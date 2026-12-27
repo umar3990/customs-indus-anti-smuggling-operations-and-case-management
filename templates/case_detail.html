@@ -1,0 +1,96 @@
+{% extends "workspace.html" %}
+{% block workspace %}
+<div class="intake">
+<div class="links justify-between mb-4"><h1>{{ case.code }} · {{ case.get_kind_display }}</h1><a href="{% url 'cases' %}">Case register</a></div>
+<div class="panel mb-4">
+  <div class="links justify-between"><strong>{{ case.station_label }}</strong>
+    <div>{% if case.restricted %}<span class="badge warn">Restricted</span>{% endif %}
+    <span class="badge">{% if case.submitted %}Awaiting officer verification{% else %}Draft{% endif %}</span></div>
+  </div>
+  <p class="meta">{{ case.get_route_display }} · {{ case.occurred|portal_time }} · {{ case.place }}</p>
+</div>
+<nav class="reference-tabs case-tabs" aria-label="Case sections">
+{% for key,label in tabs.items %}<a {% if key == tab %}aria-current="page"{% endif %} href="{% url 'case-tab' case.reference key %}">{{ label }}</a>{% endfor %}
+</nav>
+{% if tab == "overview" %}
+<div class="context-grid">
+  <section class="panel"><h2>Operation details</h2>
+    <dl class="case-data">
+      <dt>Paper serial</dt><dd>{{ case.serial|default:"Not recorded" }}</dd>
+      <dt>Operator and entry</dt><dd>{{ case.operator|person_name }} · {{ case.entered|portal_time }}</dd>
+      <dt>Operational officer</dt><dd>{{ case.officer_label }}</dd>
+      <dt>Memo prepared by</dt><dd>{{ case.preparer }}</dd>
+      <dt>Authority reference</dt><dd>{{ case.authority }}</dd>
+      <dt>Recorded grounds</dt><dd>{{ case.grounds }}</dd>
+      <dt>Personal search recorded</dt><dd>{{ case.personal_search|yesno:"Yes,No" }}</dd>
+      {% if case.submitted %}<dt>Submitted</dt><dd>{{ case.submitted|portal_time }}</dd>{% endif %}
+    </dl>
+  </section>
+  <section class="panel"><h2>Next actions</h2>
+    {% if case.submitted %}<p>The operational officer must review the record. Core intake fields are locked. Record later evidence and receipts separately.</p>
+    {% elif missing %}<ul class="steps">{% for task in missing %}<li>{{ task }}</li>{% endfor %}</ul>
+    {% else %}<p>Check the inventory, participants, supporting documents and any notice obligations before submission.</p>{% endif %}
+    {% if case.route == 'paper' %}<p>Retain the signed original. Upload a legible copy as <strong>Signed memo</strong>.</p>{% endif %}
+    {% if editable and not missing %}<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ case.revision }}">
+      <button class="primary" name="action" value="submit" data-confirm="Submit this intake for verification and lock its core fields?">Submit for verification</button></form>{% endif %}
+    {% include "case_guide.html" %}
+  </section>
+</div>
+{% if form %}<details class="panel network-form mt-5" {% if form.errors %}open{% endif %}><summary>Edit draft particulars</summary>{% include "case_form.html" %}</details>{% endif %}
+{% elif tab == 'papers' %}
+<section class="panel"><h2>Prepare review papers</h2>
+  <p class="notice warn">Preparing a PDF does not issue a notice, serve it, record consent or establish an official signature.</p>
+  {% if own %}<p>Each preparation preserves a new copy in Evidence. Use the issued document and actual proof for service records.</p>
+  <form class="links" method="post" action="{% url 'case-print' case.reference %}" data-download>{% csrf_token %}
+    {% for key,label in papers.items %}<button name="kind" value="{{ key }}">{{ label }}</button>{% endfor %}
+  </form>{% endif %}
+  {% include "case_guide.html" %}
+</section>
+{% else %}
+{% if tab == 'records' %}<section class="panel mb-4">{% include "case_guide.html" %}</section>{% endif %}
+{% if form %}
+<details class="panel network-form mb-5" {% if form.errors or editing or not page.paginator.count %}open{% endif %}>
+  <summary>{% if editing %}Edit draft entry{% elif tab == "goods" %}Add inventory line{% elif tab == "files" %}Upload evidence{% elif tab == "people" %}Add participant{% elif tab == "vehicles" %}Add vehicle{% else %}Record an event{% endif %}</summary>
+  {% if tab == 'files' %}<p>Upload JPG, PNG, PDF or MP4 files up to 8 MiB. Select the earlier version to preserve a revision chain. Keep the original paper safe.</p>
+  {% elif tab == 'records' %}<p>Upload the document and separate supporting proof first. Record each action individually. Never infer consent from delivery.</p>
+  {% elif tab == 'people' %}<p>Choose a roster entry or enter the person’s full name. Record each role separately. Witnesses do not need a login.</p>
+  {% elif tab == 'vehicles' %}<p>Record drivers under People first. Vehicle status is independent of cargo.</p>
+  {% elif tab == 'goods' %}<p>Use separate lines for distinct items. Record condition, packaging, marks and measurements. Link supporting images under Evidence.</p>{% endif %}
+  {% include "case_form.html" %}
+</details>
+{% endif %}
+<section class="panel">
+  <h2>{{ page.paginator.count }} {% if tab == "history" %}actions{% elif tab == "files" %}files{% else %}records{% endif %}</h2>
+  {% for row in page %}
+  <article class="shift-entry">
+    {% if tab == "people" %}
+      <h3>{{ row }}</h3><p>{{ row.snapshot }} {{ row.details }}</p>
+    {% elif tab == "vehicles" %}
+      <h3>V{{ row.pk }} · {{ row.registration }} · {{ row.make }}</h3>
+      <p>{{ row.status }} · {{ row.basis }} · {{ row.condition }} · {{ row.location }}</p>
+      <p>Owner · {{ row.owner }} · {{ row.driver|default:"Driver unrecorded" }} · {{ row.carrier }}</p>
+      <p>Engine {{ row.engine|default:"—" }} · Chassis {{ row.chassis|default:"—" }}</p>
+    {% elif tab == "goods" %}
+      {% include "case_item.html" with item=row %}
+    {% elif tab == "files" %}
+      <h3>{{ row }} · {{ row.description }}</h3>
+      <p>{{ row.source }} · {{ row.item|default:"Whole case" }} · {{ row.size }} bytes</p>
+      <p class="meta">Uploaded by {{ row.uploader|person_name }} · {{ row.uploaded|portal_time }}{% if row.captured %} · Captured {{ row.captured|portal_time }}{% endif %}{% if row.previous_id %} · Revises E{{ row.previous_id }}{% endif %}</p>
+      <details><summary>Integrity record</summary><p>SHA-256 · {{ row.digest }}</p><p>Checked on download. A matching digest does not establish authenticity.</p></details>
+      <a href="{% url 'case-download' case.reference row.pk %}">Download E{{ row.pk }}</a>
+    {% elif tab == "records" %}
+      <h3>{{ row.category }} · {{ row.person }}</h3>
+      <p>{{ row.happened|portal_time }} · {{ row.officer }} · {{ row.method }}</p><p>{{ row.notes }}</p>
+      <p>{{ row.party|default:"" }} · <a href="{% url 'case-download' case.reference row.document_id %}">Document E{{ row.document_id }}</a>{% if row.proof_id %} · <a href="{% url 'case-download' case.reference row.proof_id %}">Proof E{{ row.proof_id }}</a>{% endif %}</p>
+      <p class="meta">Entered by {{ row.operator|person_name }} · {{ row.entered|portal_time }}</p>
+    {% else %}<strong>{{ row.action }}</strong><p class="meta">{{ row.actor|person_name }} · {{ row.at|portal_time }}</p>
+    {% endif %}
+    {% if editable %}{% if tab == 'goods' or tab == 'vehicles' or tab == 'people' %}<a href="?edit={{ row.pk }}">Edit entry</a>{% endif %}{% endif %}
+  </article>
+  {% empty %}{% include "empty.html" with message="No entries recorded yet." %}{% endfor %}
+  {% include "pagination.html" with label="Case entries" %}
+</section>
+{% endif %}
+</div>
+{% if tab == "overview" or tab == "papers" %}{% include "planned_workflows.html" %}{% endif %}
+{% endblock %}

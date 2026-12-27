@@ -4,7 +4,7 @@
 <section class="panel" aria-labelledby="login-title">
   <h1 class="text-3xl font-semibold tracking-tight" id="login-title">Sign in</h1>
   {% if request.GET.expired %}<p class="badge warn mt-2" role="alert">Your session ended. Sign in again to continue.</p>{% endif %}
-  <p class="mt-2 text-[var(--muted)]">Use a fictional account only. Never enter government credentials.</p>
+  <p class="mt-2 text-[var(--muted)]">Use your assigned account. Never enter government credentials.</p>
   {% include "page_help.html" %}
   <form class="mt-6 space-y-5" method="post" action="{% url 'login' %}">
     {% csrf_token %}

@@ -23,7 +23,7 @@ test('public readiness and authenticated session lifecycle', async ({ page, requ
 
 async function checkIdentity(page) {
   await expect(page.getByText('Customs Indus', {exact:true})).toBeVisible();
-  await expect(page.locator('body')).toContainText('Independent demonstration');
+  await expect(page.locator('body')).toContainText('Independent training environment');
   await expect(page.locator('#colors, #status, input[type=color]')).toHaveCount(0);
   for (const name of ['FBR', 'Pakistan Customs']) {
     const logo = page.getByRole('img', {name, exact:true});

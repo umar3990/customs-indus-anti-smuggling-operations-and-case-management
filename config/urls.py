@@ -5,6 +5,7 @@ from django.http import HttpResponse
 from django.urls import include, path
 
 from accounts import views
+from accounts.forms import PortalLoginForm
 from organization.dashboard import home
 
 
@@ -19,11 +20,16 @@ def health(request):
 
 urlpatterns = [
     path("", home, name="home"),
-    path("login/", LoginView.as_view(template_name="login.html"), name="login"),
+    path(
+        "login/",
+        LoginView.as_view(template_name="login.html", authentication_form=PortalLoginForm),
+        name="login",
+    ),
     path("logout/", LogoutView.as_view(), name="logout"),
     path("health/", health),
     path("organization/", include("organization.urls")),
     path("shifts/", include("shifts.urls")),
+    path("cases/", include("cases.urls")),
     path("profile/", views.profile, name="profile"),
     path("password/", views.password, name="password"),
     path("admin/password_change/", views.password, name="admin-password"),

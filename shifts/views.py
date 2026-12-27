@@ -197,6 +197,11 @@ def rules(request):
         raise PermissionDenied
     previous = Rule.objects.order_by("-pk").first()
     initial = model_to_dict(previous) if previous else {}
+    from config.presentation import procedure_text
+
+    for field in ("source", "warning", "exceptions"):
+        if field in initial:
+            initial[field] = procedure_text(initial[field])
     initial["effective"] = local_day()
     form = RuleForm(request.POST if request.method == "POST" else None, initial=initial)
     if form.is_valid():

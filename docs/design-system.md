@@ -38,3 +38,9 @@ Review active sections against [USWDS side navigation](https://designsystem.digi
 Use `config.pagination.paginate(request, records)` on an authorized, filtered queryset with stable ordering. Render `{% include "pagination.html" with page=rows label="Records" %}` outside any form. Give every list on the same page a unique `key` and accessible label. Pass validated snapshot boundaries as keyword arguments. Filter submissions start at the first page. Paging preserves query filters and other lists. Changing page size resets only the selected list.
 
 Lists of up to ten records hide the controls. Larger lists show a range and page-size selector. Narrow containers use previous and next links with the current page count. Wide containers add numbered links.
+
+## Operational wording and print
+
+Use natural synthetic names, officer designations and task-specific instructions. Reserve “Draft” for an unfinished record. Keep internal reporting targets separate from legal deadlines. Preserve original identifiers and historical attribution. Use the shared A4 letterhead in `templates/case_paper.html` with both supplied emblems, page count, case reference, version and a non-official training notice on every page. Test short and multi-page records. These layouts await departmental validation.
+
+Keep fixed future examples in the collapsible Future workflows panel. Use text and diagrams with no form, upload, link or signature capture. Retain the limits of each preview when adding working features alongside it.

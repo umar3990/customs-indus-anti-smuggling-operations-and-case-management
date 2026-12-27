@@ -8,7 +8,7 @@ Use the [component registry](component-registry.md) for new screens. [Shared sta
 
 The owner authorized publishing the responsive workspace, shared pagination and S01–S03. Local checks passed with 68 backend and 22 browser tests. No new deployment data, keys or migrations are required. Hosted verification and owner review remain open.
 
-The owner authorized [I15–I20](I15-I20.md) with demonstration defaults. See the [review](increment-reviews.md#i15-i20-r01) and [local walkthrough](I15-I20.md#review-walkthrough). Publication authorized. Functional review remains open. I21–I30 is the next batch for approval. Present the case register criteria and tests, then obtain approval before implementation.
+The owner authorized [I15–I20](I15-I20.md) with demonstration defaults. See the [review](increment-reviews.md#i15-i20-r01) and [local walkthrough](I15-I20.md#review-walkthrough). Publication authorized. Functional review remains open. [I21–I30](I21-I30.md) was authorized and implemented locally. See [review](increment-reviews.md#i21-i30-r01), [storage decision](decisions/0004-case-storage.md) and [deployment checks](render-setup.md#i21i30-case-files). Await review. I31–I37 are next for approval. Preserve marked draft papers as separate versions. Never treat generated paperwork as actual service, official approval or a completed signature.
 
 ## Resume after I12–I14
 
@@ -69,3 +69,34 @@ git ls-remote "$(git remote get-url --push origin)" refs/heads/main
 ```
 
 A GitHub push can trigger deployment. Check CI and Render separately when verifying release status. Hosted access requires a separate invitation and environment configuration. Exchange access through the service owner, never through tracked files.
+
+For the latest intake review, use the [named training profiles](render-setup.md#named-training-profiles). Inspect the newly generated copy in Papers. Stored versions keep their original layout. See [operational wording and print](design-system.md#operational-wording-and-print).
+
+### Test account maintenance
+
+When provisioning, renaming, changing roles or resetting fictional test accounts, update the corresponding owner-only register in ignored `private-testing/` on the owner's workstation. Run `bash private-testing/refresh.sh` from the repository root to refresh local roles and verify saved passwords. Update changed passwords privately and reconcile removed users manually. The live register starts from initial provisioning only. Confirm live changes separately and update that file directly. Never commit, deploy or print either register.
+
+## December review
+
+Start with [reset boundaries](render-setup.md#december-development-reset). The former admin, review and demo logins do not survive this reset. Use the owner-only ignored private-testing registers. The first sign-in requires a new password on each environment. The master key unlocks one initial batch, not ongoing password synchronization. No login is a government identity.
+
+| Username | Scope |
+|---|---|
+| saad.mahmood | Technical administration, organization, access and calendar management. No blanket case clearance. |
+| ahsan.siddiqui | Collector, network, audit, shifts and ordinary case oversight |
+| mariam.saeed | Deputy Collector, Northern Division |
+| hamza.farooq | River Gate station lead, Sub-Inspector |
+| areeba.khalid | River Gate MIS Officer |
+| usman.tariq | River Gate Inspector |
+| nadia.akhtar | Warehouse custodian posting, no receipt workflow yet |
+| naveed.iqbal | Canal Crossing MIS Officer and station lead |
+| salman.asif | Valley Road station lead, Sub-Inspector |
+
+Check Render's commit and health, sign-in redirect, two files RG/DT/0047 and RG/SZ/0018, four stored documents and three reports. Confirm that another deploy retains intervening edits. The synthetic sites are separate from the 25 public references. Verify an Indus reporting and custody order before adding real offices, warehouse or dry port assignments.
+
+### Open workflows
+
+- I31–I37 must validate printed formats and signed returns, implement independent officer verification and locking, scope DC approval to a single proposed change with evidence, before/after, reason and actor history, and cover release, conversion and one timeline. Preserve unaltered versions. No signature or legal service is inferred from a PDF.
+- I38–I44 must link labels and seals, both handover accounts, count, weight, condition, evidence, receipt holds, discrepancy resolution, location and expiry. Demonstrate dispatch of 24 cartons and receipt of 23 without closing the gap.
+- I45–I51 cover parallel INP/FIR and ASO proceedings, evidence, external adjudication, appeals and line-level outcomes. I52–I61 cover lawful disposal exceptions, valuation, auction, payment, release, destruction, allocation and closeout.
+- I62–I66 cover filterable reporting, export controls, Collector overview, sourced guidance, deadlines, alerts and access regression. Verify applicable FBR rules and local instructions before each workflow. I67–I71 are illustrations only. Recheck dependencies before acceptance. No digital signing, code collection, OCR, camera, offline sync or external integration is enabled.

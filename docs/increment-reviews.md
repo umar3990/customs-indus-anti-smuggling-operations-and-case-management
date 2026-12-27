@@ -155,3 +155,40 @@ Owner authorized the six increments and configurable demonstration assumptions. 
 Local schema upgrade and fresh test setup succeeded. Repeating the seed retained 63 station shifts. The one-time fixture covers seven dates and does not renew. Review [deployment details](render-setup.md#i15i20-shift-reporting) before publication.
 
 Verification — make check passed with 74 backend tests, one existing WeasyPrint dependency warning and no migration drift. All 24 Chromium tests passed. The new shift workflow ran at 320 pixels in light mode and 1280 pixels in dark mode, including automated accessibility checks. Render, physical device checks and departmental validation remain open.
+
+## I21-I30-R01
+
+The owner authorized intake and evidence with persistent file handling and documentation of field actions. [Criteria and walkthrough](I21-I30.md) · [Storage decision](decisions/0004-case-storage.md). Implementation ready for local review. Owner acceptance, GitHub publication, hosted verification and department validation remain open.
+
+| Criteria | Local evidence |
+| --- | --- |
+| I21 | Two station drafts, unique identifiers, duplicate serial warning, numeric search and restricted visibility passed. |
+| I22 | Invalid uploads, unrelated access denial, authenticated reads, tamper detection and persistence passed. Two uploaded images and two generated PDFs matched their original digests after stopping Gunicorn, rerunning migrations and starting a new process against the same database. |
+| I23 | Paper submission blocked without a signed memo attachment. Original occurrence, later operator and operational officer retained. Signatures are operator-attested. |
+| I24 | Distinct participant snapshots, optional officer linkage and conditional personal-search witness and signed-list checks passed. |
+| I25 | Separate vehicle, driver and decision reference tested without changing inventory. |
+| I26 | Valid measured inventory and rejection of zero quantity tested. |
+| I27 | Item photo versions, claimant evidence, cross-case denial, review and download history tested. MP4 has structural checks only. |
+| I28 | Direct saved drafts, marked PDFs, separate receipt, refusal, consent proof and late upload tested. |
+| I29 | Direct seizure tested with people, vehicle and goods, no generated detention. |
+| I30 | Midnight event, next-shift boundary, late recording, draft exclusion and comparison to an accepted report tested. |
+
+Local verification passed with 80 backend tests and 26 portal Chromium tests including tests/cases.spec.js. Existing WeasyPrint dependency warning remains. The case walkthrough used 360 px light and 1280 px dark. No physical device, operational legal validation, hosted restart or independent backup restore was performed.
+
+## I21-I30 presentation review
+
+[Acceptance and test scope](tasks.md#presentation-refinement). Local implementation complete, owner review pending. All five A4 paper types rendered with two embedded emblems and the training footer on each page. Inspected a one-page detention memorandum and a four-page inventory. Original stored papers remain unchanged. Templates await departmental validation.
+
+Verified named and legacy sign-in, preserved edited records and repeated hosted-style provisioning on disposable databases. Internal shift guidance remains distinct from statutory deadlines. Backend suite passed 81 tests plus the additional repeat-deploy test. All 26 distinct Chromium checks passed across two runs after an interrupted session. Both themes and mobile and desktop layouts inspected. Four downloads matched their recorded digests after restart. Render verification outstanding.
+
+## I12 Indus directory
+
+[Criteria](tasks.md#i12-indus-directory) verified locally. Four reference tests passed including 25 station entries, two combined references, two office references, scoped access and search. Two repeated local imports wrote zero rows. Chromium passed mobile light and desktop dark, including accessibility and overflow checks. No change to active units. Awaiting owner review and evidence for additional facilities.
+
+## Review release
+
+The owner authorized the one-time development reset without backup, private matched initial credentials, the pending I21–I30 push, and early illustrations of I67–I71. This does not confirm the increments or authorize later operational workflows. [Acceptance](tasks.md#i30-review-reset-and-i67i71-illustrations) and [handoff](handoff.md#december-review).
+
+Local i01 replacement verified nine distinct accounts and initial passwords, two cases, four digest-checked PDFs, three reports and 43 reference entries. 85 backend checks passed including rollback, populated and fresh replacement, access and restart preservation. Browser checks at 360, 768 and 1280 covered the six static diagrams in both themes, without form controls or outbound links. The custody diagram illustrates future I40–I42, separate from the five presentation targets. No operational approval, signature, payment, service or warehouse receipt was fabricated.
+
+All 27 Chromium checks passed in the local release run. Four authenticated downloads retained their recorded digests after server restart. Hosted verification follows deployment.

@@ -1,6 +1,6 @@
 # Planning and delivery register
 
-I01 and I02 confirmed. I03–I05, I06–I11, I12–I14 and I15–I20 authorized. Render automation is separate infrastructure work. See the [master development plan](master-development-plan.md) for scope.
+I01 and I02 confirmed. I03–I05, I06–I11, I12–I14, I15–I20 and I21–I30 authorized. Render automation is separate infrastructure work. See the [master development plan](master-development-plan.md) for scope.
 
 Use the [increment tracker](increments.md) for individual steps, the [traceability index](traceability.md) for dependencies by area and the [review log](increment-reviews.md) for decisions. This table summarizes areas only. Keep partial results visible until every required working step is confirmed. Report preview acceptance separately.
 
@@ -11,17 +11,17 @@ Use the [increment tracker](increments.md) for individual steps, the [traceabili
 | M01 Access | Partial | T13 | [I01 confirmed](increment-reviews.md#i01-confirmation). [I02 confirmed](increment-reviews.md#i02-confirmation). [I03–I05 review](increment-reviews.md#i03-i05-r01) pending. |
 | M02 Headquarters | Partial | T07, T14 | [I15–I20](increment-reviews.md#i15-i20-r01) review pending |
 | M03 Directory | Partial | T01, T14 and reassignment | [I06–I11](increment-reviews.md#i06-i11-r01) and [I12–I14](increment-reviews.md#i12-i14-r01) reviews pending |
-| M04 Registration | Planned | T01–T05 | Pending |
-| M05 Goods and evidence | Planned | T02, T07, T13 | Pending |
-| M06 Documents and acknowledgement | Planned | T01, T02, preview checks | Pending |
-| M07 Accountability | Planned | T06, T13 | Pending |
+| M04 Registration | Partial | T01–T05 | [I21–I30](increment-reviews.md#i21-i30-r01) review pending |
+| M05 Goods and evidence | Partial | T02, T07, T13 | [I21–I30](increment-reviews.md#i21-i30-r01) review pending |
+| M06 Documents and acknowledgement | Partial | T01, T02, preview checks | [I21–I30](increment-reviews.md#i21-i30-r01) review pending |
+| M07 Accountability | Partial | T06, T13 | [I21–I30](increment-reviews.md#i21-i30-r01) review pending |
 | M08 Custody | Planned | T07, T10 | Pending |
 | M09 Investigation | Planned | T08 | Pending |
 | M10 Adjudication | Planned | T09 | Pending |
 | M11 Release | Planned | T03, T15 | Pending |
 | M12 Auction | Planned | T10, T11 | Pending |
 | M13 Disposal | Planned | T12 | Pending |
-| M14 Reporting | Partial | T14, T15 | [I15–I20](increment-reviews.md#i15-i20-r01) review pending |
+| M14 Reporting | Partial | T14, T15 | [I15–I20](increment-reviews.md#i15-i20-r01) and [I30](I21-I30.md) review pending |
 | M15 Guidance | Partial | T06, T07, T10 | [I15–I20](increment-reviews.md#i15-i20-r01) review pending |
 | Integration boundary | Planned | No external side effects | Pending |
 
@@ -79,3 +79,27 @@ Requirement — Reuse portal interactions, list controls and display formats bef
 | S03 | Local dates, exact amounts, status labels and safe error pages use common presentation. | Check decimal precision, date rollover, 403/404/500 and existing expired sessions. |
 
 Run backend and browser regression checks in both themes. Owner review pending.
+
+## Presentation refinement
+
+Requirement — Use both institutional emblems on PDF papers, professional portal language and natural synthetic profiles without disrupting recorded evidence.
+
+Acceptance — Five paper types use a shared A4 masthead, clear document and case references, page numbering and a visible non-official footer. Seed updates preserve custom edits and historical files. Named and previous logins reach the same user. Guidance distinguishes local reporting targets from statutory deadlines.
+
+Tests — Render and inspect short and multi-page PDFs, check embedded emblems and footers, verify repeatable fresh and existing-directory refresh, exercise login compatibility and run portal regressions.
+
+## I12 Indus directory
+
+Requirement — Expose official Indus station and office references in Organization, separate from training activity.
+
+Acceptance — Collectorate-wide users can search 25 published entries, identify two combined entries and find Custom House Multan and General Branch with source links. No unverified custody site or duplicate is introduced.
+
+Tests — Stage twice, verify counts, scope, source links, search and unchanged operational units. Inspect mobile and desktop in both themes.
+
+## I30 review reset and I67–I71 illustrations
+
+Requirement — Owner approved replacing local i01 and the named Render development data once without backup. Use one private set of initial credentials, realistic synthetic records and non-interactive previews.
+
+Acceptance — Seed named accounts with distinct access, linked officers, references, shifts, intake, evidence and reports. A failed reset preserves the previous state. A repeat startup preserves edits. Never target production. Each preview explains its limits without sending input or changing a case.
+
+Tests — Exercise empty, populated, wrong target, failed and repeated runs. Check account passwords locally and inspect responsive previews. Verify GitHub and report Render status separately.

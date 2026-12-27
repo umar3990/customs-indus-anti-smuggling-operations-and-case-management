@@ -1,6 +1,6 @@
 # Incremental development tracker
 
-**I01 and I02 confirmed. I03–I05 ready for review.** See [master plan v2](master-development-plan.md). I06–I11 and I12–I14 ready for review. I15–I20 authorized together and awaiting review. I21 is not authorized. The existing generic starter is the prerequisite. IDs are stable. Never renumber them when work changes.
+**I01 and I02 confirmed. I03–I05 ready for review.** See [master plan v2](master-development-plan.md). I06–I11 and I12–I14 ready for review. I15–I20 authorized together and awaiting review. I21–I30 authorized together for intake and evidence. I31 remains planned. The existing generic starter is the prerequisite. IDs are stable. Never renumber them when work changes.
 
 **I05a** · [Demo data provisioning](I05a.md) is a child of I05, ready for review. No change to parent counts.
 
@@ -93,16 +93,16 @@ Each checkpoint is a convenient end-to-end review, not a separate release or tim
 
 | ID | Deliverable | Needs | Blueprint §27 | Scenario | Confirm by observing | Status | Evidence / decision |
 |---|---|---|---|---|---|---|---|
-| <a id="I21"></a>I21 | Case register | [I04](#I04) [I11](#I11) | 7 | T01, T05 | Create drafts at two stations with distinct internal IDs. Keep paper serials separate. Flag a repeated reference at the same station. | Planned | — |
-| <a id="I22"></a>I22 | Protected attachments | [I21](#I21) | 13 | T01, T13 | Upload a sample PDF and image, reject invalid files and block retrieval by an unrelated account. Record access. | Planned | — |
-| <a id="I23"></a>I23 | Paper detention entry | [I21](#I21) [I22](#I22) | 8, 12 | T01 | Attach a signed synthetic scan. Record occurrence, later MIS entry, officer and memo preparer separately. Require the scan on this path. | Planned | — |
-| <a id="I24"></a>I24 | Case team and claimants | [I23](#I23) | 12 | T01, T02 | Link owner, claimant, beneficiary, supporting team and example witnesses. Changing a posting leaves historical participation intact. | Planned | — |
-| <a id="I25"></a>I25 | Vehicle and transport | [I21](#I21) | 31 | T05, T12 | Record carrier, driver, transport staff and independently tracked vehicle. A vehicle decision does not alter its cargo. | Planned | — |
-| <a id="I26"></a>I26 | Item inventory | [I14](#I14) [I21](#I21) | 11 | T02, T15 | Save multiple lines, category-specific attributes, quantities, units, weights, condition, quality and expiry. Reject invalid quantities. | Planned | — |
-| <a id="I27"></a>I27 | Evidence history | [I22](#I22) [I26](#I26) | 13 | T03, T07 | Link photos, video, owner submissions and review results to an item. New versions preserve the original and integrity metadata. | Planned | — |
-| <a id="I28"></a>I28 | Direct field entry | [I24](#I24) [I26](#I26) | 8 | T02 | Save and reopen an officer's tablet draft. Submit directly without inventing an MIS operator. Preserve a later signed copy. | Planned | — |
-| <a id="I29"></a>I29 | Direct seizure | [I25](#I25) [I26](#I26) | 9 | T05 | Record a direct seizure with goods, participants and a vehicle. No preceding detention is generated. | Planned | — |
-| <a id="I30"></a>I30 | Reconcile shift totals | [I16](#I16) [I23](#I23) [I29](#I29) | 7, 34 | T01, T04, T14 | Compare entered and reported counts. A late paper entry appears in the correct event shift and retains entry time. Do not add overlapping totals. | Planned | — |
+| <a id="I21"></a>I21 | Case register | [I04](#I04) [I11](#I11) | 7 | T01, T05 | Create drafts at two stations with distinct internal IDs. Keep paper serials separate. Flag a repeated reference at the same station. | Ready for review | [Batch review](increment-reviews.md#i21-i30-r01) |
+| <a id="I22"></a>I22 | Protected attachments | [I21](#I21) | 13 | T01, T13 | Upload a sample PDF and image, reject invalid files and block retrieval by an unrelated account. Record access. | Ready for review | [Batch review](increment-reviews.md#i21-i30-r01) |
+| <a id="I23"></a>I23 | Paper detention entry | [I21](#I21) [I22](#I22) | 8, 12 | T01 | Attach a signed synthetic scan. Record occurrence, later MIS entry, officer and memo preparer separately. Require the scan on this path. | Ready for review | [Batch review](increment-reviews.md#i21-i30-r01) |
+| <a id="I24"></a>I24 | Case team and claimants | [I23](#I23) | 12 | T01, T02 | Link owner, claimant, beneficiary, supporting team and example witnesses. Changing a posting leaves historical participation intact. | Ready for review | [Batch review](increment-reviews.md#i21-i30-r01) |
+| <a id="I25"></a>I25 | Vehicle and transport | [I21](#I21) | 31 | T05, T12 | Record carrier, driver, transport staff and independently tracked vehicle. A vehicle decision does not alter its cargo. | Ready for review | [Batch review](increment-reviews.md#i21-i30-r01) |
+| <a id="I26"></a>I26 | Item inventory | [I14](#I14) [I21](#I21) | 11 | T02, T15 | Save multiple lines, category-specific attributes, quantities, units, weights, condition, quality and expiry. Reject invalid quantities. | Ready for review | [Batch review](increment-reviews.md#i21-i30-r01) |
+| <a id="I27"></a>I27 | Evidence history | [I22](#I22) [I26](#I26) | 13 | T03, T07 | Link photos, video, owner submissions and review results to an item. New versions preserve the original and integrity metadata. | Ready for review | [Batch review](increment-reviews.md#i21-i30-r01) |
+| <a id="I28"></a>I28 | Direct field entry | [I24](#I24) [I26](#I26) | 8 | T02 | Save and reopen an officer's tablet draft. Submit directly without inventing an MIS operator. Preserve a later signed copy. | Ready for review | [Batch review](increment-reviews.md#i21-i30-r01) |
+| <a id="I29"></a>I29 | Direct seizure | [I25](#I25) [I26](#I26) | 9 | T05 | Record a direct seizure with goods, participants and a vehicle. No preceding detention is generated. | Ready for review | [Batch review](increment-reviews.md#i21-i30-r01) |
+| <a id="I30"></a>I30 | Reconcile shift totals | [I16](#I16) [I23](#I23) [I29](#I29) | 7, 34 | T01, T04, T14 | Compare entered and reported counts. A late paper entry appears in the correct event shift and retains entry time. Do not add overlapping totals. | Ready for review | [Batch review](increment-reviews.md#i21-i30-r01) |
 
 ## 5. Verification and controlled outcomes
 
@@ -169,11 +169,11 @@ Each checkpoint is a convenient end-to-end review, not a separate release or tim
 
 | ID | Deliverable | Needs | Blueprint §27 | Scenario | Confirm by observing | Status | Evidence / decision |
 |---|---|---|---|---|---|---|---|
-| <a id="I67"></a>I67 | Preview · OCR | [I23](#I23) | 10 | T01 | Illustrate scan, suggested values, review and correction. A fixed example cannot certify or silently populate an official record. | Planned | — |
-| <a id="I68"></a>I68 | Preview · acknowledgements | [I32](#I32) | 16, 37 | T02 | Illustrate drawn and personal-code paths separately. Explain future certified signing. Capture no actual signature or code. | Planned | — |
-| <a id="I69"></a>I69 | Preview · control room | [I17](#I17) | 35, 36 | T14 | Label illustrative intelligence indicators and CCTV placeholders. Do not imply connected cameras or verified predictions. | Planned | — |
-| <a id="I70"></a>I70 | Future · offline client | [I23](#I23) | 38 | T01 | Show working paper fallback separately from planned synchronization, duplicate review and conflict handling. | Planned | — |
-| <a id="I71"></a>I71 | Future · external services | [I56](#I56) | 39 | T11, T15 | Explain departmental identity, data exchange, messaging, banking and online bidding boundaries. No request leaves the demo. | Planned | — |
+| <a id="I67"></a>I67 | Preview · OCR | [I23](#I23) | 10 | T01 | Illustrate scan, suggested values, review and correction. A fixed example cannot certify or silently populate an official record. | Illustration for review | [Boundaries](increment-reviews.md#review-release) |
+| <a id="I68"></a>I68 | Preview · acknowledgements | [I32](#I32) | 16, 37 | T02 | Illustrate drawn and personal-code paths separately. Explain future certified signing. Capture no actual signature or code. | Illustration for review | [Boundaries](increment-reviews.md#review-release) |
+| <a id="I69"></a>I69 | Preview · control room | [I17](#I17) | 35, 36 | T14 | Label illustrative intelligence indicators and CCTV placeholders. Do not imply connected cameras or verified predictions. | Illustration for review | [Boundaries](increment-reviews.md#review-release) |
+| <a id="I70"></a>I70 | Future · offline client | [I23](#I23) | 38 | T01 | Show working paper fallback separately from planned synchronization, duplicate review and conflict handling. | Illustration for review | [Boundaries](increment-reviews.md#review-release) |
+| <a id="I71"></a>I71 | Future · external services | [I56](#I56) | 39 | T11, T15 | Explain departmental identity, data exchange, messaging, banking and online bidding boundaries. No request leaves the demo. | Illustration for review | [Boundaries](increment-reviews.md#review-release) |
 
 ## 11. Presentation readiness
 

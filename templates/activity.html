@@ -13,7 +13,7 @@
             {% for key,value in event.changes.items %}<p class="text-sm">{{ key|capfirst }} —
               {% if key == "accounts" %}{{ value|join:", "|default:"No new accounts" }}
               {% elif key == "fields" %}{{ value|join:", "|default:"No fields changed" }}
-              {% elif value.name %}{{ value.name }} · Directory {{ value.directory_read|yesno:"allowed,denied" }} · Log {{ value.audit_read|yesno:"allowed,denied" }} · Organization view {{ value.network_read|yesno:"yes,no" }} · Manage {{ value.network_manage|yesno:"yes,no" }}{% if value.shift_read != None %} · Monitor shifts {{ value.shift_read|yesno:"yes,no" }} · Manage shifts {{ value.shift_manage|yesno:"yes,no" }} · Coordinate alerts {{ value.shift_coordinate|yesno:"yes,no" }} · File reports {{ value.shift_submit|yesno:"yes,no" }}{% endif %}
+              {% elif value.name %}{{ value.name }}{% if value.case_read != None %} · Cases {{ value.case_read|yesno:"yes,no" }} · Restricted {{ value.case_restricted|yesno:"yes,no" }}{% endif %} · Directory {{ value.directory_read|yesno:"allowed,denied" }} · Log {{ value.audit_read|yesno:"allowed,denied" }} · Organization view {{ value.network_read|yesno:"yes,no" }} · Manage {{ value.network_manage|yesno:"yes,no" }}{% if value.shift_read != None %} · Monitor shifts {{ value.shift_read|yesno:"yes,no" }} · Manage shifts {{ value.shift_manage|yesno:"yes,no" }} · Coordinate alerts {{ value.shift_coordinate|yesno:"yes,no" }} · File reports {{ value.shift_submit|yesno:"yes,no" }}{% endif %}
               {% elif value %}{{ value.office|default:"Unassigned" }} · Role IDs {{ value.roles|join:", "|default:"None" }}
               {% else %}None{% endif %}</p>{% endfor %}
           </details>{% endif %}
