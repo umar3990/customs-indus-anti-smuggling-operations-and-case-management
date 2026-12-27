@@ -10,15 +10,15 @@ Use this index to find the [increment rows](increments.md) needed to review a [m
 | 2 | Roles and Permissions | M01 Access | [I03](increments.md#I03) · [I05](increments.md#I05) · [I11](increments.md#I11) · [I66](increments.md#I66) |
 | 3 | Organization and Station Management | M03 Directory | [I06](increments.md#I06) · [I07](increments.md#I07) · [I12](increments.md#I12) · [I13](increments.md#I13) · [I14](increments.md#I14) · [I15](increments.md#I15) |
 | 4 | Employee Directory and Assignment | M03 Directory | [I09](increments.md#I09) · [I10](increments.md#I10) · [I11](increments.md#I11) |
-| 5 | Headquarters Dashboard | M02 Headquarters | [I17](increments.md#I17) · [I64](increments.md#I64) · [I72](increments.md#I72) |
-| 6 | Control Room | M02 Headquarters | [I17](increments.md#I17) · [I20](increments.md#I20) · [I42](increments.md#I42) · [I64](increments.md#I64) · [I74](increments.md#I74) |
+| 5 | Headquarters Dashboard | M02 Headquarters | [I17](increments.md#I17) · [I64](increments.md#I64) · [I72](increments.md#I72) · [I75](increments.md#I75) |
+| 6 | Control Room | M02 Headquarters | [I17](increments.md#I17) · [I20](increments.md#I20) · [I42](increments.md#I42) · [I64](increments.md#I64) · [I74](increments.md#I74) · [I75](increments.md#I75) |
 | 7 | Case Management | M04 Registration | [I21](increments.md#I21) · [I30](increments.md#I30) · [I37](increments.md#I37) · [I61](increments.md#I61) · [I72](increments.md#I72) |
 | 8 | Detention Registration | M04 Registration | [I23](increments.md#I23) · [I28](increments.md#I28) · [I36](increments.md#I36) |
 | 9 | Seizure Registration | M04 Registration | [I29](increments.md#I29) · [I36](increments.md#I36) |
 | 10 | OCR and Document Extraction | M04 Registration | [I67](increments.md#I67) |
 | 11 | Goods and Package Inventory | M05 Goods and evidence | [I14](increments.md#I14) · [I26](increments.md#I26) · [I38](increments.md#I38) |
 | 12 | Officer and Participant Records | M04 Registration | [I23](increments.md#I23) · [I24](increments.md#I24) |
-| 13 | Evidence Management | M05 Goods and evidence | [I22](increments.md#I22) · [I27](increments.md#I27) · [I73](increments.md#I73) |
+| 13 | Evidence Management | M05 Goods and evidence | [I22](increments.md#I22) · [I27](increments.md#I27) · [I73](increments.md#I73) · [I75](increments.md#I75) |
 | 14 | Seal Register | M05 Goods and evidence | [I39](increments.md#I39) |
 | 15 | PDF and Document Generation | M06 Documents and acknowledgement | [I31](increments.md#I31) · [I38](increments.md#I38) · [I57](increments.md#I57) · [I63](increments.md#I63) |
 | 16 | Signature and Acknowledgement | M06 Documents and acknowledgement | [I32](increments.md#I32) · [I68](increments.md#I68) |
@@ -56,12 +56,12 @@ Use this index to find the [increment rows](increments.md) needed to review a [m
 | T04 | Detention progresses to seizure | [I30](increments.md#I30) · [I36](increments.md#I36) |
 | T05 | Direct seizure | [I21](increments.md#I21) · [I25](increments.md#I25) · [I29](increments.md#I29) |
 | T06 | DC correction | [I04](increments.md#I04) · [I33](increments.md#I33) · [I34](increments.md#I34) · [I37](increments.md#I37) |
-| T07 | Dispatch 24, receive 23 | [I08](increments.md#I08) · [I11](increments.md#I11) · [I27](increments.md#I27) · [I38](increments.md#I38) · [I39](increments.md#I39) · [I40](increments.md#I40) · [I41](increments.md#I41) · [I42](increments.md#I42) · [I43](increments.md#I43) · [I64](increments.md#I64) · [I74](increments.md#I74) |
+| T07 | Dispatch 24, receive 23 | [I08](increments.md#I08) · [I11](increments.md#I11) · [I27](increments.md#I27) · [I38](increments.md#I38) · [I39](increments.md#I39) · [I40](increments.md#I40) · [I41](increments.md#I41) · [I42](increments.md#I42) · [I43](increments.md#I43) · [I64](increments.md#I64) · [I74](increments.md#I74) · [I75](increments.md#I75) |
 | T08 | Multiple FIRs | [I45](increments.md#I45) · [I46](increments.md#I46) |
 | T09 | Adjudication and appeal | [I47](increments.md#I47) · [I48](increments.md#I48) · [I49](increments.md#I49) · [I50](increments.md#I50) · [I53](increments.md#I53) · [I65](increments.md#I65) |
 | T10 | Expiring goods | [I18](increments.md#I18) · [I19](increments.md#I19) · [I44](increments.md#I44) · [I52](increments.md#I52) · [I65](increments.md#I65) |
 | T11 | Auction and handover | [I53](increments.md#I53) · [I54](increments.md#I54) · [I55](increments.md#I55) · [I56](increments.md#I56) · [I57](increments.md#I57) · [I58](increments.md#I58) · [I71](increments.md#I71) |
 | T12 | Destruction or vehicle disposition | [I25](increments.md#I25) · [I59](increments.md#I59) · [I60](increments.md#I60) |
-| T13 | Restricted record | [I01](increments.md#I01) · [I02](increments.md#I02) · [I03](increments.md#I03) · [I04](increments.md#I04) · [I05](increments.md#I05) · [I11](increments.md#I11) · [I22](increments.md#I22) · [I63](increments.md#I63) · [I66](increments.md#I66) · [I73](increments.md#I73) |
-| T14 | Shift monitoring | [I06](increments.md#I06) · [I07](increments.md#I07) · [I12](increments.md#I12) · [I13](increments.md#I13) · [I15](increments.md#I15) · [I16](increments.md#I16) · [I17](increments.md#I17) · [I18](increments.md#I18) · [I20](increments.md#I20) · [I30](increments.md#I30) · [I62](increments.md#I62) · [I63](increments.md#I63) · [I64](increments.md#I64) · [I69](increments.md#I69) · [I72](increments.md#I72) · [I74](increments.md#I74) |
-| T15 | Complete case history | [I26](increments.md#I26) · [I37](increments.md#I37) · [I43](increments.md#I43) · [I50](increments.md#I50) · [I51](increments.md#I51) · [I61](increments.md#I61) · [I62](increments.md#I62) · [I65](increments.md#I65) · [I71](increments.md#I71) · [I72](increments.md#I72) · [I74](increments.md#I74) |
+| T13 | Restricted record | [I01](increments.md#I01) · [I02](increments.md#I02) · [I03](increments.md#I03) · [I04](increments.md#I04) · [I05](increments.md#I05) · [I11](increments.md#I11) · [I22](increments.md#I22) · [I63](increments.md#I63) · [I66](increments.md#I66) · [I73](increments.md#I73) · [I75](increments.md#I75) |
+| T14 | Shift monitoring | [I06](increments.md#I06) · [I07](increments.md#I07) · [I12](increments.md#I12) · [I13](increments.md#I13) · [I15](increments.md#I15) · [I16](increments.md#I16) · [I17](increments.md#I17) · [I18](increments.md#I18) · [I20](increments.md#I20) · [I30](increments.md#I30) · [I62](increments.md#I62) · [I63](increments.md#I63) · [I64](increments.md#I64) · [I69](increments.md#I69) · [I72](increments.md#I72) · [I74](increments.md#I74) · [I75](increments.md#I75) |
+| T15 | Complete case history | [I26](increments.md#I26) · [I37](increments.md#I37) · [I43](increments.md#I43) · [I50](increments.md#I50) · [I51](increments.md#I51) · [I61](increments.md#I61) · [I62](increments.md#I62) · [I65](increments.md#I65) · [I71](increments.md#I71) · [I72](increments.md#I72) · [I74](increments.md#I74) · [I75](increments.md#I75) |

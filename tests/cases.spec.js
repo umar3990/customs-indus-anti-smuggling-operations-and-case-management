@@ -8,7 +8,9 @@ async function inspect(page, info, name) {
   const violations = await page.evaluate(async () =>
     (await axe.run(document)).violations.map(v => [v.id, v.nodes.map(n => n.target)]));
   expect(violations, name).toEqual([]);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+  const overflow = await page.evaluate(() => ({width:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,items:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,cls:typeof e.className==='string'?e.className:'',text:(e.innerText||'').slice(0,60),left:Math.round(e.getBoundingClientRect().left),right:Math.round(e.getBoundingClientRect().right),scroll:e.scrollWidth,client:e.clientWidth})).filter(e=>e.right>innerWidth+1&&e.client>0).sort((a,b)=>b.right-a.right).slice(0,10)}));
+  if (overflow.document>overflow.width) console.log(name,JSON.stringify(overflow));
+  expect(overflow.document <= overflow.width).toBeTruthy();
   await page.screenshot({path:info.outputPath(name + '.png'),fullPage:true});
 }
 
@@ -75,3 +77,34 @@ for (const [width,mode] of [[360,'light'],[1280,'dark']]) {
     await expect(page.getByText('Awaiting officer verification',{exact:true})).toBeVisible();
   });
 }
+
+for (const [width,mode] of [[360,'light'],[1280,'dark']]) {
+  test('Collector dashboard '+mode, async ({page},info) => {
+    test.setTimeout(60000);
+    await page.setViewportSize({width,height:880});
+    await page.emulateMedia({colorScheme:mode});
+    await login(page,'trial.collector',process.env.CASE_TEST_PASSWORD);
+    await navigate(page,'Collector dashboard');
+    await inspect(page,info,'command');
+    await expect(page.getByRole('heading',{name:'Collector dashboard'})).toBeVisible();
+    await expect(page.getByText('Schematic · ranked by visible cases, not geographic position')).toBeVisible();
+    await page.getByRole('link',{name:/Control Room/}).click();
+    await expect(page.getByRole('heading',{name:'Control Room'})).toBeVisible();
+    await page.getByRole('link',{name:'Collector',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'Collector dashboard'})).toBeVisible();
+    await page.getByLabel('Stage').selectOption('all');
+    await page.getByRole('button',{name:'Apply filters'}).click();
+    await expect(page.getByText('Navy blue cotton twill')).toBeVisible();
+    await page.locator('.river-stop').filter({hasText:'River Gate'}).click();
+    await expect(page).toHaveURL(/station=\d+/);
+    const downloaded=page.waitForEvent('download');
+    await page.getByRole('link',{name:'Download PDF'}).click();
+    expect((await downloaded).suggestedFilename()).toBe('indus-station-report.pdf');
+  });
+}
+
+test('Control Room role access is separate', async ({page}) => {
+  await login(page,'trial.field',process.env.CASE_TEST_PASSWORD);
+  await page.goto(home+'cases/command/?view=control');
+  await expect(page.getByText('Error 403',{exact:true})).toBeVisible();
+});

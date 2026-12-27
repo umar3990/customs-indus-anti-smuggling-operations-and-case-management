@@ -92,6 +92,13 @@ def packet(case, kind, user):
             files=case.files.exclude(kind="draft").defer("content").order_by("pk"),
         ),
     )
+    data = branded_pdf(html)
+    store(file, data, "application/pdf", user)
+    log(case, user, f"Prepared {kind} E{file.pk} v{file.version}")
+    return file
+
+
+def branded_pdf(html):
     images = {
         f"indus:{name}": Path(finders.find(name + ".png")).read_bytes()
         for name in ("customs", "fbr")
@@ -100,7 +107,4 @@ def packet(case, kind, user):
     def local_emblem(url):
         return URLFetcherResponse(url, images[url], {"Content-Type": "image/png"})
 
-    data = HTML(string=html, url_fetcher=local_emblem).write_pdf(dpi=220)
-    store(file, data, "application/pdf", user)
-    log(case, user, f"Prepared {kind} E{file.pk} v{file.version}")
-    return file
+    return HTML(string=html, url_fetcher=local_emblem).write_pdf(dpi=220)

@@ -6,9 +6,11 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import transaction
 
+from accounts.models import AccessState, Role
 from cases.demo import seed
 from organization.models import Officer
-from organization.presentation import refresh
+from organization.presentation import prepare_file, refresh
+from shifts.demo import seed as seed_shifts
 
 
 @transaction.atomic
@@ -23,6 +25,16 @@ def setup():
     officer.account = user
     officer.save(update_fields=["account"])
     refresh(local=True)
+    seed_shifts(local=True)
+    officer.refresh_from_db()
+    prepare_file(officer)
+    collector = get_user_model().objects.create_user(
+        "trial.collector", password=os.environ["CASE_TEST_PASSWORD"]
+    )
+    role = Role.objects.create(
+        name="Collector oversight", network_read=True, case_read=True, shift_read=True
+    )
+    AccessState.objects.get_or_create(user=collector)[0].roles.add(role)
 
 
 setup()

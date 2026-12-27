@@ -16,6 +16,8 @@ GROUPS = (
         "Workspace",
         (
             Section("Home", "home"),
+            Section("Collector dashboard", "command", (), "command_view"),
+            Section("Control Room", "command", (), "control_view"),
             Section(
                 "Case register",
                 "cases",

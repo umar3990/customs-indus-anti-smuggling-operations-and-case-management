@@ -73,6 +73,7 @@ class RoleForm(forms.ModelForm):
             "network_read",
             "network_manage",
             "case_read",
+            "control_read",
             "case_restricted",
             "shift_read",
             "shift_coordinate",

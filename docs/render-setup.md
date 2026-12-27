@@ -55,6 +55,10 @@ Pull requests automatically run the full suite. At each review milestone use **G
 
 The full suite runs `make check`, builds the image, verifies startup fails with an unreachable database, then starts against disposable PostgreSQL, checks migrations and readiness, creates a synthetic user, restarts and tests sign-in.
 
+### I75 Collector and Control Room reporting
+
+I75 adds accounts migration `0009_role_control_read` and cases migration `0003_vehicle_value`. Fresh and populated databases receive additive schema updates at normal startup. No seed rows, operator-only accounts, new credentials, master key or private provisioning are required. Collector dashboard access is derived from existing network, case and shift grants; the optional Control Room grant is managed in Roles and permissions. Do not reset or copy a local database. Confirm the deployed commit and `/health/` separately; publication alone does not verify hosted access or data.
+
 Each start applies pending committed migrations. Include future Django apps and migration files in both the Docker build context and image. Keep schema changes compatible with the previous release during rollout. Code rollback does not reverse migrations. Back up before destructive changes. Keep one web instance while migrations run on startup.
 
 Use synthetic data only. Free web storage is ephemeral. The current free database expires **25 January 2027**. Upgrade before expiry for continuity and update the Blueprint plan to match any approved paid plan.

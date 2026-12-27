@@ -279,3 +279,93 @@ def test_pdfs_and_access_history(group):
     assert Event.objects.filter(denied=True, action="Case resource unavailable").exists()
     assert field.post(url(case, "papers/prepare/"), {"kind": "grounds"}).status_code == 302
     assert case.files.count() == 1
+
+
+def collector(django_user_model):
+    from accounts.models import AccessState
+
+    user = django_user_model.objects.create_user("review.collector")
+    role = Role.objects.create(name="Oversight", network_read=True, case_read=True, shift_read=True)
+    AccessState.objects.get_or_create(user=user)[0].roles.add(role)
+    client = Client()
+    client.force_login(user)
+    return client, role
+
+
+def test_command_values_and_scope(group, django_user_model):
+    from cases.models import Vehicle
+
+    client, role = collector(django_user_model)
+    path = "/cases/command/"
+    source = group["003"]
+    case = create(source, route="field")
+    for value in ("1200.25", "99.75"):
+        assert add(source, case, "goods/", **item(value=value)).status_code == 302
+    for number, (status, value) in enumerate(
+        [("Recorded only", 5000), ("Seized", 400), ("Detained", 700), ("Seized", None)]
+    ):
+        Vehicle.objects.create(case=case, status=status, value=value, registration=f"RG-{number}")
+    Case.objects.filter(pk=case.pk).update(submitted=timezone.now())
+    hidden = create(source, serial="hidden")
+    Case.objects.filter(pk=hidden.pk).update(restricted=True, submitted=timezone.now())
+    create(source, serial="pending")
+    result = client.get(path)
+    assert result.status_code == 200
+    data = result.context
+    total = data["total"]
+    assert (
+        total.count == 1 and total.goods == 1300 and total.transport == 1100 and total.total == 2400
+    )
+    assert total.amounts["Seized"] == 400 and total.missing == 1
+    assert len(data["categories"]) == 1 and data["categories"][0][2] == 1
+    assert data["stages"]["submitted"] == 1 and data["stages"]["draft"] == 1
+    assert client.get(path, {"stage": "all"}).context["total"].count == 2
+    assert not client.get(path, {"kind": "seizure"}).context["total"].count
+    csv = client.get(path, {"export": "csv"}).content
+    assert (
+        csv.startswith(b"\xef\xbb\xbf")
+        and b"1300.00" in csv
+        and b"700.00" in csv
+        and b"400.00" in csv
+        and hidden.code.encode() not in csv
+    )
+    assert client.get(path, {"export": "pdf"}).content.startswith(b"%PDF")
+    assert source.get(path).status_code == 403
+    role.shift_read = False
+    role.save()
+    for mode in ("", "pdf", "csv"):
+        assert client.get(path, {"export": mode}).status_code == 403
+
+
+def test_command_duty_and_filters(group, django_user_model):
+    from datetime import date
+
+    from cases.command import period, safe
+
+    client, _ = collector(django_user_model)
+    path = "/cases/command/"
+    case = create(group["003"])
+    shift = Shift.objects.get(
+        station=case.station, day=local_day() - timedelta(days=1), name="Night"
+    )
+    Case.objects.filter(pk=case.pk).update(
+        occurred=shift.end - timedelta(minutes=1), submitted=timezone.now()
+    )
+    Report.objects.create(shift=shift, author=case.operator, version=1, zero=True)
+    params = {"period": "yesterday", "shift": "Night", "station": case.station_id}
+    output = client.get(path, params).context
+    assert output["total"].count == output["differences"] == 1
+    assert client.get(path, params | {"kind": "detention"}).context["differences"] == 0
+    Case.objects.filter(pk=case.pk).update(occurred=shift.end)
+    assert client.get(path, params).context["zeros"] == 1
+    assert client.get(path, {"period": "today", "shift": "Morning"}).context["total"].count == 1
+    assert (
+        client.get(
+            path, {"period": "custom", "first": "2026-01-05", "last": "2026-01-01"}
+        ).status_code
+        == 400
+    )
+    assert client.get(path, {"station": "abc"}).status_code == 400
+    assert period("fy", date(2026, 6, 30))[0] == date(2025, 7, 1)
+    assert period("quarter", date(2026, 8, 12))[0] == date(2026, 7, 1)
+    assert safe("  =SUM(A1)").startswith("'")

@@ -134,6 +134,7 @@ class Transport(forms.ModelForm):
             "location",
             "status",
             "basis",
+            "value",
         )
 
     def __init__(self, *args, case, **kwargs):

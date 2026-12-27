@@ -103,3 +103,13 @@ Requirement — Owner approved replacing local i01 and the named Render developm
 Acceptance — Seed named accounts with distinct access, linked officers, references, shifts, intake, evidence and reports. A failed reset preserves the previous state. A repeat startup preserves edits. Never target production. Each preview explains its limits without sending input or changing a case.
 
 Tests — Exercise empty, populated, wrong target, failed and repeated runs. Check account passwords locally and inspect responsive previews. Verify GitHub and report Render status separately.
+
+## I62–I64 · Collector and Control Room reporting
+
+Requirement — Give Collector headquarters a day-to-day station comparison with one accessible station-and-shift report, value separation, useful time filters, navigation and low-activity cautions. Let users with an explicit Control Room view role switch to operational exceptions.
+
+Acceptance — Collector dashboard reads submitted intake and reports only. Show pending drafts separately. Group duty dates by shift start, include late and unscheduled submissions, separate goods and conveyed vehicles and label missing estimates. Compare all submitted case counts to station returns. Filters in PKT cover yesterday, seven days, week, month, calendar quarter/year, July–June financial year and custom range. Station/category drill-down, linked case list, CSV and branded PDF share access scope. A schematic river flow heat view is labelled as non-geographic. Low counts are not labelled as success or avoidance.
+
+Tests — Exercise permissions and redaction, boundary and fiscal dates, missing reports, confirmed zero, conflicts, drafts, repeated item and vehicle values, filtered comparison, restricted cases, exports, unsafe CSV values, interactive marker, pagination, desktop/mobile and both themes. Distinguish draft values and unscheduled cases. Keep later lifecycle reports under their existing increments.
+
+I75 implements this Collector and Control Room reporting slice. [Owner review and local evidence](increment-reviews.md#i75-r01). Owner confirmation and hosted verification are still open.

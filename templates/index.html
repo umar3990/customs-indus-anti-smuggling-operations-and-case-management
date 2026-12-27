@@ -9,6 +9,7 @@
     {% if request.access.posting %}<div><dt>Current duty</dt><dd>{{ request.access.posting.get_duty_display }}</dd></div>{% endif %}
   </dl>
 </section>
+{% if request.access.command_view %}<div class="links mt-5"><a class="primary" href="{% url 'command' %}">Open Collector dashboard</a></div>{% endif %}
 {% if totals %}
 <section class="overview">
   <div class="section-heading">

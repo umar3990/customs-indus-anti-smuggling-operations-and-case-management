@@ -100,3 +100,7 @@ Check Render's commit and health, sign-in redirect, two files RG/DT/0047 and RG/
 - I38–I44 must link labels and seals, both handover accounts, count, weight, condition, evidence, receipt holds, discrepancy resolution, location and expiry. Demonstrate dispatch of 24 cartons and receipt of 23 without closing the gap.
 - I45–I51 cover parallel INP/FIR and ASO proceedings, evidence, external adjudication, appeals and line-level outcomes. I52–I61 cover lawful disposal exceptions, valuation, auction, payment, release, destruction, allocation and closeout.
 - I62–I66 cover filterable reporting, export controls, Collector overview, sourced guidance, deadlines, alerts and access regression. Verify applicable FBR rules and local instructions before each workflow. I67–I71 are illustrations only. Recheck dependencies before acceptance. No digital signing, code collection, OCR, camera, offline sync or external integration is enabled.
+
+## Collector reporting continuation
+
+[Collector and Control Room plan](collector-reporting.md). I75 is committed as a review candidate. Access, filters, exports and geographic cautions are recorded in the plan and review log. Local backend and browser checks pass. Confirm the remote commit and Render health separately; owner acceptance remains open. I75 adds migrations only, with no seed rows, accounts or new secrets required.

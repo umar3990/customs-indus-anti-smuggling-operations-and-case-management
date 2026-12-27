@@ -87,6 +87,14 @@ class Vehicle(models.Model):
     case = models.ForeignKey(Case, on_delete=KEEP, related_name="vehicles")
     registration = models.CharField(max_length=60)
     make = models.CharField("Vehicle type, make and model", max_length=140)
+    value = models.DecimalField(
+        "Estimated vehicle value (PKR)",
+        max_digits=18,
+        decimal_places=2,
+        validators=[MinValueValidator(0)],
+        blank=True,
+        null=True,
+    )
     engine = models.CharField("Engine number", max_length=90, blank=True)
     chassis = models.CharField("Chassis number", max_length=90, blank=True)
     owner = models.CharField(max_length=120)

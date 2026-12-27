@@ -33,12 +33,7 @@ tr,.signatures,.block {break-inside:avoid}
 .signatures {padding-top:10mm}
 .end {border-top:.2mm solid #9eacb4;margin-top:3mm;padding:2mm 0}
 </style></head><body>
-<header><table><tr>
-<td><img src="indus:customs" alt="Pakistan Customs"></td>
-<td><div class="heading">Government of Pakistan<br>Federal Board of Revenue</div>
-<div class="office">Office of the Collector of Customs<br>(Enforcement), Indus</div></td>
-<td><img src="indus:fbr" alt="Federal Board of Revenue"></td>
-</tr></table></header>
+{% include "letterhead.html" %}
 <h1>{% if kind == 'memo' %}{% if case.kind == 'seizure' %}Seizure{% else %}Detention{% endif %} Memorandum{% elif kind == 'grounds' %}Written Grounds of Seizure{% else %}{{ file.description }}{% endif %}</h1>
 <table class="meta">
 <tr><th>Case ID</th><td>{{ case.code }}</td><th>Paper serial</th><td>{{ case.serial|default:"Not recorded" }}</td></tr>

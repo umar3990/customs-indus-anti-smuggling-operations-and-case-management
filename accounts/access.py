@@ -64,6 +64,14 @@ class Access:
         return any(role.case_read for role in self.roles)
 
     @property
+    def control_view(self):
+        return self.technical or any(role.control_read for role in self.roles)
+
+    @property
+    def command_view(self):
+        return self.all_units and self.case_reader and self.shift_hq
+
+    @property
     def case_clearance(self):
         return any(role.case_restricted for role in self.roles)
 

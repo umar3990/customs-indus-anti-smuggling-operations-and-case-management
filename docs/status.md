@@ -10,6 +10,8 @@ The independent demonstration uses a clean local PostgreSQL database. The earlie
 
 [Presentation refresh](tasks.md#presentation-refinement) implemented locally for review. See [named profiles](render-setup.md#named-training-profiles) for local and hosted differences. The branded layouts have no official effect.
 
+[I75 Collector and Control Room reporting](increment-reviews.md#i75-r01) is ready for owner review locally. The tracker retains I73 for environment checks and I74 for rehearsal. Render remains on the previous release; publication and owner acceptance are pending.
+
 [I12 Indus directory](I12-I14.md#indus-directory-review--27-december-2026) available locally in Organization for collectorate-wide review. No operational activation.
 
 **Latest review release.** The owner authorized publishing the pending intake work and one-time demo reset. Local i01 replaced and verified. [December review](handoff.md#december-review) supersedes earlier login instructions. I67–I71 are illustrated for review only. Verify hosted rollout separately. I31–I37 remain next for owner approval.

@@ -192,3 +192,16 @@ The owner authorized the one-time development reset without backup, private matc
 Local i01 replacement verified nine distinct accounts and initial passwords, two cases, four digest-checked PDFs, three reports and 43 reference entries. 85 backend checks passed including rollback, populated and fresh replacement, access and restart preservation. Browser checks at 360, 768 and 1280 covered the six static diagrams in both themes, without form controls or outbound links. The custody diagram illustrates future I40–I42, separate from the five presentation targets. No operational approval, signature, payment, service or warehouse receipt was fabricated.
 
 All 27 Chromium checks passed in the local release run. Four authenticated downloads retained their recorded digests after server restart. Hosted verification follows deployment.
+
+## I75-R01 · Collector and Control Room reporting
+
+**27 December 2026 · Local review build · Owner decision pending.** I75 is separate from I73 environment checks and I74 Collector rehearsal. Requirements, acceptance and source limits are in the [reporting plan](collector-reporting.md).
+
+| Acceptance area | Local evidence |
+|---|---|
+| Collectorate scope and view access | Collector can open the dashboard and switch to Control Room. Restricted field user receives 403 on direct Control Room URL. Exports and case navigation use the same filtered, access-scoped records. |
+| Reporting and shift comparisons | Backend tests cover Pakistan-time periods, fiscal boundaries, shift start dates, unscheduled and late entries, report gaps and differences, drafts, restricted records, distinct case and inventory/vehicle values, and filters. |
+| Exports and persistence | CSV safety, PDF output and branding passed. Four authenticated evidence downloads retained matching digests after a web process restart on the disposable local database. |
+| Responsive presentation | The complete browser suite passed 30 checks. Collector dashboard, case screens and shared portal checks include 360px light and 1280px dark runs with accessibility and overflow checks. |
+
+`make check`: 87 backend checks passed; migration drift absent. `bash .local/collector-browser-final`: 30 browser checks passed, followed by restart persistence verification. One existing WeasyPrint/HarfBuzz deprecation warning remains. Local evidence does not establish official workflow acceptance, Render deployment, physical device behavior or verified station geography. No live data or hosted schema was changed. Owner confirmation is pending.

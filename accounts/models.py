@@ -30,6 +30,7 @@ class Role(models.Model):
     directory_read = models.BooleanField("View officer directory", default=False)
     audit_read = models.BooleanField("View activity log", default=False)
     network_read = models.BooleanField("View all offices and personnel", default=False)
+    control_read = models.BooleanField("View the Control Room dashboard", default=False)
     shift_coordinate = models.BooleanField(
         "Monitor all shifts and coordinate alerts", default=False
     )

@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Indus · Station performance report</title>
+<style>
+@page {size:A4 landscape;margin:32mm 13mm 16mm;
+@top-center {content:element(letterhead);width:100%}
+@bottom-left {content:"INDUS    /    INTERNAL MANAGEMENT REPORT    ·    TRAINING COPY    ·    NO OFFICIAL EFFECT";font: bold 8pt "DejaVu Sans";color:#384c59}
+@bottom-right {content:"Page " counter(page) " of " counter(pages);font:8pt "DejaVu Sans"}}
+body {margin:0;font:8.5pt/1.35 "DejaVu Sans";color:#172e40;overflow-wrap:anywhere}
+table {width:100%;border-collapse:collapse;table-layout:fixed}
+td,th {text-align:left;vertical-align:top;border:.2mm solid #b4c4ce;padding:1.6mm}
+th {background:#edf2f4;font-size:8pt}
+header {position:running(letterhead);width:100%;border-bottom:.65mm double #18384a;padding-bottom:2mm}
+header td {text-align:center;border:0;vertical-align:middle;font:bold 10pt/1.32 "DejaVu Serif"}
+header img {width:26mm;height:18mm;object-fit:contain}
+h1 {font: bold 13pt "DejaVu Serif";text-align:center;margin:0}
+tr {break-inside:avoid}
+thead,h2 {break-after:avoid}
+h2 {font-size:10pt;margin:4mm 0 1mm}
+small {font-size:7.5pt}
+</style></head><body>
+{% include "letterhead.html" %}
+<h1>Station performance and shift returns</h1>
+<p><b>Duty dates and filters</b> · {{ caption }}<br>Prepared for {{ user|person_name }} · {{ generated|portal_time }} · Pakistan time</p>
+<table><thead><tr><th>Cases</th><th>Detained goods</th><th>Seized goods</th><th>Detained vehicles</th><th>Seized vehicles</th><th>Combined estimate</th></tr></thead>
+<tbody><tr><td>{{ total.count }} · {{ total.counts.detention }} detention / {{ total.counts.seizure }} seizure</td><td>{{ total.amounts.detention|pkr }}</td><td>{{ total.amounts.seizure|pkr }}</td><td>{{ total.amounts.Detained|pkr }}</td><td>{{ total.amounts.Seized|pkr }}</td><td>{{ total.total|pkr }}</td></tr></tbody></table>
+<p>Missing returns {{ missing }} · Valuation gaps {{ total.missing }} · Late entries {{ total.late }} · Unscheduled groups {{ unscheduled }}.
+{% if filtered %}Filtered figures are not compared with whole returns.{% else %}Review differences {{ differences }} · Confirmed zero {{ zeros }}. Filed returns may cover a wider clearance scope.{% endif %}<br>
+Only available estimates contribute. Recorded-only vehicles are excluded. {% if f.category %}Vehicles reflect all matching cases. Do not add across category reports.{% endif %}</p>
+{% regroup rows by station as groups %}
+{% for group in groups %}
+<h2>{{ group.grouper }} · {{ group.grouper.totals.count }} cases · Goods {{ group.grouper.totals.goods|pkr }} · Vehicles {{ group.grouper.totals.transport|pkr }}</h2>
+<table><thead><tr><th style="width:19%">Duty / return</th><th style="width:19%">Case / occurrence</th><th style="width:28%">Goods / quantity / estimate</th><th>Conveyance / decision</th><th>Estimate</th></tr></thead><tbody>
+{% for row in group.list %}
+{% for case in row.lines %}<tr>
+<td>{{ row.day|portal_date }} · {{ row.shift.name|default:"Unscheduled" }}<br>{{ row.state }} · {{ row.totals.count }} visible{% if row.report and not filtered %} / {{ row.report.cases }} filed{% endif %}</td>
+<td>{{ case.code }} · {{ case.get_kind_display }}<br>{{ case.occurred|portal_time }}<br>{{ case.serial }} · {% if case.submitted %}Submitted{% else %}Draft{% endif %}{% if case.totals.late %} · Late entry{% endif %}</td>
+<td>{% for i in case.items_selected %}{{ i.category_label }} · {{ i.description }} · {{ i.quantity|quantity:i.unit_label }} · {{ i.value|pkr }}<br>{% empty %}Inventory pending{% endfor %}</td>
+<td>{% for v in case.transport_selected %}{{ v.registration }} · {{ v.status }}{% if v.status != "Recorded only" %} · {{ v.value|pkr }}{% endif %}<br>{% empty %}—{% endfor %}</td>
+<td>{{ case.totals.total|pkr }}{% if case.totals.missing %}<br>Incomplete{% endif %}</td>
+</tr>{% empty %}<tr><td>{{ row.day|portal_date }} · {{ row.shift.name }}</td><td colspan="4">{{ row.state }} · No matching visible case{% if row.report and not filtered %} · {{ row.report.cases }} filed{% endif %}</td></tr>{% endfor %}
+{% endfor %}</tbody></table>
+{% empty %}<p>No shifts or cases for this selection.</p>{% endfor %}
+</body></html>

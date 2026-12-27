@@ -177,3 +177,7 @@ Run these scenarios as separate tests. Do not make the audience wait for one cas
 **Presentation.** Follow the [eight-minute walkthrough](collector-demo.md) and [acceptance guide](collector-acceptance.md). Show a station report, signed paper intake, a controlled correction, a receiving difference, a blocked release and a completed handover. Close on a reconciled headquarters report. State outstanding gaps before requesting feedback.
 
 **After review.** Ask who owns each action, which document proves completion and how exceptions are resolved. Record corrections against source, workflow and acceptance test. A supervised pilot, production hosting, real identities and live government integration require separate decisions.
+
+### Collector and control-room reporting
+
+I75 adds a reviewable intake and shift view to the I62–I64 reporting plan. Keep a distinct access capability for Control Room and provide the Collector a view switch. Start with operational exceptions, station coverage, pending returns and drill-down. Use verified station coordinates before a geographic heat map. Until then show a schematic river corridor and label the metric as observed submissions. Never infer station effectiveness or checkpoint avoidance from a quiet period. Detailed requirements are in [Collector reporting](collector-reporting.md).

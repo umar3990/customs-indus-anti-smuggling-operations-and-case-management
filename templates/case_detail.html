@@ -54,7 +54,7 @@
   {% if tab == 'files' %}<p>Upload JPG, PNG, PDF or MP4 files up to 8 MiB. Select the earlier version to preserve a revision chain. Keep the original paper safe.</p>
   {% elif tab == 'records' %}<p>Upload the document and separate supporting proof first. Record each action individually. Never infer consent from delivery.</p>
   {% elif tab == 'people' %}<p>Choose a roster entry or enter the person’s full name. Record each role separately. Witnesses do not need a login.</p>
-  {% elif tab == 'vehicles' %}<p>Record drivers under People first. Vehicle status is independent of cargo.</p>
+  {% elif tab == 'vehicles' %}<p>Record drivers under People first. Vehicle status is independent of cargo. Enter the vehicle estimate separately. Leave unknown values blank.</p>
   {% elif tab == 'goods' %}<p>Use separate lines for distinct items. Record condition, packaging, marks and measurements. Link supporting images under Evidence.</p>{% endif %}
   {% include "case_form.html" %}
 </details>
@@ -67,7 +67,7 @@
       <h3>{{ row }}</h3><p>{{ row.snapshot }} {{ row.details }}</p>
     {% elif tab == "vehicles" %}
       <h3>V{{ row.pk }} · {{ row.registration }} · {{ row.make }}</h3>
-      <p>{{ row.status }} · {{ row.basis }} · {{ row.condition }} · {{ row.location }}</p>
+      <p>{{ row.status }} · Vehicle estimate {{ row.value|pkr }} · {{ row.basis }} · {{ row.condition }} · {{ row.location }}</p>
       <p>Owner · {{ row.owner }} · {{ row.driver|default:"Driver unrecorded" }} · {{ row.carrier }}</p>
       <p>Engine {{ row.engine|default:"—" }} · Chassis {{ row.chassis|default:"—" }}</p>
     {% elif tab == "goods" %}

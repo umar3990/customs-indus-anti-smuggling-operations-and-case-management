@@ -1,8 +1,9 @@
 from django.urls import path
 
-from . import views
+from . import command, views
 
 urlpatterns = [
+    path("command/", command.dashboard, name="command"),
     path("", views.register, name="cases"),
     path("new/", views.create, name="case-new"),
     path("reconcile/", views.reconcile, name="case-reconcile"),

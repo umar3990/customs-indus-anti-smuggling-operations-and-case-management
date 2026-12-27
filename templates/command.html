@@ -1,0 +1,97 @@
+{% extends "workspace.html" %}
+{% block workspace %}
+<div class="command">
+<nav class="reference-tabs" aria-label="Headquarters dashboards">
+<a href="{% url 'command' %}" {% if view != "control" %}aria-current="page"{% endif %}>Collector</a>
+{% if request.access.control_view or request.access.command_view %}<a href="{% url 'command' %}?view=control{% if f %}&amp;period={{ f.period }}&amp;first={{ f.first|date:'Y-m-d' }}&amp;last={{ f.last|date:'Y-m-d' }}{% endif %}{% if f.station %}&amp;station={{ f.station.pk }}{% endif %}#returns" {% if view == "control" %}aria-current="page"{% endif %}>Control Room · {{ control_count }}</a>{% endif %}
+</nav>
+<div class="links justify-between">
+  <div><h1>{% if view == "control" %}Control Room{% else %}Collector dashboard{% endif %}</h1><p class="meta">Indus Collectorate · Operations and shift returns · PKT</p></div>
+  {% if request.access.control_view or request.access.command_view %}<div class="links"><a href="{% querystring export='csv' focus=None page=None %}">Spreadsheet CSV</a><a class="primary" href="{% querystring export='pdf' focus=None page=None %}">Download PDF</a></div>{% endif %}
+</div>
+<section class="panel scope">
+  <form method="get" class="command-filters">
+    {% include "fields.html" %}
+    <div class="links"><button class="primary">Apply filters</button><a href="{% url 'command' %}">Reset</a></div>
+  </form>
+  <p class="meta">Select Custom dates to use the start and end fields. Other periods end today, except Yesterday. Exports use the last applied filters.</p>
+</section>
+{% if f %}
+<div class="links justify-between"><h2>{{ f.first|portal_date }} – {{ f.last|portal_date }}</h2><a href="#returns">View station returns ↓</a></div>
+<p class="meta">{{ caption }}</p>
+<section class="command-metrics" aria-label="Intake totals">
+  <article><span>Visible cases</span><strong>{{ total.count }}</strong><small>{{ total.counts.detention }} detentions · {{ total.counts.seizure }} direct seizures</small></article>
+  <article><span>Goods · estimated</span><strong>{{ total.goods|pkr }}</strong><small>Detained {{ total.amounts.detention|pkr }}<br>Seized {{ total.amounts.seizure|pkr }}</small></article>
+  <article><span>Vehicles · estimated</span><strong>{{ total.transport|pkr }}</strong><small>Detained ({{ total.counts.Detained }}) {{ total.amounts.Detained|pkr }}<br>Seized ({{ total.counts.Seized }}) {{ total.amounts.Seized|pkr }}</small></article>
+  <article><span>Combined estimate</span><strong>{{ total.total|pkr }}</strong><small>{{ total.missing }} valuation gaps · {{ total.late }} cases entered after shift</small></article>
+</section>
+<p class="meta">Only known estimates contribute. A gap means a missing line estimate or a case without inventory. Recorded-only vehicles are excluded. {% if f.category %}Goods totals cover the selected category. Vehicle values cover matching cases and can overlap across category reports.{% endif %}</p>
+<div class="command-grid">
+  <section class="panel">
+    <h2>Indus station activity</h2><p class="meta">Schematic · ranked by visible cases, not geographic position</p>
+    <div class="river">
+    {% for site in stations %}
+      <a class="river-stop" href="{% querystring station=site.pk focus=None page=None %}#returns">
+        <span class="marker {% if site.totals.count %}busy{% endif %}">{{ site.totals.count }}</span>
+        <span><strong>{{ site.name }}</strong><small>{{ site.totals.total|pkr }} · {% if site.shifts %}{{ site.gaps }} missing returns{% else %}No scheduled shift{% endif %}</small>
+          <span class="river-info">{{ site.totals.counts.detention }} detained · {{ site.totals.counts.seizure }} seized · {{ site.totals.missing }} valuation gaps</span></span>
+      </a>
+    {% empty %}<p>No stations in this selection.</p>{% endfor %}
+    </div>
+    <p class="meta">Select a marker to open its returns. Low activity alone cannot establish enforcement quality or checkpoint avoidance.</p>
+  </section>
+  <section class="panel command-bars">
+    <h2>Cases by goods category</h2>
+    <p class="meta">One count per case in each category. Mixed consignments may appear in several categories.</p>
+    {% for id,label,n in categories %}
+      <a href="{% querystring category=id focus=None page=None %}#returns"><span>{{ label }}</span><b>{{ n }}</b><progress aria-label="{{ label }} cases" value="{{ n }}" max="{{ total.count }}"></progress></a>
+    {% empty %}<p>No matching inventory lines.</p>{% endfor %}
+    <h2>Intake stage</h2>
+    <a href="{% querystring stage='submitted' focus=None page=None %}"><span>Awaiting officer verification</span><b>{{ stages.submitted }}</b><progress aria-label="Submitted cases" value="{{ stages.submitted }}" max="{{ stage_max }}"></progress></a>
+    <a href="{% querystring stage='draft' focus=None page=None %}"><span>Draft · excluded from shift returns</span><b>{{ stages.draft }}</b><progress aria-label="Draft cases" value="{{ stages.draft }}" max="{{ stage_max }}"></progress></a>
+    <a href="{% querystring stage='all' focus=None page=None %}">Include both stages</a>
+  </section>
+</div>
+{% if view != "control" %}<section class="panel command-wide">
+<h2>Stations by shift</h2>
+<p class="meta">Case counts over the selected duty dates. A dash means no matching shift. A zero is a case count, not proof that a return was filed.</p>
+<div class="matrix" tabindex="0" role="region" aria-label="Scrollable station comparison">
+<table><thead><tr><th scope="col">Station</th>{% for name in names %}<th scope="col">{{ name }}</th>{% endfor %}<th scope="col">Cases</th><th scope="col">Goods</th><th scope="col">Vehicles</th><th scope="col">Missing returns</th></tr></thead>
+<tbody>{% for site in stations %}<tr><th scope="row"><a href="{% querystring station=site.pk focus=None page=None %}#returns">{{ site.name }}</a></th>
+{% for name,n in site.cells %}<td>{% if n == None %}—{% elif name == "Unscheduled" %}{{ n }}{% else %}<a class="heat {% if n %}active{% endif %}" href="{% querystring station=site.pk shift=name focus=None page=None %}#returns" aria-label="{{ site.name }} · {{ name }} · {{ n }} cases">{{ n }}</a>{% endif %}</td>{% endfor %}
+<td>{{ site.totals.count }}</td><td>{{ site.totals.goods|pkr }}</td><td>{{ site.totals.transport|pkr }}</td><td>{{ site.gaps }}</td></tr>{% endfor %}</tbody></table>
+</div>
+</section><p class="notice command-mobile-note">For the full station-by-shift comparison and multi-column register, open this report on a desktop screen. This phone view keeps the filtered totals and station links available.</p>{% endif %}
+<section class="panel" id="returns">
+<h2>Station returns and case register</h2>
+<p class="meta">Grouped by station and shift start date. Select a case ID for the original record.</p>
+<div class="links">
+  <a href="{% querystring focus=None page=None %}#returns">All shifts</a>
+  <a href="{% querystring focus='activity' page=None %}#returns">With cases</a>
+  <a href="{% querystring focus='missing' page=None %}#returns">Missing or overdue · {{ missing }}</a>
+  {% if not filtered %}<a href="{% querystring focus='difference' page=None %}#returns">Review differences · {{ differences }}</a>
+  <a href="{% querystring focus='zero' page=None %}#returns">Confirmed zero · {{ zeros }}</a>{% endif %}
+  <a href="{% querystring focus='unscheduled' page=None %}#returns">Unscheduled groups · {{ unscheduled }}</a>
+</div>
+<p class="notice">{% if filtered %}Select all operations, all goods and Awaiting verification to compare counts with returns.{% else %}Reports may include activity outside your case clearance. Review differences before drawing conclusions.{% endif %} Register shortcuts narrow this list only. Exports include the full applied reporting selection.</p>
+<p class="meta">{{ focus_label }} · {{ page.paginator.count }} groups</p>
+{% for row in page %}
+<article class="command-duty">
+  <div class="links justify-between"><h3>{{ row.station.name }} · {{ row.day|portal_date }} · {{ row.shift.name|default:"Unscheduled" }}</h3><span class="badge {% if row.state == 'Review difference' or row.state == 'Overdue' or row.state == 'Missing' %}warn{% endif %}">{{ row.state }}</span></div>
+  {% if row.shift %}<a href="{% url 'shift-detail' row.shift.pk %}">Shift record · {{ row.shift.start|date:"H:i" }} – {{ row.shift.end|date:"H:i" }}</a>{% endif %}
+  <p>{{ row.totals.count }} visible · {{ row.totals.counts.detention }} detention · {{ row.totals.counts.seizure }} seizure · {{ row.totals.total|pkr }}{% if row.report and not filtered %} · Filed {{ row.report.cases }} ({{ row.report.detentions }} detention, {{ row.report.seizures }} seizure){% endif %}</p>
+  {% for case in row.lines %}
+    <div class="command-line">
+      <div><a href="{% url 'case-detail' case.reference %}">{{ case.code }}</a> · {{ case.get_kind_display }} · {{ case.occurred|portal_time }}{% if not case.submitted %} · Draft{% endif %}{% if case.totals.late %} · Late entry{% endif %}</div>
+      <div>Goods {{ case.totals.goods|pkr }} · Vehicles {{ case.totals.transport|pkr }}{% if case.totals.missing %} · Incomplete valuation{% endif %}</div>
+      <small>{% for item in case.items_selected %}{{ item.description }} · {{ item.quantity|quantity:item.unit_label }} · {{ item.value|pkr }}{% if not forloop.last %} / {% endif %}{% endfor %}</small>
+      <small>{% for v in case.transport_selected %}{{ v.registration }} · {{ v.status }}{% if v.status != "Recorded only" %} · {{ v.value|pkr }}{% endif %}{% if not forloop.last %} / {% endif %}{% endfor %}</small>
+    </div>
+  {% endfor %}
+</article>
+{% empty %}<p class="meta">No returns or cases match this view. Check the duty dates and filters.</p>{% endfor %}
+{% include "pagination.html" with label="Shift returns" %}
+</section>
+{% endif %}
+</div>
+{% endblock %}

@@ -1,6 +1,11 @@
 """Short, optional task guidance keyed by Django route name."""
 
 GUIDES = {
+    "command": (
+        "Review station activity and outstanding Control Room work.",
+        "Use the Collector and Control Room views to move between station totals and exceptions. Filter by period, station, shift, case type and goods category.",
+        "A schematic marker shows reported activity, not checkpoint effectiveness. Confirm case and shift source records before escalating.",
+    ),
     "cases": (
         "Review case intake within your assignment.",
         "Search by numeric case ID, station or serial. Open the case ID to see its files.",
