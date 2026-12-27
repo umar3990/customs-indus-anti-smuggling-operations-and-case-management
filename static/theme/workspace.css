@@ -227,3 +227,21 @@ button[aria-disabled=true]::after {content:" …"}
 .filter-panel {margin-bottom:14px;border-bottom:1px solid var(--line)}
 .filter-panel summary {width:fit-content;font-size:.9rem}
 @media print {.filter-panel {display:none}}
+
+.shift-area .panel {min-width:0}
+.shift-area .panel :is(p,h2,h3) {margin-bottom:12px}
+.shift-area h2 {font-size:1.14rem;font-weight:700}
+.shift-area h3 {font-weight:650;margin-top:16px}
+.shift-area .meta {font-size:.875rem;color:var(--muted);margin:5px 0}
+.shift-area input:is([type=date],[type=time],[type=number]),.shift-area textarea {display:block;background:var(--surface);color:var(--ink);border:1px solid var(--control);border-radius:7px;padding:9px;min-width:0;max-width:100%;width:100%;min-height:var(--target)}
+.shift-area .steps {list-style:decimal;padding-left:22px;margin:16px 0}
+.shift-area .steps li {padding:5px}
+.shift-area label:has(input[type=checkbox]) {display:flex;align-items:center;gap:10px;min-height:44px}
+.shift-entry {border-top:1px solid var(--line);padding:16px 0}
+.coverage-bar {display:flex;align-items:center;gap:16px;margin:18px 0 8px}
+.coverage-bar progress {flex:1;min-width:0;accent-color:var(--action)}
+.shift-area>.panel {margin-top:20px}
+@media(max-width:720px) {
+  .shift-area .records tr {grid-template-columns:minmax(0,1fr)}
+  .shift-area .records td:last-child:not([colspan]) {grid-area:auto;text-align:left}
+}

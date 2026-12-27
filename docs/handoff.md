@@ -8,7 +8,7 @@ Use the [component registry](component-registry.md) for new screens. [Shared sta
 
 The owner authorized publishing the responsive workspace, shared pagination and S01–S03. Local checks passed with 68 backend and 22 browser tests. No new deployment data, keys or migrations are required. Hosted verification and owner review remain open.
 
-Next planned work is [I15 — Shift calendar](increments.md#I15). Before editing, check the applicable official sources, distinguish verified requirements from assumptions, and present acceptance criteria and tests for expected reporting stations, overnight shifts and both sides of the local cutoff. Obtain owner authorization to implement. Keep I16 and later work separate unless explicitly batched.
+The owner authorized [I15–I20](I15-I20.md) with demonstration defaults. See the [review](increment-reviews.md#i15-i20-r01) and [local walkthrough](I15-I20.md#review-walkthrough). Publication authorized. Functional review remains open. I21–I30 is the next batch for approval. Present the case register criteria and tests, then obtain approval before implementation.
 
 ## Resume after I12–I14
 
@@ -23,7 +23,7 @@ The owner is preparing an independent Collector presentation without departmenta
 
 [I05a](I05a.md) adds optional demo provisioning. Only the public key and sealed hashes travel with source. Future developers can prepare new reviewed batches using the public key. Keep prior batch definitions available for fresh installs. Operator-held private files cannot be recovered from Git.
 
-[I06–I11](I06-I11.md) await [review](increment-reviews.md#i06-i11-r01). Explicit organization read or management grants are Collectorate-wide. Other posted officers see their assigned unit, and regional DC duty extends to descendants. Use the shared scope functions in organization/services.py. Verify any future case permissions separately. [I12–I14](I12-I14.md) await [owner review](increment-reviews.md#i12-i14-r01). Public references remain separate from active records. Obtain authorization before I15–I20.
+[I06–I11](I06-I11.md) await [review](increment-reviews.md#i06-i11-r01). Explicit organization read or management grants are Collectorate-wide. Other posted officers see their assigned unit, and regional DC duty extends to descendants. Use the shared scope functions in organization/services.py. Verify any future case permissions separately. [I12–I14](I12-I14.md) await [owner review](increment-reviews.md#i12-i14-r01). Public references remain separate from active records. I15–I20 build on these scoped grants and postings.
 
 ## Reproduce the review
 

@@ -1,6 +1,6 @@
 # Incremental development tracker
 
-**I01 and I02 confirmed. I03–I05 ready for review.** See [master plan v2](master-development-plan.md). I06–I11 and I12–I14 ready for review. No later increment is authorized. The existing generic starter is the prerequisite. IDs are stable. Never renumber them when work changes.
+**I01 and I02 confirmed. I03–I05 ready for review.** See [master plan v2](master-development-plan.md). I06–I11 and I12–I14 ready for review. I15–I20 authorized together and awaiting review. I21 is not authorized. The existing generic starter is the prerequisite. IDs are stable. Never renumber them when work changes.
 
 **I05a** · [Demo data provisioning](I05a.md) is a child of I05, ready for review. No change to parent counts.
 
@@ -82,12 +82,12 @@ Each checkpoint is a convenient end-to-end review, not a separate release or tim
 
 | ID | Deliverable | Needs | Blueprint §27 | Scenario | Confirm by observing | Status | Evidence / decision |
 |---|---|---|---|---|---|---|---|
-| <a id="I15"></a>I15 | Shift calendar | [I07](#I07) [I11](#I11) | 3, 34 | T14 | Configure expected reporting stations and a cross-midnight shift. Test both sides of the local cutoff. | Planned | — |
-| <a id="I16"></a>I16 | Submit shift report | [I15](#I15) | 34 | T14 | Enter one activity report and one confirmed zero. Prevent duplicate submission and preserve a corrected version. | Planned | — |
-| <a id="I17"></a>I17 | HQ coverage | [I05](#I05) [I16](#I16) | 5, 6 | T14 | Show 2/3 submitted and one outstanding. Submit the missing report from a second session and refresh to 3/3. | Planned | — |
-| <a id="I18"></a>I18 | Rule and deadline register | [I15](#I15) | 32 | T10, T14 | Record source, trigger, time basis, exceptions, escalation and version. A missing approved duration displays an unverified deadline. | Planned | — |
-| <a id="I19"></a>I19 | Guided checklist | [I18](#I18) | 33 | T01, T10 | Show responsible role, required documents and next action. Clearly label a fictional instruction and surface missing guidance. | Planned | — |
-| <a id="I20"></a>I20 | Notification queue | [I17](#I17) [I18](#I18) | 32, 6 | T14 | Use a demo threshold to move an outstanding shift to overdue. Assign, acknowledge and resolve it with timestamps. | Planned | — |
+| <a id="I15"></a>I15 | Shift calendar | [I07](#I07) [I11](#I11) | 3, 34 | T14 | Configure expected reporting stations and a cross-midnight shift. Test both sides of the local cutoff. | Ready for review | [Batch review](increment-reviews.md#i15-i20-r01) |
+| <a id="I16"></a>I16 | Submit shift report | [I15](#I15) | 34 | T14 | Enter one activity report and one confirmed zero. Prevent duplicate submission and preserve a corrected version. | Ready for review | [Batch review](increment-reviews.md#i15-i20-r01) |
+| <a id="I17"></a>I17 | HQ coverage | [I05](#I05) [I16](#I16) | 5, 6 | T14 | Show 2/3 submitted and one outstanding. Submit the missing report from a second session and refresh to 3/3. | Ready for review | [Batch review](increment-reviews.md#i15-i20-r01) |
+| <a id="I18"></a>I18 | Rule and deadline register | [I15](#I15) | 32 | T10, T14 | Record source, trigger, time basis, exceptions, escalation and version. A missing approved duration displays an unverified deadline. | Ready for review | [Batch review](increment-reviews.md#i15-i20-r01) |
+| <a id="I19"></a>I19 | Guided checklist | [I18](#I18) | 33 | T01, T10 | Show responsible role, required documents and next action. Clearly label a fictional instruction and surface missing guidance. | Ready for review | [Batch review](increment-reviews.md#i15-i20-r01) |
+| <a id="I20"></a>I20 | Notification queue | [I17](#I17) [I18](#I18) | 32, 6 | T14 | Use a demo threshold to move an outstanding shift to overdue. Assign, acknowledge and resolve it with timestamps. | Ready for review | [Batch review](increment-reviews.md#i15-i20-r01) |
 
 ## 4. Case intake and evidence
 

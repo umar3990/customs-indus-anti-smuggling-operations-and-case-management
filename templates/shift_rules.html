@@ -1,0 +1,19 @@
+{% extends "shift_base.html" %}
+{% block shifts %}
+<div class="context-grid">
+  <section class="panel network-form">
+    <h2>Publish a version</h2>
+    <p class="meta">Shift end → report filed · Elapsed minutes, all days · PKT</p>
+    <p>These instructions apply only when selected for a new schedule. Leave both times blank for an unverified deadline.</p>
+    <form method="post" class="space-y-4">{% csrf_token %}{% include "fields.html" %}
+      <button class="primary" data-confirm="Publish this demonstration version for selection in the shift calendar?">Publish version</button>
+    </form>
+  </section>
+  <section class="panel"><h2>Version register</h2>
+  {% for rule in page %}<article class="shift-entry">{% include "shift_guide.html" %}
+    <p class="meta">{{ rule.author.username|default:"Calendar setup" }} · {{ rule.created|portal_time }}</p>
+  </article>{% empty %}<p>No guidance versions yet.</p>{% endfor %}
+  {% include "pagination.html" with label="Rule versions" %}
+  </section>
+</div>
+{% endblock %}

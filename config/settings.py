@@ -26,6 +26,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "accounts",
     "organization",
+    "shifts",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

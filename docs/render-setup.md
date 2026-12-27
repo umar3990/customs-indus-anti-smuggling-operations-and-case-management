@@ -61,3 +61,7 @@ For a local disposable review database after migration run `python manage.py she
 ## Reference review
 
 I12–I14 require no new variables. Demo startup stages the bundled public extracts after migrations. Invalid or absent input leaves existing data unchanged. Only reviewed updates to the source files enter the pack. There is no remote feed or automatic authorization of offices.
+
+### I15–I20 shift reporting
+
+The image includes the shifts app. Startup applies accounts migrations 0005–0006 and shifts 0001–0002. Existing demo provisioning with APP_MASTER_KEY and the fictional directory receipt runs the one-time [calendar setup](I15-I20.md#boundaries-and-operation). It grants the provisioned Collector demo role monitoring access and skips sample stations that already have shifts. No new secret, account or worker is needed. Without fictional provisioning use Roles and permissions, Rules and guidance, then Calendar. Check the hosted revision and scoped access separately. For rollback retain the additive tables and columns and restore the previous image. Preserve reporting history before any schema reversal.

@@ -29,3 +29,32 @@ class Access:
     @property
     def organization(self):
         return self.all_units or self.posting is not None
+
+    @property
+    def shift_manager(self):
+        return self.technical or any(role.shift_manage for role in self.roles)
+
+    @property
+    def shift_coordinator(self):
+        return self.shift_manager or any(role.shift_coordinate for role in self.roles)
+
+    @property
+    def shift_hq(self):
+        return self.shift_coordinator or any(role.shift_read for role in self.roles)
+
+    @property
+    def shift_reporter(self):
+        return bool(
+            self.posting
+            and self.posting.unit.kind in ("DES", "MES")
+            and (
+                self.posting.duty in ("lead", "mis")
+                or any(role.shift_submit for role in self.roles)
+            )
+        )
+
+    @property
+    def shifts(self):
+        return (
+            self.shift_hq or self.shift_reporter or bool(self.posting and self.posting.duty == "dc")
+        )

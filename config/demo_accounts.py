@@ -71,6 +71,9 @@ if __name__ == "__main__":
             from organization.demo import seed
 
             seed()
+            from shifts.demo import seed as seed_shifts
+
+            seed_shifts()
         if settings.APP_ENV == "demo":
             from organization.references import stage
 

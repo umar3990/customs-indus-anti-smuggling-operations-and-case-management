@@ -1,0 +1,12 @@
+<p class="badge warn">Fictional guidance · v{{ rule.pk }}</p>
+<h3>{{ rule.title }}</h3>
+<p class="meta">Source · {{ rule.source }} · Effective {{ rule.effective|portal_date }}</p>
+<p><strong>Responsible</strong> · {{ rule.responsible }}</p>
+<p><strong>Documents</strong> · {{ rule.documents|default:"Documents unverified" }}</p>
+{% if rule.instructions %}<ol class="steps">{% for step in rule.instructions.splitlines %}{% if step %}<li>{{ step }}</li>{% endif %}{% endfor %}</ol>
+{% else %}<p class="notice warn">Guidance missing. Ask the supervisor for instructions.</p>{% endif %}
+{% if rule.warning %}<p class="notice warn">{{ rule.warning }}</p>{% endif %}
+<p>{{ rule.trigger }} → {{ rule.completion }} · {{ rule.basis }}</p>
+{% if rule.grace != None %}<p>Demonstration target +{{ rule.grace }} min · Escalation +{{ rule.escalate }} min to {{ rule.recipient }}</p>{% endif %}
+<p>Exceptions for review · {{ rule.exceptions }}</p>
+<p class="meta">Legal deadline unverified. No automatic pauses or legal consequences.</p>

@@ -1,0 +1,16 @@
+{% extends "workspace.html" %}
+{% block workspace %}
+<div class="links justify-between mb-4">
+  <h1>{{ title }}</h1>
+  <span class="text-sm text-[var(--muted)]">Pakistan time · PKT</span>
+</div>
+<nav class="reference-tabs" aria-label="Shift tools">
+  <a href="{% url 'shifts' %}" {% if request.resolver_match.url_name == 'shifts' %}aria-current="page"{% endif %}>Coverage</a>
+  <a href="{% url 'shift-alerts' %}" {% if request.resolver_match.url_name == 'shift-alerts' %}aria-current="page"{% endif %}>Alert queue</a>
+  {% if request.access.shift_manager %}
+    <a href="{% url 'shift-calendar' %}" {% if request.resolver_match.url_name == 'shift-calendar' %}aria-current="page"{% endif %}>Calendar</a>
+    <a href="{% url 'shift-rules' %}" {% if request.resolver_match.url_name == 'shift-rules' %}aria-current="page"{% endif %}>Rules and guidance</a>
+  {% endif %}
+</nav>
+<div class="shift-area">{% block shifts %}{% endblock %}</div>
+{% endblock %}

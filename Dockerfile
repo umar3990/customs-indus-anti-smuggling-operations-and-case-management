@@ -21,6 +21,7 @@ COPY manage.py gunicorn.conf.py ./
 COPY config/ config/
 COPY accounts/ accounts/
 COPY organization/ organization/
+COPY shifts/ shifts/
 COPY tools/ tools/
 COPY reference/ reference/
 COPY templates/ templates/

@@ -4,7 +4,7 @@
 <div class="context-grid">
   <section class="panel">
     <h2 class="text-xl font-semibold">{% if target %}{{ target.username }}{% elif editing %}Edit role{% else %}Create role{% endif %}</h2>
-    <p class="text-sm text-[var(--muted)] mt-2">{% if target %}The office label is for display only. Clear all roles to remove delegated access.{% else %}These permissions apply across the Collectorate. Management includes transfers and account links.{% endif %}</p>
+    <p class="text-sm text-[var(--muted)] mt-2">{% if target %}The office label is for display only. Clear all roles to remove delegated access.{% else %}Management and monitoring apply across the Collectorate. Filing requires a station posting. Station leads and MIS staff can already file locally.{% endif %}</p>
     <form class="space-y-4 mt-5" method="post">
       {% csrf_token %}
       {% include "fields.html" %}
@@ -24,7 +24,7 @@
       {% include "list_controls.html" %}
     <ul class="mt-4">{% for role in roles %}
         <li class="account-row"><a href="{% url 'role' role.pk %}">{{ role }}</a>
-          <span class="text-sm">{% if role.directory_read %}Officer directory {% endif %}{% if role.audit_read %}Activity log{% endif %}{% if role.network_read %} · View organization{% endif %}{% if role.network_manage %} · Manage organization{% endif %}{% if not role.audit_read and not role.directory_read and not role.network_read and not role.network_manage %}No grants{% endif %}</span>
+          <span class="text-sm">{% if role.directory_read %}Officer directory {% endif %}{% if role.audit_read %}Activity log{% endif %}{% if role.network_read %} · View organization{% endif %}{% if role.network_manage %} · Manage organization{% endif %}{% if role.shift_read %} · Monitor shifts{% endif %}{% if role.shift_manage %} · Manage shifts{% endif %}{% if role.shift_coordinate %} · Coordinate alerts{% endif %}{% if role.shift_submit %} · File reports{% endif %}{% if not role.shift_read and not role.shift_manage and not role.shift_coordinate and not role.shift_submit and not role.audit_read and not role.directory_read and not role.network_read and not role.network_manage %}No grants{% endif %}</span>
         </li>
       {% empty %}<li>{% include "empty.html" with message="No roles found." %}</li>{% endfor %}</ul>
     {% include "pagination.html" with page=roles label="Roles" %}

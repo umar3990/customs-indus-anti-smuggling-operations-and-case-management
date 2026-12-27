@@ -138,3 +138,20 @@ Owner authorized implementation of S01–S03 and definition of S04–S06. Review
 Review with fictional accounts. Search and sort the directory, clear an empty result, cancel a consequential change and inspect the activity history. Check a restricted sign-in separately. No new seed data, environment variables, database migrations or hosted accounts are required.
 
 Local evidence — 68 pytest checks and 22 Chromium checks passed after correcting the activity actor lookup and search landmark label. Ruff, Django system checks and migration drift checks passed. Browser coverage includes keyboard confirmation, pending submissions, empty filters, responsive navigation, both themes and activity snapshot paging. Physical devices and hosted verification remain open.
+
+## I15-I20-R01
+
+Owner authorized the six increments and configurable demonstration assumptions. The owner authorized publication. Functional acceptance remains pending. [Requirements, tests and walkthrough](I15-I20.md). The batch uses existing stations and individual sign-ins. It introduces no external delivery or statutory deadline.
+
+| Acceptance | Local evidence in tests/test_shifts.py |
+| --- | --- |
+| I15-AC01 | test_cutoff_and_calendar verifies overnight boundaries, overlap and invalid schedule rejection. |
+| I16-AC01 | test_coverage_corrections_and_scope covers duplicate submission, confirmed zero, version retention, denied self-review and regional approval. |
+| I17-AC01 | test_coverage_corrections_and_scope and test_role_boundaries verify scoped counts, separate sessions, full coverage and no expectations. |
+| I18-AC01 | test_versions verifies a new source version, rejected invalid thresholds and preserved original timing. |
+| I19-AC01 | test_versions checks fictional and missing guidance with no inferred deadline. |
+| I20-AC01 | test_alerts, test_control_room_reassignment and test_cutoff_and_calendar cover deadlines, assigned work, reauthorization and resolution after filing. |
+
+Local schema upgrade and fresh test setup succeeded. Repeating the seed retained 63 station shifts. The one-time fixture covers seven dates and does not renew. Review [deployment details](render-setup.md#i15i20-shift-reporting) before publication.
+
+Verification — make check passed with 74 backend tests, one existing WeasyPrint dependency warning and no migration drift. All 24 Chromium tests passed. The new shift workflow ran at 320 pixels in light mode and 1280 pixels in dark mode, including automated accessibility checks. Render, physical device checks and departmental validation remain open.

@@ -26,6 +26,7 @@
 <section class="shortcuts">
   <h2>Quick actions</h2>
   <div class="action-grid">
+    {% if request.access.shifts %}<a href="{% url 'shifts' %}">{% include "glyph.html" with icon="shifts" %}<span>Shift coverage<small>Check station reports and alerts</small></span>{% include "glyph.html" with icon="arrow" %}</a>{% endif %}
     {% if request.access.manage_units %}
       <a href="{% url 'person-create' %}">{% include "glyph.html" with icon="roster" %}<span>Register an officer<small>Add a person to the roster</small></span>{% include "glyph.html" with icon="arrow" %}</a>
       <a href="{% url 'unit-create' %}">{% include "glyph.html" with icon="network" %}<span>Add an office or station<small>Set up a reporting unit</small></span>{% include "glyph.html" with icon="arrow" %}</a>

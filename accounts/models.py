@@ -29,6 +29,15 @@ class Role(models.Model):
     directory_read = models.BooleanField("View officer directory", default=False)
     audit_read = models.BooleanField("View activity log", default=False)
     network_read = models.BooleanField("View all offices and personnel", default=False)
+    shift_coordinate = models.BooleanField(
+        "Monitor all shifts and coordinate alerts", default=False
+    )
+    shift_read = models.BooleanField("Monitor all station shifts", default=False)
+    shift_manage = models.BooleanField(
+        "Publish shifts and guidance, review corrections and coordinate alerts across HQ",
+        default=False,
+    )
+    shift_submit = models.BooleanField("Submit reports for the posted station", default=False)
     network_manage = models.BooleanField(
         "Manage all offices, personnel and postings", default=False
     )

@@ -275,3 +275,50 @@ test('confirmation retains the submit action and blocks a second submission', as
   });
   expect(result).toEqual({actions:['approve'],busy:'true',open:false});
 });
+
+for (const [width,mode] of [[320,'light'],[1280,'dark']]) {
+  test('shift workflow '+mode, async ({page},info) => {
+    test.setTimeout(90000);
+    await page.setViewportSize({width,height:850});
+    await page.emulateMedia({colorScheme:mode});
+    await login(page,process.env.I02_USER || 'review.manager',process.env.I02_PASSWORD);
+    await navigate(page,'Shift reporting');
+    await inspect(page,info,'coverage');
+    const tools = page.getByRole('navigation',{name:'Shift tools'});
+    await tools.getByRole('link',{name:'Rules and guidance'}).click();
+    await inspect(page,info,'rules');
+    const name = 'Trial '+randomBytes(4).toString('hex');
+    const day = width===320 ? '2025-02-10':'2025-02-11';
+    for (const [key,value] of Object.entries({title:name,source:'Fictional source',effective:'2025-01-01',grace:'30',escalate:'60',responsible:'Team lead',recipient:'Regional DC',exceptions:'None',instructions:'Check roster'})) {
+      await page.locator('#id_'+key).fill(value);
+    }
+    await page.getByRole('button',{name:'Publish version'}).click();
+    await page.getByRole('button',{name:'Confirm',exact:true}).click();
+    await expect(page.getByText(name,{exact:true})).toBeVisible();
+    await tools.getByRole('link',{name:'Calendar'}).click();
+    await inspect(page,info,'calendar');
+    await page.locator('#id_first').fill(day);
+    await page.locator('#id_last').fill(day);
+    await page.locator('#id_name').fill(name);
+    await page.getByLabel(/SIM-DES1/).check();
+    const option = page.locator('#id_rule option').filter({hasText:name});
+    await page.locator('#id_rule').selectOption(await option.getAttribute('value'));
+    await page.getByRole('button',{name:'Publish shifts'}).click();
+    await page.getByRole('button',{name:'Confirm',exact:true}).click();
+    await expect(page.locator('table').getByText('Overdue',{exact:true})).toBeVisible();
+    await tools.getByRole('link',{name:'Alert queue'}).click();
+    await inspect(page,info,'alerts');
+    await page.getByLabel('Station or shift').fill(name);
+    await page.getByRole('button',{name:'Search',exact:true}).click();
+    await page.locator('table a').first().click();
+    await inspect(page,info,'handover');
+    await page.locator('#id_officers').fill('Team A');
+    await page.locator('#id_zero').check();
+    await page.locator('#id_pending').fill('None');
+    await page.locator('#id_handover').fill('Team B');
+    await page.getByRole('button',{name:'Submit report'}).click();
+    await page.getByRole('button',{name:'Confirm',exact:true}).click();
+    await expect(page.getByText('Confirmed zero',{exact:true})).toBeVisible();
+    await inspect(page,info,'history');
+  });
+}

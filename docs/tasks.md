@@ -1,6 +1,6 @@
 # Planning and delivery register
 
-I01 and I02 confirmed. I03–I05, I06–I11 and I12–I14 authorized. Render automation is separate infrastructure work. See the [master development plan](master-development-plan.md) for scope.
+I01 and I02 confirmed. I03–I05, I06–I11, I12–I14 and I15–I20 authorized. Render automation is separate infrastructure work. See the [master development plan](master-development-plan.md) for scope.
 
 Use the [increment tracker](increments.md) for individual steps, the [traceability index](traceability.md) for dependencies by area and the [review log](increment-reviews.md) for decisions. This table summarizes areas only. Keep partial results visible until every required working step is confirmed. Report preview acceptance separately.
 
@@ -9,7 +9,7 @@ Use the [increment tracker](increments.md) for individual steps, the [traceabili
 | Area | Status | Acceptance scenarios | Evidence / gap |
 |---|---|---|---|
 | M01 Access | Partial | T13 | [I01 confirmed](increment-reviews.md#i01-confirmation). [I02 confirmed](increment-reviews.md#i02-confirmation). [I03–I05 review](increment-reviews.md#i03-i05-r01) pending. |
-| M02 Headquarters | Planned | T07, T14 | Pending |
+| M02 Headquarters | Partial | T07, T14 | [I15–I20](increment-reviews.md#i15-i20-r01) review pending |
 | M03 Directory | Partial | T01, T14 and reassignment | [I06–I11](increment-reviews.md#i06-i11-r01) and [I12–I14](increment-reviews.md#i12-i14-r01) reviews pending |
 | M04 Registration | Planned | T01–T05 | Pending |
 | M05 Goods and evidence | Planned | T02, T07, T13 | Pending |
@@ -21,8 +21,8 @@ Use the [increment tracker](increments.md) for individual steps, the [traceabili
 | M11 Release | Planned | T03, T15 | Pending |
 | M12 Auction | Planned | T10, T11 | Pending |
 | M13 Disposal | Planned | T12 | Pending |
-| M14 Reporting | Planned | T14, T15 | Pending |
-| M15 Guidance | Planned | T06, T07, T10 | Pending |
+| M14 Reporting | Partial | T14, T15 | [I15–I20](increment-reviews.md#i15-i20-r01) review pending |
+| M15 Guidance | Partial | T06, T07, T10 | [I15–I20](increment-reviews.md#i15-i20-r01) review pending |
 | Integration boundary | Planned | No external side effects | Pending |
 
 At review, record owner, evidence, failed checks and next action. Keep untested or blocked working targets visible. Record any proposed change in presentation level for explicit approval.

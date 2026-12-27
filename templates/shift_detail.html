@@ -1,0 +1,72 @@
+{% extends "shift_base.html" %}
+{% block shifts %}
+<section class="panel">
+  <div class="links justify-between"><h2>{{ item.label }}</h2><a href="{% url 'shifts' %}?first={{ item.day|date:'Y-m-d' }}">Day coverage</a></div>
+  <p>{{ item.start|portal_time }} – {{ item.end|portal_time }}</p>
+  {% if item.filed %}<p class="badge ok">{% if item.zero %}Confirmed zero{% else %}Activity{% endif %} · Filed {{ item.filed|portal_time }}{% if item.late %} · Late{% endif %}</p>
+  {% elif item.end > now %}<p class="badge">Filing opens at shift end</p>
+  {% elif item.overdue %}<p class="badge stop">Overdue · demonstration target</p>
+  {% else %}<p class="badge warn">Outstanding</p>{% endif %}
+  {% if item.due %}<p>Demonstration target · {{ item.due|portal_time }}</p>
+    <p>{% if not item.filed and now >= item.escalation %}Escalated{% else %}Escalation threshold{% endif %} · {{ item.escalation|portal_time }} · {{ item.rule.recipient }}</p>
+  {% else %}<p class="notice warn">Deadline unverified</p>{% endif %}
+</section>
+<div class="context-grid mt-5">
+<section class="panel">
+  <h2>Reporting checklist</h2>
+  {% include "shift_guide.html" with rule=item.rule %}
+</section>
+<section class="panel network-form">
+  <h2>Next action</h2>
+  {% if waiting %}<p class="notice warn">Correction awaiting independent review. The accepted report still counts.</p>
+  {% elif now < item.end %}<p>Check the duty roster and prepare the handover.</p>
+  {% elif not item.filed %}<p>Submit activity or confirm zero after checking the register.</p>
+  {% else %}<p>Report on file. Review the handover and any outstanding follow-up.</p>{% endif %}
+  {% if can_file and now >= item.end and not waiting %}
+    <details {% if not current or form.is_bound %}open{% endif %}><summary>{% if current %}Request correction{% else %}Station report{% endif %}</summary>
+    <p class="meta">Use fictional data. Enter counts from the register. For zero activity leave goods blank and all counts at zero.</p>
+    <form method="post" class="space-y-4">{% csrf_token %}{% include "fields.html" %}
+      <button class="primary" name="action" value="file" data-confirm="Check the duty team and activity. This version will remain in report history.">{% if current %}Submit correction{% else %}Submit report{% endif %}</button>
+    </form></details>
+  {% endif %}
+  {% if now >= item.end %}
+    <h3>Follow-up</h3>
+    {% if item.assignee %}<p>Assigned to {{ item.assignee.username }}</p>{% endif %}
+    {% if item.acknowledged %}<p>Acknowledged {{ item.acknowledged|portal_time }}</p>{% endif %}
+    {% if item.resolved %}<p>Resolved {{ item.resolved|portal_time }}</p>
+    {% else %}
+      {% if coordinate and not item.filed or coordinate and item.assignee_id %}<form method="post" class="space-y-4">{% csrf_token %}{% include "fields.html" with form=assignment %}
+        <button name="action" value="assign" {% if item.assignee_id %}data-confirm="Change the follow-up officer and require a new acknowledgement?"{% endif %}>{% if item.assignee_id %}Reassign follow-up{% else %}Assign follow-up{% endif %}</button></form>{% endif %}
+      {% if owner and not item.acknowledged %}<form method="post">{% csrf_token %}<button name="action" value="acknowledge">Acknowledge</button></form>{% endif %}
+      {% if item.acknowledged and item.filed %}{% if coordinate or owner %}<form method="post">{% csrf_token %}<button name="action" value="resolve">Resolve alert</button></form>{% endif %}{% endif %}
+      {% if not item.assignee %}<p class="meta">No officer assigned.</p>{% endif %}
+    {% endif %}
+  {% endif %}
+</section>
+</div>
+<section class="panel mt-5"><h2>Report history</h2>
+{% for report in reports %}
+<article class="shift-entry">
+  <h3>Version {{ report.version }} · {{ report.decision }} {% if report == current %}<span class="badge ok">Current</span>{% endif %}</h3>
+  <p class="meta">{{ report.author.username }} · {{ report.created|portal_time }}</p>
+  <p>Duty officers · {{ report.officers }}</p>
+  <p>{% if report.zero %}Confirmed zero{% else %}Cases {{ report.cases }} · Detentions {{ report.detentions }} · Seizures {{ report.seizures }}{% endif %}</p>
+  {% if report.goods %}<p>Goods and activity · {{ report.goods }}</p>{% endif %}
+  <p>Pending actions · {{ report.pending }}</p><p>Handover · {{ report.handover }}</p>
+  {% if report.reason %}<p>Correction reason · {{ report.reason }}</p>{% endif %}
+  {% if report.reviewer %}<p>Reviewed by {{ report.reviewer.username }} · {{ report.reviewed|portal_time }}</p>{% endif %}
+  {% if report == waiting and manage and report.author_id != user.pk %}
+  <form method="post" class="links">{% csrf_token %}<input type="hidden" name="proposal" value="{{ report.pk }}">
+    <button class="primary" name="action" value="approve" data-confirm="Use this version for station reporting?">Approve correction</button>
+    <button class="danger" name="action" value="reject" data-confirm="Keep the existing report in effect?">Reject correction</button>
+  </form>{% endif %}
+</article>
+{% empty %}<p>No report submitted.</p>{% endfor %}
+{% include "pagination.html" with page=reports label="Versions" %}
+</section>
+<section class="panel mt-5"><h2>Action history</h2>
+{% for event in events %}<p>{{ event.action }} · {{ event.actor.username }} · {{ event.at|portal_time }}</p>{% endfor %}
+<p>Published by {{ item.publisher.username|default:"Calendar setup" }} · {{ item.published|portal_time }}</p>
+{% include "pagination.html" with page=events label="Actions" %}
+</section>
+{% endblock %}

@@ -1,6 +1,31 @@
 """Short, optional task guidance keyed by Django route name."""
 
 GUIDES = {
+    "shifts": (
+        "Check expected reports for each station and shift.",
+        "Choose start dates and filters, then select Search. Open a station to file or inspect a report.",
+        "Confirmed zero counts as submitted. Refresh to see new reports. Times use Pakistan time.",
+    ),
+    "shift-calendar": (
+        "Publish duties for selected stations.",
+        "Choose a preset or enter times and dates. Earlier end times fall on the next day.",
+        "Publishing fixes the reporting list and guidance version. Check all selections first.",
+    ),
+    "shift-detail": (
+        "Review the station handover and its history.",
+        "Read the guidance and check duty officers and counts. Authorized officers can file once the shift ends.",
+        "Corrections need a reason and independent review. Never put personal information in examples.",
+    ),
+    "shift-rules": (
+        "Keep versions of the instructions used for reporting.",
+        "Record the source and steps. Leave both thresholds blank if no target is available.",
+        "New schedules can use this version. Earlier shifts retain their original guidance.",
+    ),
+    "shift-alerts": (
+        "Track reports awaiting follow-up.",
+        "Open a station to see its assignment. Assigned officers acknowledge and resolve after filing.",
+        "Refresh to recalculate reminders. An escalation is visible in this portal only.",
+    ),
     "login": (
         "Sign in with the account issued to you.",
         "Enter your username and password. Use the eye button to check what you typed.",

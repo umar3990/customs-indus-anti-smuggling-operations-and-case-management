@@ -36,3 +36,8 @@
 !organization/management/*.py
 !organization/management/commands/
 !organization/management/commands/*.py
+
+!shifts/
+!shifts/*.py
+!shifts/migrations/
+!shifts/migrations/*.py

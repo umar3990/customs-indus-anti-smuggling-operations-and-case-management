@@ -23,6 +23,7 @@ urlpatterns = [
     path("logout/", LogoutView.as_view(), name="logout"),
     path("health/", health),
     path("organization/", include("organization.urls")),
+    path("shifts/", include("shifts.urls")),
     path("profile/", views.profile, name="profile"),
     path("password/", views.password, name="password"),
     path("admin/password_change/", views.password, name="admin-password"),

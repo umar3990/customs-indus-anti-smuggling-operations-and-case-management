@@ -1,0 +1,50 @@
+{% extends "shift_base.html" %}
+{% block shifts %}
+<div class="links justify-between">
+  <h2>{% if alerts %}Follow-up{% else %}Station reports{% endif %} · {% if first %}{{ first|portal_date }}{% if last != first %} – {{ last|portal_date }}{% endif %}{% else %}All dates{% endif %}</h2>
+  <a href="{% url 'shifts' %}?first={{ yesterday|date:'Y-m-d' }}">Yesterday</a>
+  <a href="{% url 'shifts' %}">Today</a>
+  <a href="{% if request.GET %}{% querystring %}{% else %}{{ request.path }}{% endif %}">Refresh</a>
+</div>
+{% if not alerts %}
+<div class="metric-grid">
+  <a href="{% querystring status='' page=None %}"><strong>{{ counts.submitted }}/{{ counts.expected }}</strong>Submitted</a>
+  <a href="{% querystring status='Confirmed zero' page=None %}"><strong>{{ counts.zeros }}</strong>Confirmed zero</a>
+  <a href="{% querystring status='Outstanding' page=None %}"><strong>{{ counts.outstanding }}</strong>Outstanding</a>
+  <a href="{% querystring status='Overdue' page=None %}"><strong>{{ counts.overdue }}</strong>Overdue</a>
+</div>
+{% if counts.expected %}
+<div class="coverage-bar"><progress aria-label="Reporting compliance" value="{{ counts.submitted }}" max="{{ counts.expected }}"></progress><strong>{% widthratio counts.submitted counts.expected 100 %}%</strong></div>
+<p class="meta">{{ counts.activity }} with activity · {{ counts.running }} in progress · {{ counts.scheduled }} scheduled · {{ counts.pending }} corrections pending · {{ counts.escalated }} escalated</p>
+<p class="meta">Coverage includes all expected shifts in the selected period. Status filters affect the rows below.</p>
+{% else %}<p class="notice">No reports expected for this selection.</p>{% endif %}
+{% endif %}
+<section class="panel">
+  {% include "list_controls.html" with extra="shift_filters.html" %}
+  <div class="links justify-between mb-4">
+    <strong>{{ page.paginator.count }} matching shift{{ page.paginator.count|pluralize }}</strong>
+    <span class="meta">Updated {{ now|portal_time }}</span>
+  </div>
+  <p class="meta">Overdue and escalation use demonstration targets only. Open a station to review its report.</p>
+  <table class="records" aria-label="Station shifts">
+    <thead><tr><th scope="col">Station</th><th scope="col">Shift and timing</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+    {% for row in page %}
+      <tr><td><a href="{% url 'shift-detail' row.pk %}">{{ row.label }}</a>
+        <p class="meta">{{ row.region.name|default:"Region unassigned" }}</p></td>
+        <td>{{ row.name }} · {{ row.day|portal_date }}
+          <p class="meta">{{ row.start|time:"H:i" }} – {{ row.end|time:"H:i" }}{% if row.end.date != row.start.date %} next day{% endif %}</p>
+          {% if row.assignee %}<p class="meta">Assigned to {{ row.assignee.username }}</p>{% endif %}
+        </td>
+        <td><span class="badge {% if row.filed %}ok{% elif row.state == 'Overdue' %}stop{% elif row.state == 'Outstanding' %}warn{% endif %}">{{ row.state }}</span>
+          {% if row.late %}<p class="meta">Filed late</p>{% endif %}
+          {% if row.waiting %}<p class="meta">Correction pending</p>{% endif %}
+          {% if not row.filed and row.escalation and row.escalation <= now %}<p class="meta">Escalated · {{ row.rule.recipient }}</p>{% endif %}
+          {% if row.resolved %}<p>Resolved</p>{% elif row.acknowledged %}<p>Acknowledged</p>{% endif %}
+        </td></tr>
+    {% empty %}<tr><td colspan="3">{% include "empty.html" with message="No matching shifts." %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% include "pagination.html" with label="Shift reports" %}
+</section>
+{% endblock %}

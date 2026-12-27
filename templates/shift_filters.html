@@ -1,0 +1,10 @@
+<div><label for="first">From start date</label><input type="date" name="first" id="first" value="{{ first|date:'Y-m-d' }}"></div>
+<div><label for="last">Through start date</label><input type="date" name="last" id="last" value="{{ last|date:'Y-m-d' }}"></div>
+<div><label for="region">Region</label><select name="region" id="region"><option value="">All regions</option>
+{% for unit in regions %}<option value="{{ unit.pk }}" {% if request.GET.region == unit.pk|stringformat:"s" %}selected{% endif %}>{{ unit.name }}</option>{% endfor %}</select></div>
+<div><label for="station">Station</label><select name="station" id="station"><option value="">All stations</option>
+{% for unit in stations %}<option value="{{ unit.pk }}" {% if request.GET.station == unit.pk|stringformat:"s" %}selected{% endif %}>{{ unit.name }}</option>{% endfor %}</select></div>
+<div><label for="shift">Shift</label><select name="shift" id="shift"><option value="">All shifts</option>
+{% for name in names %}<option {% if request.GET.shift == name %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>
+<div><label for="status">Show rows</label><select name="status" id="status"><option value="">All statuses</option>
+{% for option in filters %}<option {% if status == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
