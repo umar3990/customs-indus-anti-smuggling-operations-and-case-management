@@ -9,15 +9,24 @@ On startup after migrations, `config.review_release` checks demo mode, exact ser
 See [handoff](handoff.md#december-review) for sign-in, outstanding scope and post-deploy checks. The same synthetic profiles and scenarios are generated independently. Runtime timestamps, document hashes, UUIDs and shift windows can differ. Password changes never propagate between databases.
 
 
-The existing Singapore Docker service **indus-as-cms** and Postgres **customs-indus-cms-db** share one [Blueprint](../render.yaml). Keep both resources. The Blueprint supplies DATABASE_URL through the internal connection string and generates SECRET_KEY on initial creation. Keep external database access blocked. No GitHub database credentials or deploy hook are required.
+The existing Singapore Docker service **indus-as-cms** and Postgres **customs-indus-cms-db** share one [Blueprint](../render.yaml). Keep both resources. The Blueprint supplies DATABASE_URL through the internal connection string and generates SECRET_KEY on initial creation. Keep external database access blocked. GitHub Actions triggers deployment using a repository secret; no database credentials belong in GitHub.
 
 ## One-time repair
 
 The failed release built successfully and exited 127 because the shell tried to execute a quoted command as one program. The Dockerfile now owns startup.
 
 1. In GitHub Actions enable **Project checks**. In the existing Render Blueprint check branch **main** and path **render.yaml**. For the first sync after the dashboard renames, temporarily turn off Blueprint auto-sync and review the proposed changes after pushing. Use the existing Blueprint only. Stop if Render proposes creating, replacing or deleting resources or changing plans.
-2. Use **Manual sync** on the existing Blueprint after checks pass. In web service Settings → Deploy clear **Docker Command** if the old override remains. Leave **Pre-Deploy Command** empty. Verify **On Commit**, one instance and **/health/**. Enable Blueprint auto-sync for future changes.
-3. Compare the deployed commit in Events with GitHub. If necessary deploy the latest passing commit once. Confirm [health](https://customs-indus-demo.onrender.com/health/) returns Ready and [home](https://customs-indus-demo.onrender.com/) opens sign-in. Check logs for migrations and Gunicorn. No account is created without explicit setup passwords. Local accounts stay local.
+2. Follow [GitHub-triggered deployment](#github-triggered-deployment) to rotate the hook and add the GitHub secret. Use **Manual sync** on the existing Blueprint. In web service Settings → Deploy clear **Docker Command** if the old override remains. Leave **Pre-Deploy Command** empty. Verify auto-deploy is **Off**, one instance and **/health/**. Enable Blueprint auto-sync for future changes.
+3. A successful **Project checks** run after a push to `main` triggers **Deploy to Render** for that commit. Use **Actions → Deploy to Render → Run workflow** to retry after adding or rotating the secret. Check the workflow result and compare the deployed commit in Render Events with GitHub. Confirm [health](https://customs-indus-demo.onrender.com/health/) returns Ready and [home](https://customs-indus-demo.onrender.com/) opens sign-in. Check logs for migrations and Gunicorn. No account is created without explicit setup passwords. Local accounts stay local.
+
+## GitHub-triggered deployment
+
+The [Deploy to Render workflow](../.github/workflows/render-deploy.yml) sends a POST request after **Project checks** succeeds for a push to `main`. It requests the exact checked commit. `render.yaml` disables Render's built-in commit trigger so one push cannot launch competing builds. The hook URL is a credential; never store it in the repository or a tracked environment file.
+
+1. In Render **indus-as-cms → Settings → Deploy**, regenerate the deploy hook. The previously displayed hook was pasted into chat and must not be reused.
+2. In GitHub **Settings → Secrets and variables → Actions → New repository secret**, add `RENDER_DEPLOY_HOOK_URL` and paste the newly generated Render URL directly into the secret value.
+3. For a retry, open **Actions → Deploy to Render → Run workflow** on `main`. A failed workflow reports a missing or invalid secret without printing its value.
+4. Verify the deployment in Render Events by matching the commit SHA, then check `/health/` and the application route. A successful hook request only confirms that Render accepted the deploy request.
 
 ## One-time encrypted setup (I05a)
 
@@ -49,7 +58,7 @@ I02 requires the accounts schema and a first administrator. Migrations create th
 
 ## Release checks
 
-On pushes to main, Render starts deployment immediately and GitHub runs only `make lint`. A failed check does not block deployment. Check Render Events and GitHub Actions separately. See the [deployment decision](decisions/0002-demo-deploys.md).
+On pushes to `main`, GitHub runs the lightweight `Project checks` lint job. After it succeeds, the [Deploy to Render workflow](#github-triggered-deployment) requests the exact commit through the Render deploy hook. Render's built-in commit trigger is off to prevent duplicate builds. A failed lint check does not deploy. Check Render Events and GitHub Actions separately. See [decision 0005](decisions/0005-github-render-deploy-hook.md).
 
 Pull requests automatically run the full suite. At each review milestone use **GitHub → Actions → Project checks → Run workflow** for the branch under review. Confirm the run matches the reviewed commit and record the result. If a passing full run already covers the same revision, reuse it.
 

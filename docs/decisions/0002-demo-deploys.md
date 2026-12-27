@@ -1,7 +1,7 @@
 # Deploy the demo on commits to main
 
 **Date** 2026-12-26
-**Status** Accepted
+**Status** Superseded by [0005](0005-github-render-deploy-hook.md)
 
 ## Context
 

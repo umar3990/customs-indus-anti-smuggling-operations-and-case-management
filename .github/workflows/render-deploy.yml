@@ -1,0 +1,50 @@
+name: Deploy to Render
+on:
+  workflow_run:
+    workflows: [Project checks]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: render-main-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (
+        github.event_name == 'workflow_run' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.conclusion == 'success'
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Request deployment of the checked commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$RENDER_DEPLOY_HOOK_URL" ]]; then
+            echo "::error title=Missing repository secret::Add RENDER_DEPLOY_HOOK_URL in GitHub Actions secrets."
+            exit 1
+          fi
+          if [[ "$RENDER_DEPLOY_HOOK_URL" != https://api.render.com/deploy/* ]]; then
+            echo "::error title=Invalid deploy hook::The repository secret must contain the Render deploy hook URL."
+            exit 1
+          fi
+          if [[ ! "$DEPLOY_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error title=Invalid commit::The requested deploy commit is not a full Git SHA."
+            exit 1
+          fi
+          separator='?'
+          if [[ "$RENDER_DEPLOY_HOOK_URL" == *\?* ]]; then
+            separator='&'
+          fi
+          curl --fail --silent --show-error --request POST --output /dev/null \
+            "${RENDER_DEPLOY_HOOK_URL}${separator}ref=${DEPLOY_SHA}"
+          echo "Render accepted deployment request for ${DEPLOY_SHA}. Verify it in Render Events."
