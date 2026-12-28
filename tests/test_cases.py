@@ -460,4 +460,40 @@ def test_papers_correction_and_line_outcomes(group):
     assert b"North gate" in history.content
     assert f"Returned line G{values['item']}".encode() in history.content
     assert case.workflow_status == "Converted to seizure"
-    assert mis.get(url(case, "decisions/")).status_code == 200
+    outcomes_page = mis.get(url(case, "decisions/"))
+    assert outcomes_page.status_code == 200
+    assert b"Stage 4 of 4" in outcomes_page.content
+    assert b"Converted to seizure" in outcomes_page.content
+
+
+def test_case_progress_stages_and_register_filters(group):
+    from cases.services import case_progress
+
+    mis, officer = group["004"], group["003"]
+    case = create(mis, route="field")
+
+    draft_progress = case_progress(case)
+    assert draft_progress["meter_percent"] == 33
+    assert draft_progress["stages"][0]["state"] == "current"
+    assert b"Add inventory" in mis.get(url(case)).content
+    assert b"Step 1/4" in mis.get("/cases/", {"status": "draft"}).content
+
+    assert add(mis, case, "people/", role="Owner", name="Owner A").status_code == 302
+    assert add(mis, case, "goods/", **item()).status_code == 302
+    case.refresh_from_db()
+    ready_progress = case_progress(case)
+    assert ready_progress["ready_to_submit"] is True
+    assert ready_progress["meter_percent"] == 100
+
+    assert add(mis, case, "", action="submit").status_code == 302
+    assert b"Awaiting officer verification" in mis.get("/cases/", {"status": "submitted"}).content
+
+    assert add(officer, case, "decisions/?action=return", reason="Clarify").status_code == 302
+    assert b"Clarification requested" in mis.get("/cases/", {"status": "clarification"}).content
+    assert b"Stage 2 of 4" in mis.get(url(case)).content
+
+    assert add(officer, case, "decisions/?action=verify", reason="Verified").status_code == 302
+    assert b"Verified" in mis.get("/cases/", {"status": "verified"}).content
+    assert b"Stage 3 of 4" in mis.get(url(case)).content
+
+

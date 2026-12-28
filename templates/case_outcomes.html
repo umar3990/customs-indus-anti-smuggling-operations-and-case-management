@@ -1,10 +1,13 @@
 {% extends "workspace.html" %}{% block workspace %}
-<h1>{{ case.code }} · Verification and decisions</h1>
-<div class="links"><a href="{% url 'case-detail' case.reference %}">Case overview</a><a href="{% url 'case-tab' case.reference 'history' %}">Case history</a></div>
-<details class="panel"><summary>Using this section</summary><p>Upload supporting papers under Evidence before recording a decision. A return for clarification keeps the submission locked. Append the response or request a correction.</p></details>
-<nav class="links" aria-label="Available decisions">{% for key,text in actions %}<a href="?action={{ key }}">{{ text }}</a>{% endfor %}</nav>
+<div class="links justify-between mb-4">
+  <h1>{{ case.code }} · Verification and decisions</h1>
+  <div class="links"><a href="{% url 'case-detail' case.reference %}">Case overview</a><a href="{% url 'case-tab' case.reference 'history' %}">Case history</a></div>
+</div>
+{% include "case_progress.html" %}
+<details class="panel mb-4"><summary>Using this section</summary><p>Upload supporting papers under Evidence before recording a decision. A return for clarification keeps the submission locked. Append the response or request a correction.</p></details>
+{% if actions %}<nav class="links mb-4" aria-label="Available decisions">{% for key,text in actions %}<a {% if request.GET.action == key %}class="primary"{% endif %} href="?action={{ key }}">{{ text }}</a>{% endfor %}</nav>{% endif %}
 {% if label == "Request a correction" %}<p class="notice">Reviewer · Regional Deputy Collector · {{ case.region|default:"Region unassigned" }}</p>{% endif %}
-{% if form %}<section class="panel network-form"><h2>{{ label }}</h2>{% include "case_form.html" %}</section>{% endif %}
+{% if form %}<section class="panel network-form mb-4"><h2>{{ label }}</h2>{% include "case_form.html" %}</section>{% endif %}
 <section class="panel"><h2>Decision register</h2>{% for row in page %}
 <article class="shift-entry"><strong>#{{ row.pk }} · {{ row.action|capfirst }}</strong><p>{{ row.actor|person_name }} · {{ row.at|portal_time }} · {{ row.reason }}</p>
 {% include "case_decision_facts.html" %}

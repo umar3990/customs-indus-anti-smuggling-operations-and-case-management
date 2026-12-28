@@ -11,13 +11,16 @@
   {% include "list_controls.html" with extra="case_filters.html" %}
   <p class="text-sm my-4">{{ page.paginator.count }} visible case{{ page.paginator.count|pluralize }} · Pakistan time</p>
   <table class="records" aria-label="Registered cases">
-    <thead><tr><th scope="col">Case and station</th><th scope="col">Event</th><th scope="col">Intake</th></tr></thead>
+    <thead><tr><th scope="col">Case and station</th><th scope="col">Event</th><th scope="col">Stage</th></tr></thead>
     <tbody>{% for row in page %}
       <tr><td><a href="{% url 'case-detail' row.reference %}">{{ row.code }}</a> · {{ row.station_label }}
         <p class="text-sm">{{ row.get_kind_display }} · {{ row.serial|default:"No paper serial" }}</p></td>
         <td>{{ row.occurred|portal_time }}<p class="text-sm">{{ row.place }}</p></td>
-        <td>{% if row.restricted %}<span class="badge warn">Restricted</span>{% endif %}
-          <span class="badge">{% if row.submitted %}Submitted{% else %}Draft{% endif %}</span></td></tr>
+        <td><div class="stage-cell">
+          <div class="stage-badges">{% if row.restricted %}<span class="badge warn">Restricted</span>{% endif %}
+            <span class="badge{% if row.stage.tone %} {{ row.stage.tone }}{% endif %}">{{ row.stage.label }}</span></div>
+          <span class="stage-pips" aria-label="Stage {{ row.stage.step }} of 4">{% for n in row.stage.steps %}<i class="{% if n < row.stage.step %}is-done{% elif n == row.stage.step %}is-current{% if row.stage.tone == 'warn' %} is-warn{% endif %}{% endif %}"></i>{% endfor %}<small>Step {{ row.stage.step }}/4</small></span>
+        </div></td></tr>
     {% empty %}<tr><td colspan="3">{% include "empty.html" with message="No cases in this selection." %}</td></tr>{% endfor %}</tbody>
   </table>
   {% include "pagination.html" with label="Case register" %}

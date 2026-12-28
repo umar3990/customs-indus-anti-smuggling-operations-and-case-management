@@ -1,0 +1,41 @@
+<section class="panel case-progress mb-4" aria-label="Case progress">
+  <div class="links justify-between">
+    <strong>{{ case.station_label }}</strong>
+    <div class="links case-badges">
+      {% if case.restricted %}<span class="badge warn">Restricted</span>{% endif %}
+      <span class="badge{% if progress.status_tone %} {{ progress.status_tone }}{% endif %}">{{ case.workflow_status }}</span>
+    </div>
+  </div>
+  <p class="meta">{{ case.get_route_display }} · {{ case.occurred|portal_time }} · {{ case.place }}</p>
+  <div class="case-meter-wrap">
+    <div class="case-meter-head">
+      <span id="case-progress-label">{{ progress.meter_label }}</span>
+      <strong>{{ progress.meter_percent }}%</strong>
+    </div>
+    <progress class="case-progress-bar{% if progress.returned %} is-warn{% endif %}" aria-labelledby="case-progress-label" max="100" value="{{ progress.meter_percent }}">{{ progress.meter_percent }}%</progress>
+  </div>
+  <ol class="case-stepper">
+    {% for stage in progress.stages %}
+      <li class="case-step is-{{ stage.state }} tone-{{ stage.tone }}">
+        <span class="case-step-node" aria-hidden="true">
+          {% if stage.state == "done" %}
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5 8.5 14.5 15.5 6"/></svg>
+          {% else %}{{ stage.step }}{% endif %}
+        </span>
+        <div class="case-step-body">
+          {% if stage.target == "outcomes" %}
+            <a class="case-step-title" href="{% url 'case-outcomes' case.reference %}">{{ stage.title }}</a>
+          {% elif stage.target == "custody" %}
+            <a class="case-step-title" href="{% url 'custody' %}">{{ stage.title }}</a>
+          {% elif stage.target == "tab" %}
+            <a class="case-step-title" href="{% url 'case-tab' case.reference stage.tab %}">{{ stage.title }}</a>
+          {% else %}
+            <span class="case-step-title">{{ stage.title }}</span>
+          {% endif %}
+          <span class="case-step-note">{% if stage.state == "done" %}Done · {% elif stage.state == "current" %}Current · {% endif %}{{ stage.note }}</span>
+        </div>
+      </li>
+    {% endfor %}
+  </ol>
+  <p class="case-summary-line">{{ progress.counts.parties }} participant{{ progress.counts.parties|pluralize }} · {{ progress.counts.vehicles }} vehicle{{ progress.counts.vehicles|pluralize }} · {{ progress.counts.goods }} inventory line{{ progress.counts.goods|pluralize }} · {{ progress.counts.files }} evidence file{{ progress.counts.files|pluralize }} · {{ progress.counts.records }} service event{{ progress.counts.records|pluralize }}{% if progress.counts.custody %} · {{ progress.counts.custody }} custody package{{ progress.counts.custody|pluralize }}{% endif %}</p>
+</section>

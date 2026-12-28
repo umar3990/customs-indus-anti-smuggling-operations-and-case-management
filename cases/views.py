@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.db.models import CharField, Count, Q, Value
+from django.db.models import CharField, Count, OuterRef, Prefetch, Q, Subquery, Value
 from django.db.models.functions import Cast, Concat, LPad
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -22,8 +22,18 @@ from shifts.services import ZONE, local_day
 
 from .files import TYPES, store
 from .forms import Goods, Intake, Participant, Service, Transport, Upload
-from .models import Case, Evidence, Item, Party, Record, Vehicle
-from .services import PAPERS, local, log, officer_label, outstanding, packet, visible
+from .models import Case, CaseAction, Evidence, Item, Party, Record, Vehicle
+from .services import (
+    PAPERS,
+    case_progress,
+    local,
+    log,
+    officer_label,
+    outstanding,
+    packet,
+    stage_snapshot,
+    visible,
+)
 
 TABS = {
     "overview": "Overview",
@@ -78,9 +88,28 @@ def register(request):
     status = request.GET.get("status", "")
     if status in ("draft", "submitted"):
         rows = rows.filter(submitted__isnull=status == "draft")
+    elif status in ("clarification", "verified", "converted"):
+        latest_outcome = Subquery(
+            CaseAction.objects.filter(
+                case=OuterRef("pk"), action__in=["verify", "return", "convert"]
+            )
+            .order_by("-pk")
+            .values("action")[:1]
+        )
+        outcome_map = {"clarification": "return", "verified": "verify", "converted": "convert"}
+        rows = rows.filter(submitted__isnull=False).annotate(latest_outcome=latest_outcome)
+        rows = rows.filter(latest_outcome=outcome_map[status])
     kind = request.GET.get("kind", "")
     if kind in Case.Kind.values:
         rows = rows.filter(kind=kind)
+    rows = rows.prefetch_related(
+        Prefetch(
+            "decisions",
+            queryset=CaseAction.objects.filter(
+                action__in=["verify", "return", "convert"]
+            ).order_by("-pk"),
+        )
+    )
     rows, controls = list_controls(
         request,
         rows.annotate(number=Concat(Value("CI-"), LPad(Cast("pk", CharField()), 7, Value("0")))),
@@ -92,13 +121,16 @@ def register(request):
             "station": ("Station", "station_label"),
         },
     )
+    page = paginate(request, rows)
+    for row in page.object_list:
+        row.stage = stage_snapshot(row)
     record(request.user, "Case register viewed")
     return render(
         request,
         "case_list.html",
         dict(
             title="Case register",
-            page=paginate(request, rows),
+            page=page,
             controls=controls,
             status=status,
             kind=kind,
@@ -253,6 +285,7 @@ def detail(request, ref, tab="overview"):
             own=own,
             missing=missing,
             papers=papers,
+            progress=case_progress(case, custody_access=request.access.custody),
             page=paginate(request, entries[tab].order_by("-pk")) if tab in entries else None,
         ),
     )
@@ -373,6 +406,7 @@ def outcomes(request, ref):
             form=form,
             label=LABELS.get(action),
             actions=[(key, LABELS[key]) for key in allowed],
+            progress=case_progress(case, custody_access=request.access.custody),
             page=paginate(
                 request, case.decisions.select_related("actor", "proposal").order_by("-pk")
             ),
