@@ -23,6 +23,7 @@ COPY accounts/ accounts/
 COPY organization/ organization/
 COPY shifts/ shifts/
 COPY cases/ cases/
+COPY custody/ custody/
 COPY tools/ tools/
 COPY reference/ reference/
 COPY templates/ templates/

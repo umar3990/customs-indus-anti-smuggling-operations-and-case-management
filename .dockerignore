@@ -46,4 +46,9 @@
 !cases/*.py
 !cases/migrations/
 !cases/migrations/*.py
+!custody/
+!custody/*.py
+!custody/migrations/
+!custody/migrations/*.py
 !config/indus-review-20261227.sealed
+!config/shared-dev-password.sealed
