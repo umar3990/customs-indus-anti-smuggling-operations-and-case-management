@@ -1,0 +1,22 @@
+{
+  "name": "customs-indus-demo-workbench",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-contained, isolated Node.js/Express demo workbench with SQLite sandbox for Customs Indus.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "lint": "node --check server.js && node --check routes.js && node --check db.js && node --check tests/workbench.test.js",
+    "test": "node --test tests/workbench.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0"
+  }
+}

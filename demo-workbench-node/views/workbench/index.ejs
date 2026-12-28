@@ -1,0 +1,121 @@
+<%- include('../partials/head', { title }) %>
+<%- include('partials/shell_start') %>
+
+<div class="links justify-between mb-5">
+  <div>
+    <h1>Database Explorer</h1>
+    <p class="text-sm text-[var(--muted)] mt-1">All <%= stats.totalTables %> discovered application and Django framework tables (<%= stats.populatedTables %> populated, <%= stats.emptyTables %> empty).</p>
+  </div>
+  <details class="text-right">
+    <summary class="py-2 px-3 rounded border border-[var(--control)] bg-[var(--surface)] inline-block text-sm">Reset sandbox database</summary>
+    <div class="panel mt-2 text-left max-w-sm">
+      <p class="text-sm mb-3">Restores all <%= stats.totalTables %> synthetic tables to their initial fictional seed state. All test edits will be discarded.</p>
+      <form method="post" action="<%= basePath %>/reset/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+        <input type="hidden" name="return_to" value="<%= basePath %>/database/">
+        <button type="submit" class="explorer-btn-danger w-full">Confirm reset to seed state</button>
+      </form>
+    </div>
+  </details>
+</div>
+
+<section class="panel mb-5" aria-label="Filter tables">
+  <form class="filters" method="get" action="<%= basePath %>/database/">
+    <div class="grow min-w-[200px]">
+      <label for="table-q">Search tables or columns</label>
+      <input id="table-q" type="text" name="q" maxlength="100" value="<%= q %>" placeholder="e.g. session, role, password...">
+    </div>
+    <div>
+      <label for="category">Category</label>
+      <select id="category" name="category">
+        <option value="">All categories</option>
+        <% for (const cat of categories) { %>
+          <option value="<%= cat %>" <%= category === cat ? 'selected' : '' %>><%= cat %></option>
+        <% } %>
+      </select>
+    </div>
+    <div>
+      <label for="fill">Population</label>
+      <select id="fill" name="fill">
+        <option value="">All tables</option>
+        <option value="populated" <%= fill === 'populated' ? 'selected' : '' %>>Populated only</option>
+        <option value="empty" <%= fill === 'empty' ? 'selected' : '' %>>Empty only</option>
+      </select>
+    </div>
+    <button type="submit" class="primary">Filter</button>
+    <a href="<%= basePath %>/database/">Clear</a>
+  </form>
+</section>
+
+<section class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6" aria-label="Database summary">
+  <div class="explorer-stat"><strong><%= stats.totalTables %></strong><span>Discovered tables</span></div>
+  <div class="explorer-stat"><strong><%= stats.totalColumns %></strong><span>Total columns visible</span></div>
+  <div class="explorer-stat"><strong><%= stats.totalRecords %></strong><span>Synthetic records</span></div>
+  <div class="explorer-stat"><strong><%= stats.totalRelationships %></strong><span>Foreign-key links</span></div>
+</section>
+
+<h2 class="text-lg font-bold mb-3">Showing <%= tables.length %> of <%= allTablesCount %> tables</h2>
+<div class="explorer-grid-cards mb-8">
+  <% if (tables.length === 0) { %>
+    <p class="panel text-[var(--muted)] col-span-full">No tables match these filters. <a href="<%= basePath %>/database/">Show all tables</a>.</p>
+  <% } else { %>
+    <% for (const table of tables) { %>
+      <article class="panel flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <a href="<%= basePath %>/database/<%= table.name %>/" class="text-base font-bold explorer-mono"><%= table.name %></a>
+            <p class="text-xs text-[var(--muted)] mt-0.5"><%= table.category %> · <%= table.model %></p>
+          </div>
+          <span class="badge <%= table.count > 0 ? 'ok' : 'warn' %>"><%= table.count %> row<%= table.count === 1 ? '' : 's' %></span>
+        </div>
+        <p class="text-sm text-[var(--muted)] flex-1"><%= table.description %></p>
+        <div class="explorer-tag-row text-xs">
+          <span class="badge"><%= table.columns.length %> cols</span>
+          <span class="badge">PK: <%= table.pk %></span>
+          <% if (table.fkCount > 0) { %><span class="badge"><%= table.fkCount %> FK</span><% } %>
+          <% if (table.hasJson) { %><span class="badge">JSON</span><% } %>
+          <% if (table.editable === false) { %><span class="badge">Read-only</span><% } %>
+          <% if (table.syntheticCredentials) { %><span class="badge warn">Synthetic creds</span><% } %>
+        </div>
+        <div class="links pt-2 border-t border-[var(--line)] text-sm">
+          <a href="<%= basePath %>/database/<%= table.name %>/">Explore data &amp; schema</a>
+          <% if (table.editable !== false) { %><a href="<%= basePath %>/database/<%= table.name %>/new/">+ New record</a><% } %>
+        </div>
+      </article>
+    <% } %>
+  <% } %>
+</div>
+
+<section class="panel" aria-labelledby="fk-heading">
+  <h2 id="fk-heading" class="text-lg font-bold mb-3">Foreign-key relationships (<%= relationships.length %>)</h2>
+  <div class="explorer-scroll">
+    <table class="explorer-table">
+      <thead>
+        <tr>
+          <th>Source table</th>
+          <th>Column</th>
+          <th>Target table</th>
+          <th>Target column</th>
+          <th>Cardinality</th>
+          <th>On delete rule</th>
+          <th>Constraint type</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for (const rel of relationships) { %>
+          <tr>
+            <td><a href="<%= basePath %>/database/<%= rel.fromTable %>/" class="explorer-mono"><%= rel.fromTable %></a></td>
+            <td class="explorer-mono"><%= rel.fromColumn %></td>
+            <td><a href="<%= basePath %>/database/<%= rel.toTable %>/" class="explorer-mono"><%= rel.toTable %></a></td>
+            <td class="explorer-mono"><%= rel.toColumn %></td>
+            <td><%= rel.unique ? '1 : 1' : 'N : 1' %></td>
+            <td><span class="badge <%= rel.onDelete === 'PROTECT' ? 'stop' : (rel.onDelete === 'CASCADE' ? 'warn' : '') %>"><%= rel.onDelete %></span></td>
+            <td><%= rel.soft ? 'Soft reference (nullable)' : 'Enforced FK' %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<%- include('partials/shell_end') %>

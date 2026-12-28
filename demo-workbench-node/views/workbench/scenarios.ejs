@@ -1,0 +1,55 @@
+<%- include('../partials/head', { title }) %>
+<%- include('partials/shell_start') %>
+
+<div class="links justify-between mb-5">
+  <div>
+    <h1>Scenario Simulator</h1>
+    <p class="text-sm text-[var(--muted)] mt-1">Run CSRF-protected Customs Indus workflows against the disposable synthetic database only.</p>
+  </div>
+  <form method="post" action="<%= basePath %>/reset/">
+    <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+    <input type="hidden" name="return_to" value="<%= basePath %>/scenarios/">
+    <button type="submit" class="explorer-btn-danger text-sm">Reset &amp; reseed sandbox</button>
+  </form>
+</div>
+
+<% if (lastResult) { %>
+  <section class="panel mb-5" role="status">
+    <div class="explorer-tag-row mb-2">
+      <span class="badge <%= lastResult.ok ? 'ok' : 'stop' %>"><%= lastResult.ok ? 'Completed' : 'Refused' %></span>
+      <strong><%= lastResult.scenario.title %></strong>
+    </div>
+    <p class="text-sm"><%= lastResult.message %></p>
+    <% if (lastResult.links && lastResult.links.length) { %>
+      <div class="links mt-3 text-sm">
+        <span class="text-[var(--muted)]">Inspect records:</span>
+        <% for (const link of lastResult.links) { %>
+          <a href="<%= link.url %>" class="explorer-mono"><%= link.label %></a>
+        <% } %>
+      </div>
+    <% } %>
+  </section>
+<% } %>
+
+<div class="explorer-grid-cards">
+  <% for (const s of scenarios) { %>
+    <article class="panel flex flex-col gap-3">
+      <div>
+        <span class="badge"><%= s.category %></span>
+        <h2 class="text-base font-bold mt-2"><%= s.title %></h2>
+      </div>
+      <p class="text-sm text-[var(--muted)] flex-1"><%= s.summary %></p>
+      <div class="explorer-tag-row text-xs">
+        <% for (const tbl of s.tablesAffected) { %>
+          <a href="<%= basePath %>/database/<%= tbl %>/" class="explorer-mono"><%= tbl %></a>
+        <% } %>
+      </div>
+      <form method="post" action="<%= basePath %>/scenarios/<%= s.id %>/" class="pt-2 border-t border-[var(--line)]">
+        <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+        <button type="submit" class="primary w-full">Run scenario</button>
+      </form>
+    </article>
+  <% } %>
+</div>
+
+<%- include('partials/shell_end') %>

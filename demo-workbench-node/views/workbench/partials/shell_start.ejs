@@ -1,0 +1,32 @@
+<main class="explorer-shell">
+  <div class="service">
+    <img src="<%= basePath %>/static/customs.png" width="90" height="60" alt="Pakistan Customs">
+    <div class="mr-auto">
+      <strong class="text-xl">Customs Indus · Demo Workbench</strong>
+      <p>Self-Contained Node.js Edition · Isolated Disposable SQLite Database (<%= dbPath %>)</p>
+    </div>
+    <div class="links">
+      <span class="badge ok">No login required</span>
+    </div>
+  </div>
+
+  <nav class="explorer-nav-strip mb-4" aria-label="Demo workbench sections">
+    <a class="explorer-nav-item" href="<%= basePath %>/" <% if (wbTab === 'dashboard') { %>aria-current="page"<% } %>>Dashboard</a>
+    <a class="explorer-nav-item" href="<%= basePath %>/database/" <% if (wbTab === 'database') { %>aria-current="page"<% } %>>Database Explorer</a>
+    <a class="explorer-nav-item" href="<%= basePath %>/scenarios/" <% if (wbTab === 'scenarios') { %>aria-current="page"<% } %>>Scenario Simulator</a>
+    <a class="explorer-nav-item" href="<%= basePath %>/testing/" <% if (wbTab === 'testing') { %>aria-current="page"<% } %>>CRUD Testing</a>
+  </nav>
+
+  <div class="explorer-banner" role="note">
+    <div>
+      <strong>Isolated disposable SQLite database.</strong>
+      All tables, credentials, hashes, and session keys belong strictly to this sandbox. It never connects to PostgreSQL or requires the Django application.
+    </div>
+    <div class="links text-xs">
+      <a href="" class="font-semibold underline underline-offset-4">Refresh</a>
+    </div>
+  </div>
+
+  <% for (const msg of explorerMessages) { %>
+    <p class="badge <%= msg.type === 'stop' ? 'stop' : 'ok' %> mb-4 block" role="status"><%= msg.text %></p>
+  <% } %>

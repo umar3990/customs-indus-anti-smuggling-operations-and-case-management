@@ -1,0 +1,2 @@
+# Placeholder so the isolated data/ directory exists in Git checkouts.
+# demo-workbench.sqlite is generated and seeded automatically on startup.

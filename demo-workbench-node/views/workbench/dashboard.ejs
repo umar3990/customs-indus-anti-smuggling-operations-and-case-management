@@ -1,0 +1,112 @@
+<%- include('../partials/head', { title: 'Demo Workbench' }) %>
+<%- include('partials/shell_start') %>
+
+<div class="links justify-between mb-5">
+  <div>
+    <h1>Customs Indus Demo Workbench</h1>
+    <p class="text-sm text-[var(--muted)] mt-1">No login required. Explore the discovered schema, inspect synthetic records, simulate workflows, and run CSRF-protected CRUD tests.</p>
+  </div>
+  <div class="links">
+    <a class="primary" href="<%= basePath %>/database/">Open Database Explorer</a>
+    <details class="text-right">
+      <summary class="py-2 px-3 rounded border border-[var(--control)] bg-[var(--surface)] inline-block text-sm">Reset &amp; reseed DB</summary>
+      <div class="panel mt-2 text-left max-w-sm">
+        <p class="text-sm mb-3">Resets ONLY the disposable synthetic database back to its initial seed state.</p>
+        <form method="post" action="<%= basePath %>/reset/">
+          <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+          <input type="hidden" name="return_to" value="<%= basePath %>/">
+          <button type="submit" class="explorer-btn-danger w-full">Confirm reset &amp; reseed</button>
+        </form>
+      </div>
+    </details>
+  </div>
+</div>
+
+<section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6" aria-label="Database metrics">
+  <div class="explorer-stat"><strong><%= stats.totalTables %></strong><span>Discovered tables</span></div>
+  <div class="explorer-stat"><strong><%= stats.populatedTables %></strong><span>Populated tables</span></div>
+  <div class="explorer-stat"><strong><%= stats.emptyTables %></strong><span>Empty tables</span></div>
+  <div class="explorer-stat"><strong><%= stats.totalRecords %></strong><span>Synthetic records</span></div>
+  <div class="explorer-stat"><strong><%= stats.totalColumns %></strong><span>Visible columns</span></div>
+  <div class="explorer-stat"><strong><%= stats.totalRelationships %></strong><span>FK relationships</span></div>
+</section>
+
+<div class="context-grid mb-6">
+  <section class="panel" aria-labelledby="quick-cards">
+    <h2 id="quick-cards" class="text-lg font-bold mb-3">Workbench modules</h2>
+    <ul class="space-y-3 text-sm">
+      <li class="border-t border-[var(--line)] pt-3 first:border-t-0 first:pt-0">
+        <a href="<%= basePath %>/database/" class="font-bold">Database Explorer</a>
+        <p class="text-[var(--muted)] mt-0.5">Browse <%= stats.applicationTables %> application tables and <%= stats.frameworkTables %> Django framework tables, including <%= stats.emptyTables %> empty tables, with full column metadata and FK navigation.</p>
+      </li>
+      <li class="border-t border-[var(--line)] pt-3">
+        <a href="<%= basePath %>/scenarios/" class="font-bold">Scenario Simulator</a>
+        <p class="text-[var(--muted)] mt-0.5">Run <%= scenarios.length %> interactive Customs Indus account, RBAC, session-revocation, and integrity workflows against synthetic data.</p>
+      </li>
+      <li class="border-t border-[var(--line)] pt-3">
+        <a href="<%= basePath %>/testing/" class="font-bold">CRUD Testing Interface</a>
+        <p class="text-[var(--muted)] mt-0.5">Execute live CSRF-protected GET, POST, PUT, PATCH, and DELETE requests against the isolated sandbox API with real validation errors.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="recent-heading">
+    <div class="links justify-between mb-3">
+      <h2 id="recent-heading" class="text-lg font-bold">Recent synthetic activity</h2>
+      <a href="<%= basePath %>/database/accounts_event/" class="text-sm">View all</a>
+    </div>
+    <ul class="space-y-2 text-sm">
+      <% for (const ev of recentEvents.slice(0, 6)) { %>
+        <li class="border-t border-[var(--line)] pt-2 first:border-t-0 first:pt-0 flex items-start justify-between gap-2">
+          <div>
+            <a href="<%= basePath %>/database/accounts_event/<%= ev.id %>/" class="font-semibold"><%= ev.action %></a>
+            <p class="text-xs text-[var(--muted)]"><%= ev.actor %> <% if (ev.target) { %>· <%= ev.target %><% } %></p>
+          </div>
+          <span class="badge <%= ev.denied ? 'stop' : 'ok' %>"><%= ev.denied ? 'Denied' : 'OK' %></span>
+        </li>
+      <% } %>
+    </ul>
+  </section>
+</div>
+
+<section class="panel" aria-labelledby="inv-heading">
+  <div class="links justify-between mb-3">
+    <h2 id="inv-heading" class="text-lg font-bold">Complete table inventory (<%= stats.totalTables %>)</h2>
+    <span class="text-xs text-[var(--muted)]"><%= stats.populatedTables %> populated · <%= stats.emptyTables %> empty</span>
+  </div>
+  <div class="explorer-scroll">
+    <table class="explorer-table">
+      <thead>
+        <tr>
+          <th>Table name</th>
+          <th>Group</th>
+          <th>Model source</th>
+          <th>Columns</th>
+          <th>Records</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for (const t of tables) { %>
+          <tr>
+            <td><a href="<%= basePath %>/database/<%= t.name %>/" class="explorer-mono font-bold"><%= t.name %></a></td>
+            <td><%= t.name.startsWith('accounts_') ? 'Application' : 'Django framework' %></td>
+            <td class="text-xs text-[var(--muted)]"><%= t.model %></td>
+            <td><%= t.columns.length %></td>
+            <td class="font-semibold"><%= t.count %></td>
+            <td><span class="badge <%= t.count > 0 ? 'ok' : 'warn' %>"><%= t.count > 0 ? 'Populated' : 'Empty' %></span></td>
+            <td class="text-xs">
+              <div class="flex gap-3">
+                <a href="<%= basePath %>/database/<%= t.name %>/">Browse</a>
+                <% if (t.editable !== false) { %><a href="<%= basePath %>/database/<%= t.name %>/new/">+ Add</a><% } %>
+              </div>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<%- include('partials/shell_end') %>

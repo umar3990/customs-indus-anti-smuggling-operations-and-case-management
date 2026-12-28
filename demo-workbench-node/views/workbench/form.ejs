@@ -1,0 +1,178 @@
+<%- include('../partials/head', { title }) %>
+<%- include('partials/shell_start') %>
+
+<div class="links justify-between mb-4">
+  <div>
+    <p class="text-sm text-[var(--muted)]">
+      <a href="<%= basePath %>/database/<%= schema.name %>/" class="explorer-mono"><%= schema.name %></a> /
+      <% if (isNew) { %>New record<% } else { %><a href="<%= basePath %>/database/<%= schema.name %>/<%= encodeURIComponent(record[schema.pk]) %>/"><%= schema.pk %>=<%= record[schema.pk] %></a> / Edit<% } %>
+    </p>
+    <h1 class="mt-1"><%= isNew ? 'Create' : 'Edit' %> <code class="explorer-mono"><%= schema.name %></code> record</h1>
+  </div>
+</div>
+
+<div id="dirty-banner" class="explorer-dirty" role="status" hidden>
+  <span>You have unsaved changes.</span>
+  <span class="text-xs font-normal">Save to persist in the isolated demonstration database.</span>
+</div>
+
+<section class="panel max-w-3xl">
+  <% if (errors._form && errors._form.length) { %>
+    <ul class="errorlist mb-4">
+      <% for (const err of errors._form) { %><li><%= err %></li><% } %>
+    </ul>
+  <% } %>
+
+  <form id="crud-form" method="post" class="space-y-5" novalidate>
+    <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+
+    <% for (const col of schema.columns) { %>
+      <% if (col.auto) { %>
+        <% if (!isNew) { %>
+          <div>
+            <label><%= col.name %> <span class="text-xs font-normal text-[var(--muted)]">(<%= col.type %> · auto PK, read-only)</span></label>
+            <div class="explorer-code"><%= record[col.name] %></div>
+          </div>
+        <% } %>
+        <% continue; %>
+      <% } %>
+
+      <% const val = values[col.name] !== undefined ? values[col.name] : ''; %>
+      <% const nullChecked = values[`${col.name}__null`] === true || values[`${col.name}__null`] === 'on'; %>
+      <% const colErrors = errors[col.name] || []; %>
+
+      <% if (schema.syntheticCredentials && col.name === 'password') { %>
+        <div class="p-4 rounded border border-[var(--line)] bg-[var(--canvas)] space-y-4">
+          <p class="text-sm font-bold">Synthetic credentials (isolated demo only — never connected to app login)</p>
+          <div>
+            <% if (errors.demo_plaintext_password) { %>
+              <ul class="errorlist mb-1"><% for (const err of errors.demo_plaintext_password) { %><li><%= err %></li><% } %></ul>
+            <% } %>
+            <label for="id_demo_plaintext_password">
+              Plaintext demo password <span class="badge warn ml-1">SYNTHETIC PLAINTEXT</span>
+            </label>
+            <p class="text-xs text-[var(--muted)] mb-1">Optional on edit. If entered, it will be hashed automatically into <code>password</code> and recorded in the sandbox credential ledger.</p>
+            <input type="text" id="id_demo_plaintext_password" name="demo_plaintext_password" value="<%= values.demo_plaintext_password || '' %>" placeholder="e.g. SynDemo!Test#99">
+          </div>
+          <div>
+            <% if (colErrors.length) { %>
+              <ul class="errorlist mb-1"><% for (const err of colErrors) { %><li><%= err %></li><% } %></ul>
+            <% } %>
+            <label for="id_password">
+              password <span class="badge ml-1">SYNTHETIC HASH · varchar(128)</span>
+            </label>
+            <p class="text-xs text-[var(--muted)] mb-1">Raw hashed column stored in <code>auth_user.password</code>. Leave blank only if entering a plaintext demo password above.</p>
+            <input type="text" id="id_password" name="password" maxlength="128" class="explorer-mono" value="<%= val %>">
+          </div>
+        </div>
+        <% continue; %>
+      <% } %>
+
+      <div>
+        <% if (colErrors.length) { %>
+          <ul class="errorlist mb-1"><% for (const err of colErrors) { %><li><%= err %></li><% } %></ul>
+        <% } %>
+
+        <% if (col.type === 'boolean') { %>
+          <% const isChecked = val === true || val === 'on' || val === 'true' || val === '1'; %>
+          <label class="flex items-center gap-3 cursor-pointer">
+            <input type="checkbox" name="<%= col.name %>" id="id_<%= col.name %>" style="width:20px;height:20px;accent-color:var(--action)" <%= isChecked ? 'checked' : '' %>>
+            <span>
+              <strong class="explorer-mono"><%= col.name %></strong>
+              <span class="text-xs font-normal text-[var(--muted)]"> (boolean · NOT NULL)</span>
+            </span>
+          </label>
+        <% } else { %>
+          <label for="id_<%= col.name %>">
+            <span class="explorer-mono"><%= col.name %></span>
+            <span class="text-xs font-normal text-[var(--muted)]">
+              (<%= col.type %><% if (col.pk) { %> · PK<% } %><% if (col.unique) { %> · UNIQUE<% } %><% if (col.nullable) { %> · nullable<% } else if (col.required && !col.allowBlank) { %> · required<% } %>)
+            </span>
+          </label>
+
+          <% if (col.fk && fkOptions[col.name]) { %>
+            <select name="<%= col.name %>" id="id_<%= col.name %>" class="w-full">
+              <option value=""><%= col.nullable ? '— NULL —' : '— Select record —' %></option>
+              <% for (const opt of fkOptions[col.name]) { %>
+                <option value="<%= opt.value %>" <%= String(val) === opt.value ? 'selected' : '' %>><%= opt.label %></option>
+              <% } %>
+            </select>
+          <% } else if (col.type === 'jsonb' || col.type === 'text') { %>
+            <textarea name="<%= col.name %>" id="id_<%= col.name %>" <% if (col.type === 'jsonb') { %>data-json-input="1"<% } %>><%= val %></textarea>
+            <% if (col.type === 'jsonb') { %>
+              <p class="text-xs mt-1 text-[var(--muted)]" data-json-status="id_<%= col.name %>">Valid JSON object or array required.</p>
+            <% } %>
+          <% } else if (col.type === 'bigint' || col.type === 'integer') { %>
+            <input type="number" name="<%= col.name %>" id="id_<%= col.name %>" step="1" <% if (col.min !== undefined) { %>min="<%= col.min %>"<% } %> value="<%= val %>">
+          <% } else { %>
+            <input type="<%= col.inputType === 'email' ? 'email' : 'text' %>" name="<%= col.name %>" id="id_<%= col.name %>" <% if (col.maxLength) { %>maxlength="<%= col.maxLength %>"<% } %> value="<%= val %>" class="<%= col.type === 'timestamptz' || col.pk || col.sensitiveKind === 'token' ? 'explorer-mono' : '' %>">
+          <% } %>
+
+          <% if (col.nullable) { %>
+            <label class="flex items-center gap-2 mt-2 text-xs font-normal text-[var(--muted)] cursor-pointer">
+              <input type="checkbox" name="<%= col.name %>__null" id="id_<%= col.name %>__null" style="width:16px;height:16px" <%= nullChecked ? 'checked' : '' %>>
+              Set to SQL <code>NULL</code>
+            </label>
+          <% } %>
+        <% } %>
+
+        <% if (col.description) { %>
+          <p class="text-xs text-[var(--muted)] mt-1"><%= col.description %></p>
+        <% } %>
+      </div>
+    <% } %>
+
+    <div class="links pt-4 border-t border-[var(--line)]">
+      <button type="submit" class="primary"><%= submitLabel %></button>
+      <a href="<%= isNew ? basePath + '/database/' + schema.name + '/' : basePath + '/database/' + schema.name + '/' + encodeURIComponent(record[schema.pk]) + '/' %>">Cancel</a>
+    </div>
+  </form>
+</section>
+
+<script>
+(() => {
+  const form = document.getElementById('crud-form');
+  const banner = document.getElementById('dirty-banner');
+  let dirty = false;
+  let submitting = false;
+
+  const markDirty = () => {
+    if (!dirty) {
+      dirty = true;
+      banner.hidden = false;
+    }
+  };
+
+  form.addEventListener('input', (e) => {
+    markDirty();
+    if (e.target.dataset && e.target.dataset.jsonInput) {
+      const status = document.querySelector('[data-json-status="' + e.target.id + '"]');
+      if (status) {
+        try {
+          const parsed = JSON.parse(e.target.value);
+          if (parsed && typeof parsed === 'object') {
+            status.textContent = 'Valid JSON.';
+            status.style.color = 'var(--success)';
+          } else {
+            status.textContent = 'JSON must be an object or array.';
+            status.style.color = 'var(--danger)';
+          }
+        } catch (err) {
+          status.textContent = 'Invalid JSON: ' + err.message;
+          status.style.color = 'var(--danger)';
+        }
+      }
+    }
+  });
+  form.addEventListener('change', markDirty);
+  form.addEventListener('submit', () => { submitting = true; });
+  window.addEventListener('beforeunload', (e) => {
+    if (dirty && !submitting) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+})();
+</script>
+
+<%- include('partials/shell_end') %>

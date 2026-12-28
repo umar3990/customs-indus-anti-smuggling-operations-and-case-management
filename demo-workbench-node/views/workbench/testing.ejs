@@ -1,0 +1,168 @@
+<%- include('../partials/head', { title }) %>
+<%- include('partials/shell_start') %>
+
+<div class="links justify-between mb-5">
+  <div>
+    <h1>CRUD Testing Interface</h1>
+    <p class="text-sm text-[var(--muted)] mt-1">Issue CSRF-protected <code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>PATCH</code>, and <code>DELETE</code> requests directly against the isolated synthetic API.</p>
+  </div>
+  <button type="button" id="api-reset" class="explorer-btn-danger text-sm">Reset &amp; reseed sandbox</button>
+</div>
+
+<div class="context-grid">
+  <section class="panel" aria-labelledby="req-heading">
+    <h2 id="req-heading" class="text-lg font-bold mb-4">Request builder</h2>
+    <div class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label for="api-method">HTTP method</label>
+          <select id="api-method" class="w-full">
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+            <option value="PUT">PUT</option>
+            <option value="PATCH">PATCH</option>
+            <option value="DELETE">DELETE</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label for="api-table">Target table</label>
+          <select id="api-table" class="w-full">
+            <% for (const t of tables) { %>
+              <option value="<%= t.name %>"><%= t.name %> (<%= t.count %> row<%= t.count === 1 ? '' : 's' %>)<%= t.editable === false ? ' [read-only]' : '' %></option>
+            <% } %>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="api-pk">Primary key (optional for GET list / POST create)</label>
+        <input type="text" id="api-pk" class="explorer-mono" placeholder="e.g. 1">
+      </div>
+
+      <div>
+        <label for="api-body">JSON request body (used for POST / PUT / PATCH)</label>
+        <textarea id="api-body" rows="8" spellcheck="false">{
+  "name": "API Test Role (synthetic)",
+  "directory_read": true,
+  "audit_read": false
+}</textarea>
+      </div>
+
+      <div class="text-xs text-[var(--muted)]">
+        Active request URL: <code id="api-url-preview" class="explorer-mono"><%= basePath %>/api/tables/auth_user/</code><br>
+        CSRF header: <code class="explorer-mono">X-CSRF-Token</code> (automatically read from <code>&lt;meta name="csrf-token"&gt;</code>)
+      </div>
+
+      <div class="links">
+        <button type="button" id="api-send" class="primary">Send request</button>
+        <button type="button" id="api-load-sample">Load sample payload</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="res-heading">
+    <div class="links justify-between mb-3">
+      <h2 id="res-heading" class="text-lg font-bold">Response</h2>
+      <span id="api-status" class="badge">Ready</span>
+    </div>
+    <pre id="api-output" class="explorer-code" style="min-height:320px;max-height:560px;overflow:auto">Select a table and click "Send request" to test live CRUD operations and CSRF verification.</pre>
+  </section>
+</div>
+
+<script>
+(() => {
+  const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+  const methodEl = document.getElementById('api-method');
+  const tableEl = document.getElementById('api-table');
+  const pkEl = document.getElementById('api-pk');
+  const bodyEl = document.getElementById('api-body');
+  const previewEl = document.getElementById('api-url-preview');
+  const statusEl = document.getElementById('api-status');
+  const outputEl = document.getElementById('api-output');
+
+  const SAMPLES = {
+    accounts_role: { name: 'API Test Role (synthetic)', directory_read: true, audit_read: false },
+    auth_group: { name: 'Sandbox Group (API test)' },
+    accounts_event: { actor: 'api.tester', action: 'API smoke test', target: 'workbench', denied: false, changes: { source: 'crud_testing_ui' } },
+    auth_user: { username: 'syn.api_user', demo_plaintext_password: 'SynApi!Test#26', first_name: 'API', last_name: 'Tester', email: 'syn.api@demo.invalid', is_active: true, date_joined: new Date().toISOString() },
+    accounts_accessstate: { user_id: 1, generation: 2, temporary: false, office: 'API Test Office (Synthetic)' },
+  };
+
+  function getUrl() {
+    const table = tableEl.value;
+    const pk = pkEl.value.trim();
+    return pk
+      ? '<%= basePath %>/api/tables/' + encodeURIComponent(table) + '/' + encodeURIComponent(pk) + '/'
+      : '<%= basePath %>/api/tables/' + encodeURIComponent(table) + '/';
+  }
+
+  function updatePreview() {
+    previewEl.textContent = getUrl();
+  }
+
+  methodEl.addEventListener('change', updatePreview);
+  tableEl.addEventListener('change', updatePreview);
+  pkEl.addEventListener('input', updatePreview);
+
+  document.getElementById('api-load-sample').addEventListener('click', () => {
+    const sample = SAMPLES[tableEl.value] || { name: 'Sample value' };
+    bodyEl.value = JSON.stringify(sample, null, 2);
+  });
+
+  document.getElementById('api-send').addEventListener('click', async () => {
+    const method = methodEl.value;
+    const url = getUrl();
+    const opts = {
+      method,
+      credentials: 'same-origin',
+      headers: {
+        'Accept': 'application/json',
+        'X-CSRF-Token': csrf,
+      },
+    };
+    if (method === 'POST' || method === 'PUT' || method === 'PATCH') {
+      try {
+        JSON.parse(bodyEl.value || '{}');
+      } catch (err) {
+        statusEl.className = 'badge stop';
+        statusEl.textContent = 'Invalid JSON';
+        outputEl.textContent = err.message;
+        return;
+      }
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = bodyEl.value || '{}';
+    }
+    statusEl.className = 'badge';
+    statusEl.textContent = 'Sending...';
+    try {
+      const res = await fetch(url, opts);
+      const data = await res.json().catch(() => ({}));
+      statusEl.className = res.ok ? 'badge ok' : 'badge stop';
+      statusEl.textContent = res.status + ' ' + res.statusText;
+      outputEl.textContent = JSON.stringify(data, null, 2);
+    } catch (err) {
+      statusEl.className = 'badge stop';
+      statusEl.textContent = 'Network error';
+      outputEl.textContent = err.message;
+    }
+  });
+
+  document.getElementById('api-reset').addEventListener('click', async () => {
+    statusEl.className = 'badge';
+    statusEl.textContent = 'Resetting...';
+    const res = await fetch('<%= basePath %>/api/reset/', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Accept': 'application/json', 'X-CSRF-Token': csrf },
+    });
+    const data = await res.json().catch(() => ({}));
+    statusEl.className = res.ok ? 'badge ok' : 'badge stop';
+    statusEl.textContent = res.status + ' ' + res.statusText;
+    outputEl.textContent = JSON.stringify(data, null, 2);
+  });
+
+  updatePreview();
+})();
+</script>
+
+<%- include('partials/shell_end') %>
