@@ -1,5 +1,6 @@
 {% extends "workspace.html" %}
 {% block workspace %}
+<div class="custody-workspace">
 <div class="links justify-between mb-5">
   <div>
     <h1>Discrepancy · {{ package.code }}</h1>
@@ -26,18 +27,18 @@
       </thead>
       <tbody>
         <tr>
-          <td>Dispatch (station)</td>
-          <td>{{ discrepancy.sent_quantity }} {{ package.unit_label }}</td>
-          <td>{{ discrepancy.receipt.dispatch.condition }}</td>
-          <td>{{ discrepancy.receipt.dispatch.sender_acknowledgement }}</td>
-          <td>{{ discrepancy.receipt.dispatch.sender.username }}</td>
+          <td data-label="Side"><div class="cell-value">Dispatch (station)</div></td>
+          <td data-label="Quantity"><div class="cell-value">{{ discrepancy.sent_quantity }} {{ package.unit_label }}</div></td>
+          <td data-label="Condition"><div class="cell-value">{{ discrepancy.receipt.dispatch.condition }}</div></td>
+          <td data-label="Acknowledgement"><div class="cell-value">{{ discrepancy.receipt.dispatch.sender_acknowledgement }}</div></td>
+          <td data-label="Actor"><div class="cell-value">{{ discrepancy.receipt.dispatch.sender.username }}</div></td>
         </tr>
         <tr>
-          <td>Receipt ({{ discrepancy.receipt.dispatch.destination.name }})</td>
-          <td>{{ discrepancy.received_quantity }} {{ package.unit_label }}</td>
-          <td>{{ discrepancy.receipt.condition }}</td>
-          <td>{{ discrepancy.receipt.receiver_acknowledgement }}</td>
-          <td>{{ discrepancy.receipt.receiver.username }}</td>
+          <td data-label="Side"><div class="cell-value">Receipt ({{ discrepancy.receipt.dispatch.destination.name }})</div></td>
+          <td data-label="Quantity"><div class="cell-value">{{ discrepancy.received_quantity }} {{ package.unit_label }}</div></td>
+          <td data-label="Condition"><div class="cell-value">{{ discrepancy.receipt.condition }}</div></td>
+          <td data-label="Acknowledgement"><div class="cell-value">{{ discrepancy.receipt.receiver_acknowledgement }}</div></td>
+          <td data-label="Actor"><div class="cell-value">{{ discrepancy.receipt.receiver.username }}</div></td>
         </tr>
       </tbody>
     </table>
@@ -79,4 +80,5 @@
   <p>Awaiting HQ follow-up and resolution. Both initial handover accounts remain locked.</p>
 </section>
 {% endif %}
+</div>
 {% endblock %}

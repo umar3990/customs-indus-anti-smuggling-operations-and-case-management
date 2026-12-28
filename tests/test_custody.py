@@ -282,3 +282,26 @@ def test_i40_to_i44_custody_flow_and_24_vs_23_discrepancy(custody_setup):
     )
     ins.refresh_from_db()
     assert ins.status == ExpiryInspection.Status.COMPLETED
+
+
+def test_case_packaging_isolates_inventory_and_remaining_stock(custody_setup):
+    case, item = custody_setup["case"], custody_setup["item"]
+    client = Client()
+    client.force_login(custody_setup["station_user"])
+    path = f"/custody/case/{case.reference}/"
+    other = Case.objects.get(pk=case.pk)
+    other.pk = None
+    from uuid import uuid4
+
+    other.reference = uuid4()
+    other.save()
+    second = Item.objects.get(pk=item.pk)
+    second.pk = None
+    second.case = other
+    second.save()
+    assert list(client.get(path).context["form"].fields["item"].queryset) == [item]
+    assert "item" in client.post(path, {"item": second.pk, "quantity": 1}).context["form"].errors
+    assert client.post(path, {"item": item.pk, "quantity": item.quantity}).status_code == 302
+    assert not client.get(path).context["form"].fields["item"].queryset.exists()
+    client.force_login(custody_setup["other_user"])
+    assert client.get(path).status_code == 404

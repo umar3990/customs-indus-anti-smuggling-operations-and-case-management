@@ -36,6 +36,7 @@ GROUPS = (
                 "custody",
                 (
                     "custody-lookup",
+                    "case-packaging",
                     "custody-package",
                     "custody-label",
                     "custody-discrepancy",

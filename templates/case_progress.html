@@ -27,7 +27,7 @@
           {% if stage.target == "outcomes" %}
             <a class="case-step-title" href="{% url 'case-outcomes' case.reference %}">{{ stage.title }}</a>
           {% elif stage.target == "custody" %}
-            <a class="case-step-title" href="{% url 'custody' %}">{{ stage.title }}</a>
+            <a class="case-step-title" href="{% url 'case-packaging' case.reference %}">{{ stage.title }}</a>
           {% elif stage.target == "tab" %}
             <a class="case-step-title" href="{% url 'case-tab' case.reference stage.tab %}">{{ stage.title }}</a>
           {% else %}

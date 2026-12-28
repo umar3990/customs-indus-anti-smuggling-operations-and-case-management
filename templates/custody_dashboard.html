@@ -1,7 +1,8 @@
 {% extends "workspace.html" %}
 {% block workspace %}
-<div class="links justify-between mb-5">
-  <h1>Custody and warehouse</h1>
+<div class="custody-workspace">
+<div class="links justify-between mb-5 custody-heading">
+  <h1>{% if selected %}Case packaging{% else %}Custody and warehouse{% endif %}</h1>
   <form method="get" action="{% url 'custody-lookup' %}" class="links">
     <label for="id_lookup_code" class="sr-only">Package ID</label>
     <input id="id_lookup_code" type="text" name="code" placeholder="Lookup package ID (e.g. PK-000001)" required>
@@ -9,6 +10,24 @@
   </form>
 </div>
 
+{% if selected %}
+<section class="panel mb-5">
+  <h2>{{ selected.code }} · {{ selected.station_label }}</h2>
+  <p>Choose a seized inventory line with stock remaining. Print its package label before dispatch.</p>
+  <nav class="links" aria-label="Case records">
+    <a href="{% url 'case-detail' selected.reference %}">Case overview</a>
+    <a href="{% url 'case-tab' selected.reference 'goods' %}">Inventory</a>
+    <a href="{% url 'case-tab' selected.reference 'files' %}">Supporting documents</a>
+    <a href="{% url 'case-tab' selected.reference 'history' %}">Case history</a>
+    {% if can_package %}<a href="#package-entry">Package goods</a>{% endif %}
+  </nav>
+  <details><summary>Supporting documents and recent activity</summary>
+    <ul>{% for file in case_documents %}<li><a href="{% url 'case-download' selected.reference file.pk %}">{{ file.get_kind_display }} · {{ file.description|default:file.pk }}</a></li>{% empty %}<li>No supporting documents recorded.</li>{% endfor %}</ul>
+    <ul>{% for event in case_events %}<li>{{ event.at|portal_time }} · {{ event.action }}</li>{% empty %}<li>No activity recorded.</li>{% endfor %}</ul>
+  </details>
+</section>
+{% include "custody_package_entry.html" %}
+{% endif %}
 <section class="panel mb-5" aria-label="Reconciled stock summary">
   <h2>Stock reconciliation by unit</h2>
   <div class="table-wrap">
@@ -25,11 +44,11 @@
       <tbody>
         {% for row in summary %}
         <tr>
-          <td>{{ row.unit }}</td>
-          <td>{{ row.packaged }}</td>
-          <td>{{ row.in_transit }}</td>
-          <td>{{ row.available }}</td>
-          <td>{{ row.disputed }}</td>
+          <td data-label="Unit"><div class="cell-value">{{ row.unit }}</div></td>
+          <td data-label="Packaged"><div class="cell-value">{{ row.packaged }}</div></td>
+          <td data-label="In transit"><div class="cell-value">{{ row.in_transit }}</div></td>
+          <td data-label="Available received"><div class="cell-value">{{ row.available }}</div></td>
+          <td data-label="Disputed (held)"><div class="cell-value">{{ row.disputed }}</div></td>
         </tr>
         {% empty %}
         <tr><td colspan="5">No custody packages recorded within your scope.</td></tr>
@@ -58,13 +77,13 @@
       <tbody>
         {% for disc in discrepancies %}
         <tr>
-          <td><a href="{% url 'custody-package' disc.receipt.dispatch.package.code %}">{{ disc.receipt.dispatch.package.code }}</a></td>
-          <td>{{ disc.receipt.dispatch.destination.name }}</td>
-          <td>{{ disc.sent_quantity }}</td>
-          <td>{{ disc.received_quantity }}</td>
-          <td>{{ disc.difference }}</td>
-          <td>{{ disc.get_status_display }}</td>
-          <td><a href="{% url 'custody-discrepancy' disc.pk %}">Review</a></td>
+          <td data-label="Package"><div class="cell-value"><a href="{% url 'custody-package' disc.receipt.dispatch.package.code %}">{{ disc.receipt.dispatch.package.code }}</a></div></td>
+          <td data-label="Destination"><div class="cell-value">{{ disc.receipt.dispatch.destination.name }}</div></td>
+          <td data-label="Sent"><div class="cell-value">{{ disc.sent_quantity }}</div></td>
+          <td data-label="Received"><div class="cell-value">{{ disc.received_quantity }}</div></td>
+          <td data-label="Difference"><div class="cell-value">{{ disc.difference }}</div></td>
+          <td data-label="Status"><div class="cell-value">{{ disc.get_status_display }}</div></td>
+          <td data-label="Action"><div class="cell-value"><a href="{% url 'custody-discrepancy' disc.pk %}">Review</a></div></td>
         </tr>
         {% endfor %}
       </tbody>
@@ -91,12 +110,12 @@
       <tbody>
         {% for d in pending_dispatches %}
         <tr>
-          <td><a href="{% url 'custody-package' d.package.code %}">{{ d.package.code }}</a></td>
-          <td>{{ d.package.item.case.code }}</td>
-          <td>{{ d.destination.name }}</td>
-          <td>{{ d.sent_quantity }} {{ d.package.unit_label }}</td>
-          <td>{{ d.seal_numbers|default:"None" }}</td>
-          <td>{{ d.dispatched_at|date:"Y-m-d H:i" }}</td>
+          <td data-label="Package"><div class="cell-value"><a href="{% url 'custody-package' d.package.code %}">{{ d.package.code }}</a></div></td>
+          <td data-label="Case"><div class="cell-value">{{ d.package.item.case.code }}</div></td>
+          <td data-label="Destination"><div class="cell-value">{{ d.destination.name }}</div></td>
+          <td data-label="Sent"><div class="cell-value">{{ d.sent_quantity }} {{ d.package.unit_label }}</div></td>
+          <td data-label="Seals"><div class="cell-value">{{ d.seal_numbers|default:"None" }}</div></td>
+          <td data-label="Dispatched"><div class="cell-value">{{ d.dispatched_at|date:"Y-m-d H:i" }}</div></td>
         </tr>
         {% endfor %}
       </tbody>
@@ -123,11 +142,11 @@
       <tbody>
         {% for pkg in expiring %}
         <tr>
-          <td><a href="{% url 'custody-package' pkg.code %}">{{ pkg.code }}</a></td>
-          <td>{{ pkg.description }}</td>
-          <td>{{ pkg.expiry|date:"Y-m-d" }}</td>
-          <td>{{ pkg.facility.name|default:"Station" }}</td>
-          <td>{{ pkg.sensitivity }}</td>
+          <td data-label="Package"><div class="cell-value"><a href="{% url 'custody-package' pkg.code %}">{{ pkg.code }}</a></div></td>
+          <td data-label="Description"><div class="cell-value">{{ pkg.description }}</div></td>
+          <td data-label="Expiry"><div class="cell-value">{{ pkg.expiry|date:"Y-m-d" }}</div></td>
+          <td data-label="Facility"><div class="cell-value">{{ pkg.facility.name|default:"Station" }}</div></td>
+          <td data-label="Guidance"><div class="cell-value">{{ pkg.sensitivity }}</div></td>
         </tr>
         {% endfor %}
       </tbody>
@@ -154,13 +173,13 @@
       <tbody>
         {% for pkg in page %}
         <tr>
-          <td><a href="{% url 'custody-package' pkg.code %}">{{ pkg.code }}</a></td>
-          <td><a href="{% url 'case-detail' pkg.item.case.reference %}">{{ pkg.item.case.code }}</a></td>
-          <td>{{ pkg.description }}</td>
-          <td>{{ pkg.quantity }} {{ pkg.unit_label }}</td>
-          <td>{{ pkg.received_quantity }}</td>
-          <td>{{ pkg.disputed_quantity }}</td>
-          <td>{% if pkg.facility %}{{ pkg.facility.name }}{% if pkg.bay %} · {{ pkg.bay }}/{{ pkg.rack }}{% endif %}{% else %}At station{% endif %}</td>
+          <td data-label="ID"><div class="cell-value"><a href="{% url 'custody-package' pkg.code %}">{{ pkg.code }}</a><br><a href="{% url 'custody-package' pkg.code %}#package-codes">QR and barcode</a></div></td>
+          <td data-label="Case"><div class="cell-value"><a href="{% url 'case-detail' pkg.item.case.reference %}">{{ pkg.item.case.code }}</a></div></td>
+          <td data-label="Description"><div class="cell-value">{{ pkg.description }}</div></td>
+          <td data-label="Packaged"><div class="cell-value">{{ pkg.quantity }} {{ pkg.unit_label }}</div></td>
+          <td data-label="Available"><div class="cell-value">{{ pkg.received_quantity }}</div></td>
+          <td data-label="Disputed"><div class="cell-value">{{ pkg.disputed_quantity }}</div></td>
+          <td data-label="Location"><div class="cell-value">{% if pkg.facility %}{{ pkg.facility.name }}{% if pkg.bay %} · {{ pkg.bay }}/{{ pkg.rack }}{% endif %}{% else %}At station{% endif %}</div></td>
         </tr>
         {% empty %}
         <tr><td colspan="7">No packages found.</td></tr>
@@ -171,14 +190,6 @@
   {% include "pagination.html" %}
 </section>
 
-{% if can_package %}
-<section class="panel" aria-label="Create custody package">
-  <h2>Package verified or seized item</h2>
-  <form method="post">
-    {% csrf_token %}
-    {% include "fields.html" %}
-    <button class="primary" type="submit">Create package</button>
-  </form>
-</section>
-{% endif %}
+{% if not selected %}{% include "custody_package_entry.html" %}{% endif %}
+</div>
 {% endblock %}

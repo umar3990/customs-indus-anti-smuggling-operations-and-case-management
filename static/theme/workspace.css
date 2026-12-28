@@ -395,3 +395,48 @@ a.case-step-title {color:var(--info);text-decoration:underline;text-underline-of
 @media(min-width:601px){
 .command-mobile-note{display:none}
 }
+
+/* Keep action forms and wide handover tables within the custody workspace. */
+.custody-workspace {display:grid;gap:20px;min-width:0}
+.custody-workspace > * {min-width:0;margin-bottom:0}
+.custody-workspace .panel > h2 {margin-bottom:14px}
+.custody-workspace .table-wrap {max-width:100%;overflow-x:auto}
+.custody-workspace table {width:100%;border-collapse:collapse}
+.custody-workspace :is(th,td) {padding:10px 12px;text-align:start;vertical-align:top;border-bottom:1px solid var(--line)}
+.custody-workspace th {color:var(--muted);font-weight:650}
+.custody-workspace .panel > form[method=post] {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));align-items:start;gap:16px;margin-top:18px}
+.custody-workspace form[method=post] > div {min-width:0}
+.custody-workspace form[method=post] > :is(button,.validation,.errorlist) {grid-column:1/-1;justify-self:start}
+.custody-workspace form select {margin-inline:0}
+.custody-workspace form label {display:block;margin-bottom:5px}
+.custody-workspace form[method=post] :is(input:not([type=hidden]),select,textarea) {box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:var(--target);padding:9px 11px;border:1px solid var(--control);border-radius:7px;background:var(--surface);color:var(--ink)}
+.custody-workspace td form {display:grid;gap:8px;min-width:12rem}
+.custody-heading form {display:flex;flex-wrap:wrap;gap:8px}
+.custody-heading input {min-width:0;flex:1 1 12rem;padding:9px;border:1px solid var(--control);border-radius:7px;background:var(--surface);color:var(--ink)}
+/* Each symbol keeps its own white quiet zone in both themes. */
+.custody-identification {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,30rem);align-items:start;gap:24px}
+.custody-identification p {margin-top:7px}
+.custody-codes {display:grid;justify-items:center;gap:18px;padding:16px;width:100%;min-width:0;background:white;color:#111;border:1px solid var(--line);border-radius:var(--radius);text-align:center}
+.custody-codes figure {margin:0;width:100%;min-width:0}
+.custody-codes svg {display:block;height:auto;margin:auto}
+.custody-codes [aria-label="QR code"] svg {width:min(100%,12rem)}
+.custody-codes [aria-label="Barcode"] svg {width:100%}
+.custody-codes figcaption {margin-top:6px}
+.custody-workspace :is(td,p,li,summary,dd,figcaption) {overflow-wrap:anywhere}
+.custody-workspace .links > * {min-width:0;max-width:100%}
+.custody-workspace .panel > :is(nav,details) {margin-block:14px}
+@media(max-width:850px) {
+  .custody-identification {grid-template-columns:minmax(0,1fr)}
+  .custody-heading form {width:100%}
+  .custody-codes {max-width:30rem}
+}
+@media(max-width:700px) {
+  .custody-workspace .table-wrap table,.custody-workspace tbody,.custody-workspace tr {display:block}
+  .custody-workspace thead {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .custody-workspace tbody tr {padding:10px 0;border-bottom:1px solid var(--line)}
+  .custody-workspace td {display:block;border:0;padding:5px 0}
+  .custody-workspace td[data-label] {display:grid;grid-template-columns:minmax(5rem,32%) minmax(0,1fr);align-items:start;gap:4px 8px}
+  .custody-workspace td[data-label]::before {content:attr(data-label);color:var(--muted);font-weight:650}
+  .custody-workspace td[data-label] > .cell-value {min-width:0}
+  .custody-workspace td form {min-width:0}
+}

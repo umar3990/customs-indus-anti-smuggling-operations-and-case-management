@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
@@ -37,6 +38,7 @@ from .services import (
     flag_expiry_inspection,
     issue_seal,
     near_expiry_packages,
+    packable_items,
     receive_dispatch,
     reconcile_summary,
     record_storage,
@@ -70,9 +72,16 @@ def get_package_or_403(request, code):
 
 @custody_portal
 @require_http_methods(["GET", "POST"])
-def dashboard(request):
-    packages = list(visible_packages(request.access))
+def dashboard(request, ref=None):
+    selected = get_object_or_404(visible_cases(request.access), reference=ref) if ref else None
+    package_rows = visible_packages(request.access)
+    if selected:
+        package_rows = package_rows.filter(item__case=selected)
+    packages = list(package_rows)
     items = Item.objects.filter(case__in=visible_cases(request.access)).select_related("case")
+    if selected:
+        items = items.filter(case=selected)
+    items = packable_items(items)
     form = PackageForm(request.POST or None, items=items)
     if request.method == "POST":
         if not (request.access.intake or request.access.custody_hq):
@@ -96,12 +105,14 @@ def dashboard(request):
 
     pending_dispatches = (
         Dispatch.objects.select_related("package", "destination", "package__item__case")
-        .filter(package__in=visible_packages(request.access), receipt__isnull=True)
+        .filter(package__in=package_rows, receipt__isnull=True)
         .order_by("-pk")
     )
     discrepancies = visible_discrepancies(request.access).exclude(
         status=Discrepancy.Status.RESOLVED
     )
+    if selected:
+        discrepancies = discrepancies.filter(receipt__dispatch__package__item__case=selected)
     expiring = near_expiry_packages(packages)
     summary = reconcile_summary(packages)
     page = paginate(request, packages)
@@ -110,6 +121,11 @@ def dashboard(request):
         "custody_dashboard.html",
         {
             "title": "Custody and warehouse",
+            "selected": selected,
+            "case_documents": selected.files.defer("content").order_by("-pk")[:5]
+            if selected
+            else (),
+            "case_events": selected.events.order_by("-pk")[:5] if selected else (),
             "page": page,
             "summary": summary,
             "pending_dispatches": pending_dispatches,
@@ -141,14 +157,16 @@ def lookup(request):
 @require_safe
 def package_detail(request, code):
     pkg = get_package_or_403(request, code)
+    pkg_path = reverse("custody-package", args=[pkg.code])
     return render(
         request,
         "custody_package.html",
         {
             "title": f"Package {pkg.code}",
             "package": pkg,
+            "case_access": visible_cases(request.access).filter(pk=pkg.item.case_id).exists(),
             "case": pkg.item.case,
-            "qr_svg": qr_svg(pkg.code),
+            "qr_svg": qr_svg(request.build_absolute_uri(pkg_path)),
             "barcode_svg": barcode_svg(pkg.code),
             "seals": pkg.seals.select_related("officer").prefetch_related("history"),
             "dispatches": pkg.dispatches.select_related("destination", "sender").all(),
@@ -161,12 +179,13 @@ def package_detail(request, code):
             ),
             "receipt_form": ReceiptForm(),
             "storage_form": StorageForm(
+                facility_id=None if request.access.custody_hq else pkg.facility_id,
                 initial={
                     "facility": pkg.facility_id,
                     "bay": pkg.bay,
                     "rack": pkg.rack,
                     "quantity": pkg.received_quantity or pkg.quantity,
-                }
+                },
             ),
             "expiry_form": ExpiryAssignForm(initial={"guidance": pkg.sensitivity}),
             "can_dispatch": request.access.intake or request.access.custody_hq,
@@ -179,7 +198,9 @@ def package_detail(request, code):
 @require_safe
 def package_label(request, code):
     pkg = get_package_or_403(request, code)
-    data = label_pdf(pkg, request.user)
+    data = label_pdf(
+        pkg, request.user, request.build_absolute_uri(reverse("custody-package", args=[code]))
+    )
     response = HttpResponse(data, content_type="application/pdf")
     response["Content-Disposition"] = f'inline; filename="{pkg.code}-label.pdf"'
     return response
@@ -266,6 +287,8 @@ def dispatch_receive(request, pk):
     dispatch = get_object_or_404(Dispatch.objects.select_related("package"), pk=pk)
     pkg = get_package_or_403(request, dispatch.package.code)
     if not (request.access.custodian or request.access.custody_hq):
+        raise PermissionDenied
+    if not request.access.custody_hq and dispatch.destination_id != request.access.posting.unit_id:
         raise PermissionDenied
     form = ReceiptForm(request.POST, request.FILES)
     if form.is_valid():
@@ -362,7 +385,11 @@ def storage_record(request, code):
     pkg = get_package_or_403(request, code)
     if not (request.access.custodian or request.access.custody_hq):
         raise PermissionDenied
-    form = StorageForm(request.POST)
+    if not request.access.custody_hq and pkg.facility_id != request.access.posting.unit_id:
+        raise PermissionDenied
+    form = StorageForm(
+        request.POST, facility_id=None if request.access.custody_hq else pkg.facility_id
+    )
     if form.is_valid():
         try:
             record_storage(

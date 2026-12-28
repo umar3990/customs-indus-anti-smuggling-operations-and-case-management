@@ -18,4 +18,13 @@ Implemented the `custody` app (`Package`, `Seal`, `SealEvent`, `Dispatch`, `Rece
 
 ### Next review · Keep the selected case through each action
 
-From a case, opening seizure, packaging or handover must retain the case reference and show its inventory lines, supporting documents and recorded events. Offer only records eligible for the action and visible to the user. Review with two cases at the same station. A user must be able to continue the first case without searching for it again, and the server must reject an item or document belonging to the second case. This follow-up awaits implementation and review.
+From a case, opening seizure, packaging or handover must retain the case reference and show its inventory lines, supporting documents and recorded events. Offer only records eligible for the action and visible to the user. Review with two cases at the same station. A user must be able to continue the first case without searching for it again, and the server must reject an item or document belonging to the second case. Case-specific packaging is implemented locally for review.
+
+Revision requirements: retain case context through package creation and handover, provide a phone-readable package link and a scanner-readable ID, and restrict receipt to the destination.
+Acceptance and test cases: use two cases at one station and submit the wrong item ID; return or exhaust a line and verify it disappears from packaging; open the printed QR destination as an authorized and an unrelated user; check both codes on a single printed label; exercise receipt and storage using the receiving warehouse account.
+
+Local checks: four custody tests passed using a disposable SQLite schema without migrations. The PostgreSQL regression, scanner decode and desktop/mobile visual review remain pending. A generated label rendered as one A4 page.
+
+Package label review: the print format is one A5 page with separate QR and Code 128 symbols and the package ID below the bars. ZXing decoded both values from a 150 dpi raster of the PDF and from Chromium screenshots at 360 and 1280 pixels in light and dark mode. The case packaging form now follows the selected case summary. A physical printer and handheld scanner remain untested.
+
+Warehouse layout refinement: package rows link directly to the labeled QR and barcode. Narrow layouts present table rows as labeled records. Long-text checks on the dashboard, selected case and package passed at 360 and 1280 pixels in both themes. Both enlarged symbols decoded from all four package screenshots and the one-page A5 PDF. All four focused PostgreSQL custody tests passed. Physical scanning and a separate visual check of a populated discrepancy page remain open.

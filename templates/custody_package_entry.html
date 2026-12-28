@@ -1,0 +1,12 @@
+{% if can_package %}
+<section class="panel" id="package-entry" aria-label="Create custody package">
+  <h2>Package seized inventory</h2>
+  {% if form.fields.item.queryset or form.is_bound %}
+  <form method="post">
+    {% csrf_token %}
+    {% include "fields.html" %}
+    <button class="primary" type="submit">Create package</button>
+  </form>
+  {% else %}<p>No seized inventory has quantity remaining to package.</p>{% endif %}
+</section>
+{% endif %}

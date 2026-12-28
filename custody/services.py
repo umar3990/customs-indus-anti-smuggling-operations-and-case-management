@@ -3,12 +3,12 @@ from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Exists, F, OuterRef, Q, Sum
 from django.utils import timezone
 
 from accounts.models import record
 from cases.files import checked, store
-from cases.models import Evidence, Item
+from cases.models import CaseAction, Evidence, Item
 from cases.services import log as case_log
 from organization.models import FACILITIES
 
@@ -98,6 +98,17 @@ def reconcile_summary(packages):
     return list(totals.values())
 
 
+def packable_items(items):
+    decisions = CaseAction.objects.filter(case_id=OuterRef("case_id"))
+    return (
+        items.filter(case__submitted__isnull=False)
+        .filter(Q(case__kind="seizure") | Exists(decisions.filter(action="convert")))
+        .exclude(Exists(decisions.filter(action="release", item_id=OuterRef("pk"))))
+        .annotate(packed=Sum("custody_packages__quantity", default=0))
+        .filter(packed__lt=F("quantity"))
+    )
+
+
 @transaction.atomic
 def create_package(
     item,
@@ -112,11 +123,9 @@ def create_package(
 ):
     locked_item = Item.objects.select_for_update().select_related("case").get(pk=item.pk)
     case = locked_item.case
-    if not case.submitted or (
-        case.kind != "seizure" and case.workflow_status not in ("Verified", "Converted to seizure")
-    ):
+    if not packable_items(Item.objects.filter(pk=item.pk)).exists():
         raise ValidationError(
-            "Verify the case or record a direct seizure before packaging goods for custody."
+            "Select an unpackaged line from a submitted seizure or recorded conversion."
         )
     already_packaged = sum(p.quantity for p in locked_item.custody_packages.all())
     if already_packaged + quantity > locked_item.quantity:

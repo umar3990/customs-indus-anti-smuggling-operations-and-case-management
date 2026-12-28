@@ -1,18 +1,20 @@
 {% extends "workspace.html" %}
 {% block workspace %}
+<div class="custody-workspace">
 <div class="links justify-between mb-5">
   <div>
     <h1>Package {{ package.code }}</h1>
-    <p class="muted">Case <a href="{% url 'case-detail' case.reference %}">{{ case.code }}</a> · {{ package.description }}</p>
+    <p class="muted">Case {% if case_access %}<a href="{% url 'case-detail' case.reference %}">{{ case.code }}</a>{% else %}{{ case.code }}{% endif %} · {{ package.description }}</p>
   </div>
   <div class="links">
+    {% if case_access %}<a href="{% url 'case-packaging' case.reference %}">Case packages</a>{% endif %}
     <a class="primary" href="{% url 'custody-label' package.code %}" target="_blank" rel="noopener">Print label PDF</a>
     <a href="{% url 'custody' %}">All packages</a>
   </div>
 </div>
 
 <section class="panel mb-5" aria-label="Package summary and codes">
-  <div class="links justify-between">
+  <div class="custody-identification">
     <div>
       <h2>Identification and stock</h2>
       <p><strong>Typed ID:</strong> {{ package.code }}</p>
@@ -23,9 +25,9 @@
       <p><strong>Location:</strong> {% if package.facility %}{{ package.facility.name }}{% if package.bay %} · Bay {{ package.bay }} / Rack {{ package.rack }}{% endif %}{% else %}At station{% endif %}</p>
       {% if package.expiry %}<p><strong>Expiry:</strong> {{ package.expiry|date:"Y-m-d" }}</p>{% endif %}
     </div>
-    <div>
-      <div aria-label="QR code">{{ qr_svg|safe }}</div>
-      <div aria-label="Barcode">{{ barcode_svg|safe }}</div>
+    <div class="custody-codes" id="package-codes">
+      <figure aria-label="QR code">{{ qr_svg|safe }}<figcaption>QR · Open package record</figcaption></figure>
+      <figure aria-label="Barcode">{{ barcode_svg|safe }}<figcaption>Barcode · <strong>{{ package.code }}</strong></figcaption></figure>
     </div>
   </div>
 </section>
@@ -46,15 +48,15 @@
       <tbody>
         {% for seal in seals %}
         <tr>
-          <td>{{ seal.number }}</td>
-          <td>{{ seal.get_status_display }}</td>
-          <td>{{ seal.officer.name|default:"—" }}</td>
-          <td>
+          <td data-label="Seal"><div class="cell-value">{{ seal.number }}</div></td>
+          <td data-label="Status"><div class="cell-value">{{ seal.get_status_display }}</div></td>
+          <td data-label="Officer"><div class="cell-value">{{ seal.officer.name|default:"—" }}</div></td>
+          <td data-label="History"><div class="cell-value">
             {% for ev in seal.history.all %}
               <div>{{ ev.get_action_display }} · {{ ev.at|date:"Y-m-d H:i" }}{% if ev.replacement %} → {{ ev.replacement.number }}{% endif %}{% if ev.notes %} ({{ ev.notes }}){% endif %}</div>
             {% endfor %}
-          </td>
-          <td>
+          </div></td>
+          <td data-label="Update"><div class="cell-value">
             <form method="post" action="{% url 'custody-seal-action' seal.pk %}" class="links">
               {% csrf_token %}
               <select name="action" aria-label="Seal action for {{ seal.number }}">
@@ -64,11 +66,11 @@
                 <option value="replaced">Replace</option>
                 {% endif %}
               </select>
-              <input type="text" name="replacement_number" placeholder="New seal (if replace)">
-              <input type="text" name="notes" placeholder="Notes">
+              <input type="text" name="replacement_number" aria-label="Replacement seal number" placeholder="Replacement seal number">
+              <input type="text" name="notes" aria-label="Seal notes" placeholder="Notes">
               <button type="submit">Apply</button>
             </form>
-          </td>
+          </div></td>
         </tr>
         {% empty %}
         <tr><td colspan="5">No seals issued yet.</td></tr>
@@ -99,18 +101,18 @@
       <tbody>
         {% for d in dispatches %}
         <tr>
-          <td>D-{{ d.pk|stringformat:"06d" }}<br><small>{{ d.dispatched_at|date:"Y-m-d H:i" }}</small></td>
-          <td>{{ d.destination.name }}</td>
-          <td>{{ d.sent_quantity }} {{ package.unit_label }}<br><small>{{ d.measurements }} · {{ d.condition }}</small></td>
-          <td>{{ d.sender_acknowledgement }}<br><small>{{ d.sender.username }}{% if d.seal_numbers %} · Seals: {{ d.seal_numbers }}{% endif %}</small></td>
-          <td>
+          <td data-label="Dispatch"><div class="cell-value">D-{{ d.pk|stringformat:"06d" }}<br><small>{{ d.dispatched_at|date:"Y-m-d H:i" }}</small></div></td>
+          <td data-label="Destination"><div class="cell-value">{{ d.destination.name }}</div></td>
+          <td data-label="Sent"><div class="cell-value">{{ d.sent_quantity }} {{ package.unit_label }}<br><small>{{ d.measurements }} · {{ d.condition }}</small></div></td>
+          <td data-label="Sender ack"><div class="cell-value">{{ d.sender_acknowledgement }}<br><small>{{ d.sender.username }}{% if d.seal_numbers %} · Seals: {{ d.seal_numbers }}{% endif %}</small></div></td>
+          <td data-label="Receipt"><div class="cell-value">
             {% if d.receipt %}
               <strong>{{ d.receipt.received_quantity }}</strong> {{ package.unit_label }} ({{ d.receipt.condition }})<br>
               <small>{{ d.receipt.receiver_acknowledgement }} · {{ d.receipt.receiver.username }}</small>
               {% if d.receipt.discrepancy %}
                 <div><a href="{% url 'custody-discrepancy' d.receipt.discrepancy.pk %}">Discrepancy: {{ d.receipt.discrepancy.difference }} ({{ d.receipt.discrepancy.get_status_display }})</a></div>
               {% endif %}
-            {% elif can_receive %}
+            {% elif request.access.custody_hq or request.access.custodian and request.access.posting.unit_id == d.destination_id %}
               <form method="post" action="{% url 'custody-receive' d.pk %}" enctype="multipart/form-data">
                 {% csrf_token %}
                 <input type="number" step="0.0001" min="0" name="received_quantity" value="{{ d.sent_quantity }}" required aria-label="Received quantity">
@@ -122,7 +124,7 @@
             {% else %}
               Pending warehouse receipt
             {% endif %}
-          </td>
+          </div></td>
         </tr>
         {% empty %}
         <tr><td colspan="5">Not dispatched yet.</td></tr>
@@ -156,12 +158,12 @@
       <tbody>
         {% for m in movements %}
         <tr>
-          <td>{{ m.moved_at|date:"Y-m-d H:i" }}</td>
-          <td>{{ m.facility.name }}</td>
-          <td>{{ m.bay }} / {{ m.rack }}</td>
-          <td>{{ m.quantity }}</td>
-          <td>{{ m.actor.username }}</td>
-          <td>{{ m.notes|default:"—" }}</td>
+          <td data-label="When"><div class="cell-value">{{ m.moved_at|date:"Y-m-d H:i" }}</div></td>
+          <td data-label="Facility"><div class="cell-value">{{ m.facility.name }}</div></td>
+          <td data-label="Bay / Rack"><div class="cell-value">{{ m.bay }} / {{ m.rack }}</div></td>
+          <td data-label="Quantity"><div class="cell-value">{{ m.quantity }}</div></td>
+          <td data-label="By"><div class="cell-value">{{ m.actor.username }}</div></td>
+          <td data-label="Notes"><div class="cell-value">{{ m.notes|default:"—" }}</div></td>
         </tr>
         {% empty %}
         <tr><td colspan="6">No storage movements recorded.</td></tr>
@@ -169,13 +171,13 @@
       </tbody>
     </table>
   </div>
-  {% if can_receive and package.received_quantity > 0 %}
+  {% if package.received_quantity > 0 %}{% if request.access.custody_hq or request.access.custodian and request.access.posting.unit_id == package.facility_id %}
   <form method="post" action="{% url 'custody-storage' package.code %}">
     {% csrf_token %}
     {% with form=storage_form %}{% include "fields.html" %}{% endwith %}
     <button type="submit">Record storage location</button>
   </form>
-  {% endif %}
+  {% endif %}{% endif %}
 </section>
 
 <section class="panel" aria-label="Expiry review">
@@ -194,13 +196,13 @@
       <tbody>
         {% for ins in inspections %}
         <tr>
-          <td>{{ ins.get_status_display }}</td>
-          <td>{{ ins.assignee.username|default:"Unassigned" }}</td>
-          <td>{{ ins.guidance }}</td>
-          <td>
+          <td data-label="Status"><div class="cell-value">{{ ins.get_status_display }}</div></td>
+          <td data-label="Assignee"><div class="cell-value">{{ ins.assignee.username|default:"Unassigned" }}</div></td>
+          <td data-label="Guidance"><div class="cell-value">{{ ins.guidance }}</div></td>
+          <td data-label="Notes / Action"><div class="cell-value">
             {% if ins.status == "completed" %}
               {{ ins.notes }} ({{ ins.completed_at|date:"Y-m-d H:i" }})
-            {% elif can_receive %}
+            {% elif request.access.custody_hq or request.access.custodian and request.access.posting.unit_id == d.destination_id %}
               <form method="post" action="{% url 'custody-expiry-complete' ins.pk %}" class="links">
                 {% csrf_token %}
                 <input type="text" name="notes" placeholder="Inspection outcome" required>
@@ -209,7 +211,7 @@
             {% else %}
               Pending inspection
             {% endif %}
-          </td>
+          </div></td>
         </tr>
         {% empty %}
         <tr><td colspan="4">No expiry inspections assigned.</td></tr>
@@ -225,4 +227,5 @@
   </form>
   {% endif %}
 </section>
+</div>
 {% endblock %}

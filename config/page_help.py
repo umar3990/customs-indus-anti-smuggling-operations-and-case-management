@@ -6,9 +6,14 @@ GUIDES = {
         "Keep this page open while stations are populated. Reopen it and continue after an interruption.",
         "The generator preserves existing records and passwords. Use Account management to issue an individual temporary password.",
     ),
+    "case-packaging": (
+        "Case packaging",
+        "Review this case’s goods, evidence and package history. Select an eligible inventory line and enter the quantity physically packed.",
+        "Print the label and use the package record to issue a seal and dispatch to the receiving warehouse.",
+    ),
     "custody": (
         "Track packages, seals, dispatches, warehouse receipts, discrepancies, storage and expiry checks.",
-        "Look up a package by typed ID or create a package from a verified or seized case item.",
+        "Look up a package by typed ID or create a package from a seized inventory line with stock remaining.",
         "Unresolved receipt differences stay outside available warehouse stock until reviewed by HQ.",
     ),
     "custody-package": (

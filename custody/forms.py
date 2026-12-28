@@ -5,8 +5,13 @@ from cases.models import Item
 from organization.models import FACILITIES, Officer, Unit
 
 
+class InventoryChoice(forms.ModelChoiceField):
+    def label_from_instance(self, item):
+        return f"{item.case.code} · {item} · {item.quantity - item.packed:g} {item.unit_label} remaining"
+
+
 class PackageForm(forms.Form):
-    item = forms.ModelChoiceField(queryset=Item.objects.none())
+    item = InventoryChoice(queryset=Item.objects.none())
     quantity = forms.DecimalField(max_digits=18, decimal_places=4, min_value=0.0001)
     weight = forms.DecimalField(
         max_digits=18, decimal_places=4, min_value=0.0001, required=False, label="Weight (kg)"
@@ -76,6 +81,13 @@ class StorageForm(forms.Form):
     rack = forms.CharField(max_length=60)
     quantity = forms.DecimalField(max_digits=18, decimal_places=4, min_value=0.0001)
     notes = forms.CharField(max_length=240, required=False)
+
+    def __init__(self, *args, facility_id=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if facility_id is not None:
+            self.fields["facility"].queryset = self.fields["facility"].queryset.filter(
+                pk=facility_id
+            )
 
 
 class ExpiryAssignForm(forms.Form):

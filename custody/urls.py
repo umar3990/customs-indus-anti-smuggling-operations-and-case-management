@@ -4,6 +4,7 @@ from . import views
 
 urlpatterns = [
     path("", views.dashboard, name="custody"),
+    path("case/<uuid:ref>/", views.dashboard, name="case-packaging"),
     path("lookup/", views.lookup, name="custody-lookup"),
     path("packages/<str:code>/", views.package_detail, name="custody-package"),
     path("packages/<str:code>/label/", views.package_label, name="custody-label"),
