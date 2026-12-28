@@ -86,3 +86,24 @@ class Access:
     @property
     def cases(self):
         return self.case_reader or self.intake or bool(self.posting and self.posting.duty == "dc")
+
+    @property
+    def custodian(self):
+        return bool(
+            self.posting
+            and self.posting.unit.kind in ("WAREHOUSE", "PORT")
+            and self.posting.duty == "custody"
+        )
+
+    @property
+    def custody_hq(self):
+        return self.shift_coordinator or self.case_reader
+
+    @property
+    def custody(self):
+        return (
+            self.custodian
+            or self.intake
+            or self.custody_hq
+            or bool(self.posting and self.posting.duty == "dc")
+        )

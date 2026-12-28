@@ -15,7 +15,7 @@ Use the [increment tracker](increments.md) for individual steps, the [traceabili
 | M05 Goods and evidence | Partial | T02, T07, T13 | [I21–I30](increment-reviews.md#i21-i30-r01) review pending |
 | M06 Documents and acknowledgement | Partial | T01, T02, preview checks | [I21–I30](increment-reviews.md#i21-i30-r01) review pending |
 | M07 Accountability | Partial | T06, T13 | [I21–I30](increment-reviews.md#i21-i30-r01) review pending |
-| M08 Custody | Planned | T07, T10 | Pending |
+| M08 Custody | Partial | T07, T10 | [I38–I44](custody-warehouse.md) review pending |
 | M09 Investigation | Planned | T08 | Pending |
 | M10 Adjudication | Planned | T09 | Pending |
 | M11 Release | Planned | T03, T15 | Pending |

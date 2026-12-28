@@ -31,4 +31,61 @@
     {% endif %}
   </section>
 </div>
+{% if not target %}
+<section class="panel mt-5" aria-label="Presentation walkthrough by role">
+  <h2 class="text-xl font-semibold">Presentation walkthrough by role</h2>
+  {% if shared_dev_env %}
+  <p class="text-sm text-[var(--muted)] mt-2">Local and demo environments use the encrypted shared development password via <code>APP_MASTER_KEY</code> for newly provisioned demo users.</p>
+  {% endif %}
+  <div class="context-grid mt-4">
+    {% for card in profile_cards %}
+    <article class="panel">
+      <h3 class="text-lg font-semibold">{{ card.title }} <span class="text-sm font-normal text-[var(--muted)]">({{ card.count }})</span></h3>
+      <p class="text-sm mt-2"><strong>Sample users:</strong> <code>{{ card.samples }}</code></p>
+      <p class="text-sm mt-1"><strong>Branches:</strong> {{ card.branches }}</p>
+      <ul class="mt-3 space-y-1 text-sm list-disc pl-5">
+        {% for step in card.steps %}<li>{{ step }}</li>{% endfor %}
+      </ul>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel mt-5" aria-label="Active user roster">
+  <div class="links justify-between">
+    <h2 class="text-xl font-semibold">Active user roster ({{ roster_count }})</h2>
+    <form method="get" class="links">
+      <label for="id_roster_q" class="sr-only">Filter users</label>
+      <input id="id_roster_q" type="text" name="roster_q" value="{{ roster_q }}" placeholder="Filter username, branch or profile">
+      <button type="submit">Filter</button>
+      {% if roster_q %}<a href="{% url 'roles' %}">Clear</a>{% endif %}
+    </form>
+  </div>
+  <div class="table-wrap mt-4">
+    <table>
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Officer</th>
+          <th>Workable branch</th>
+          <th>Profile &amp; roles</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in roster %}
+        <tr>
+          <td><code>{{ row.username }}</code></td>
+          <td>{{ row.name }} <span class="text-sm text-[var(--muted)]">({{ row.designation }})</span></td>
+          <td>{{ row.branch }}</td>
+          <td><strong>{{ row.profile }}</strong>{% if row.roles != "None" %}<br><span class="text-sm text-[var(--muted)]">{{ row.roles }}</span>{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No active users found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "pagination.html" with page=roster label="Users" %}
+</section>
+{% endif %}
 {% endblock %}

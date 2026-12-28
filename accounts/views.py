@@ -275,12 +275,158 @@ def roles(request, pk=None):
         ("name__icontains",),
         {"name": ("Name A–Z", "name"), "reverse": ("Name Z–A", "-name")},
     )
+    from accounts.access import Access
+    from organization.models import Posting
+
+    active_postings = {
+        p.officer.account_id: p
+        for p in Posting.objects.filter(ended=None, officer__account__isnull=False).select_related(
+            "unit", "officer"
+        )
+    }
+    roster_q = request.GET.get("roster_q", "").strip().lower()
+    profiles = {}
+    roster_rows = []
+    for account in (
+        get_user_model()
+        .objects.filter(is_active=True)
+        .select_related("accessstate")
+        .prefetch_related("accessstate__roles")
+        .order_by("username")
+    ):
+        posting_obj = active_postings.get(account.pk)
+        state = getattr(account, "accessstate", None)
+        acc = Access(
+            technical=account.is_superuser,
+            office=state.office if state else "",
+            roles=tuple(state.roles.all()) if state else (),
+            posting=posting_obj,
+        )
+        if acc.technical:
+            profile_key = "Technical Administrator"
+            flow_steps = (
+                "Manage accounts and roles (/accounts/, /roles/)",
+                "Maintain organization tree and personnel (/organization/, /roster/)",
+                "Populate 6-month presentation data (/accounts/presentation/)",
+                "Review audit activity log (/activity/)",
+            )
+        elif acc.command_view:
+            profile_key = "Collector / HQ Oversight"
+            flow_steps = (
+                "Open Collector dashboard (/cases/command/) for station totals & shift statements",
+                "Compare goods vs. vehicle estimates and export PDF/CSV",
+                "Switch to Control Room (?view=control) for overdue alerts & custody discrepancies",
+            )
+        elif acc.control_view:
+            profile_key = "Control Room Officer"
+            flow_steps = (
+                "Monitor Control Room (/cases/command/?view=control) and corridor map",
+                "Track overdue shift alerts (/shifts/) and open custody discrepancies (/custody/)",
+            )
+        elif acc.posting and acc.posting.duty == "dc":
+            profile_key = "Regional Deputy Collector"
+            flow_steps = (
+                "Approve or reject station correction requests on submitted cases (/cases/)",
+                "Monitor regional shifts (/shifts/) and custody discrepancies (/custody/)",
+            )
+        elif acc.custodian:
+            profile_key = "Warehouse Custodian"
+            flow_steps = (
+                "Receive dispatched packages on /custody/ (record count differences, e.g. 23 of 24)",
+                "Assign bay/rack storage locations and log movements",
+                "Record near-expiry inspections (never authorizes sale)",
+            )
+        elif acc.intake and acc.shift_reporter:
+            profile_key = "Station Lead / MIS Officer"
+            flow_steps = (
+                "File shift returns or confirmed zero (/shifts/)",
+                "Register detention/direct seizure (/cases/new/), upload evidence & print papers",
+                "Verify/convert case, then package, seal & dispatch to warehouse (/custody/)",
+            )
+        elif acc.intake:
+            profile_key = "Station Inspector"
+            flow_steps = (
+                "Register or verify field cases (/cases/) and upload evidence",
+                "Create custody packages, print QR/barcode labels, and issue seals (/custody/)",
+            )
+        elif acc.custody:
+            profile_key = "Custody Oversight"
+            flow_steps = ("Inspect packages, seals, and discrepancy reviews (/custody/)",)
+        else:
+            profile_key = "Supporting Officer"
+            flow_steps = ("Profile and password management only (/profile/)",)
+
+        branch_label = (
+            f"{posting_obj.unit.name} ({posting_obj.unit.code} · {posting_obj.get_duty_display()})"
+            if posting_obj
+            else ("All branches (technical)" if account.is_superuser else "Unassigned")
+        )
+        role_names = (
+            [r.name for r in account.accessstate.roles.all()]
+            if hasattr(account, "accessstate")
+            else []
+        )
+        entry = profiles.setdefault(
+            profile_key,
+            {
+                "title": profile_key,
+                "count": 0,
+                "samples": [],
+                "branches": set(),
+                "steps": flow_steps,
+            },
+        )
+        entry["count"] += 1
+        if not account.username.startswith("indus.") and account.username not in entry["samples"]:
+            entry["samples"].insert(0, account.username)
+        elif len(entry["samples"]) < 3:
+            entry["samples"].append(account.username)
+        entry["samples"] = entry["samples"][:4]
+        if len(entry["branches"]) < 4:
+            entry["branches"].add(
+                posting_obj.unit.name
+                if posting_obj
+                else ("All branches" if account.is_superuser else "Unassigned")
+            )
+
+        row = {
+            "username": account.username,
+            "name": posting_obj.officer.name if posting_obj else (account.get_full_name() or "—"),
+            "designation": posting_obj.officer.designation
+            if posting_obj
+            else ("Technical administrator" if account.is_superuser else "—"),
+            "branch": branch_label,
+            "profile": profile_key,
+            "roles": ", ".join(role_names) if role_names else "None",
+        }
+        if not roster_q or any(
+            roster_q in val.lower()
+            for val in (row["username"], row["name"], row["branch"], row["profile"], row["roles"])
+        ):
+            roster_rows.append(row)
+
+    profile_cards = [
+        {
+            "title": p["title"],
+            "count": p["count"],
+            "samples": ", ".join(p["samples"]),
+            "branches": ", ".join(sorted(p["branches"]))
+            + (" …" if p["count"] > 4 and len(p["branches"]) >= 4 else ""),
+            "steps": p["steps"],
+        }
+        for p in profiles.values()
+    ]
     return render(
         request,
         "roles.html",
         {
             "title": "Roles and permissions",
             "roles": paginate(request, roles),
+            "profile_cards": profile_cards,
+            "roster": paginate(request, roster_rows, key="roster_page"),
+            "roster_count": len(roster_rows),
+            "roster_q": request.GET.get("roster_q", "").strip(),
+            "shared_dev_env": settings.APP_ENV in ("local", "demo"),
             "controls": controls,
             "form": form,
             "editing": role,

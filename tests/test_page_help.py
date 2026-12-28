@@ -15,7 +15,7 @@ def test_guidance_for_all_portal_screens(client, django_user_model):
     lookup = Lookup.objects.create(kind="measure", code="KG", label="Kilogram")
     assert b"Help for this page" in client.get("/login/").content
     client.force_login(manager)
-    routes = "home profile password admin-password directory create roles activity network roster unit-create person-create roster-import references revisions lookups tariff".split()
+    routes = "home profile password admin-password directory create roles activity network roster unit-create person-create roster-import references revisions lookups tariff custody".split()
     pages = [reverse(route) for route in routes]
     for name, obj in (
         ("detail", user),

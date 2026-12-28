@@ -1,0 +1,184 @@
+{% extends "workspace.html" %}
+{% block workspace %}
+<div class="links justify-between mb-5">
+  <h1>Custody and warehouse</h1>
+  <form method="get" action="{% url 'custody-lookup' %}" class="links">
+    <label for="id_lookup_code" class="sr-only">Package ID</label>
+    <input id="id_lookup_code" type="text" name="code" placeholder="Lookup package ID (e.g. PK-000001)" required>
+    <button type="submit">Find package</button>
+  </form>
+</div>
+
+<section class="panel mb-5" aria-label="Reconciled stock summary">
+  <h2>Stock reconciliation by unit</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Unit</th>
+          <th>Packaged</th>
+          <th>In transit</th>
+          <th>Available received</th>
+          <th>Disputed (held)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in summary %}
+        <tr>
+          <td>{{ row.unit }}</td>
+          <td>{{ row.packaged }}</td>
+          <td>{{ row.in_transit }}</td>
+          <td>{{ row.available }}</td>
+          <td>{{ row.disputed }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No custody packages recorded within your scope.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% if discrepancies %}
+<section class="panel mb-5" aria-label="Open custody discrepancies">
+  <h2>Open discrepancies</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Package</th>
+          <th>Destination</th>
+          <th>Sent</th>
+          <th>Received</th>
+          <th>Difference</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for disc in discrepancies %}
+        <tr>
+          <td><a href="{% url 'custody-package' disc.receipt.dispatch.package.code %}">{{ disc.receipt.dispatch.package.code }}</a></td>
+          <td>{{ disc.receipt.dispatch.destination.name }}</td>
+          <td>{{ disc.sent_quantity }}</td>
+          <td>{{ disc.received_quantity }}</td>
+          <td>{{ disc.difference }}</td>
+          <td>{{ disc.get_status_display }}</td>
+          <td><a href="{% url 'custody-discrepancy' disc.pk %}">Review</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if pending_dispatches %}
+<section class="panel mb-5" aria-label="Pending warehouse receipts">
+  <h2>In-transit dispatches</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Package</th>
+          <th>Case</th>
+          <th>Destination</th>
+          <th>Sent</th>
+          <th>Seals</th>
+          <th>Dispatched</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in pending_dispatches %}
+        <tr>
+          <td><a href="{% url 'custody-package' d.package.code %}">{{ d.package.code }}</a></td>
+          <td>{{ d.package.item.case.code }}</td>
+          <td>{{ d.destination.name }}</td>
+          <td>{{ d.sent_quantity }} {{ d.package.unit_label }}</td>
+          <td>{{ d.seal_numbers|default:"None" }}</td>
+          <td>{{ d.dispatched_at|date:"Y-m-d H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if expiring %}
+<section class="panel mb-5" aria-label="Near-expiry packages">
+  <h2>Expiry review queue</h2>
+  <p class="muted">Expiry alerts require inspection only and never authorize sale or disposal.</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Package</th>
+          <th>Description</th>
+          <th>Expiry</th>
+          <th>Facility</th>
+          <th>Guidance</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pkg in expiring %}
+        <tr>
+          <td><a href="{% url 'custody-package' pkg.code %}">{{ pkg.code }}</a></td>
+          <td>{{ pkg.description }}</td>
+          <td>{{ pkg.expiry|date:"Y-m-d" }}</td>
+          <td>{{ pkg.facility.name|default:"Station" }}</td>
+          <td>{{ pkg.sensitivity }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<section class="panel mb-5" aria-label="Custody packages">
+  <h2>Packages</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Case</th>
+          <th>Description</th>
+          <th>Packaged</th>
+          <th>Available</th>
+          <th>Disputed</th>
+          <th>Location</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pkg in page %}
+        <tr>
+          <td><a href="{% url 'custody-package' pkg.code %}">{{ pkg.code }}</a></td>
+          <td><a href="{% url 'case-detail' pkg.item.case.reference %}">{{ pkg.item.case.code }}</a></td>
+          <td>{{ pkg.description }}</td>
+          <td>{{ pkg.quantity }} {{ pkg.unit_label }}</td>
+          <td>{{ pkg.received_quantity }}</td>
+          <td>{{ pkg.disputed_quantity }}</td>
+          <td>{% if pkg.facility %}{{ pkg.facility.name }}{% if pkg.bay %} · {{ pkg.bay }}/{{ pkg.rack }}{% endif %}{% else %}At station{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7">No packages found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "pagination.html" %}
+</section>
+
+{% if can_package %}
+<section class="panel" aria-label="Create custody package">
+  <h2>Package verified or seized item</h2>
+  <form method="post">
+    {% csrf_token %}
+    {% include "fields.html" %}
+    <button class="primary" type="submit">Create package</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

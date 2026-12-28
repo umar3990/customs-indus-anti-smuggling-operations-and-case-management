@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Package Label {{ package.code }}</title>
+  <style>
+    @page { size: A4; margin: 16mm; }
+    body { font-family: sans-serif; color: #111; font-size: 11pt; }
+    .box { border: 1px solid #333; padding: 14px; margin-top: 14px; }
+    .codes { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+    .footer { margin-top: 18px; font-size: 9pt; color: #444; border-top: 1px solid #ccc; padding-top: 8px; }
+  </style>
+</head>
+<body>
+  {% include "letterhead.html" with heading="Custody Package Label" reference=package.code %}
+  <div class="box">
+    <p><strong>Package ID:</strong> {{ package.code }}</p>
+    <p><strong>Case:</strong> {{ case.code }} · {{ case.station.name }}</p>
+    <p><strong>Item:</strong> {{ package.description }} ({{ package.quantity }} {{ package.unit_label }})</p>
+    <p><strong>Condition:</strong> {{ package.condition }}</p>
+    {% if package.expiry %}<p><strong>Expiry:</strong> {{ package.expiry|date:"Y-m-d" }}</p>{% endif %}
+    <div class="codes">
+      <div>{{ qr_svg|safe }}</div>
+      <div>{{ barcode_svg|safe }}</div>
+    </div>
+  </div>
+  <p class="footer">Independent demonstration — no official effect · Prepared by {{ user.username }}</p>
+</body>
+</html>

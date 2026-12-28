@@ -221,3 +221,7 @@ Owner authorized the Control Room enhancement and deferred broader Collector das
 Owner requested app-wide return navigation. [Shared criteria](application-standards.md#workspace-breadcrumbs) implemented locally. All nine tests in tests/browser.spec.js passed, including the direct password URL, reload, profile and Home at 375 and 1366 pixels in light and dark modes. Inspected all four toolbar captures. Template smoke checks covered 40 navigation entries and the restricted temporary password screen. Full regression and owner review pending.
 
 Owner requested a compact Home icon and section path without underlines or back arrows. Rechecked all nine browser tests and four toolbar captures after styling, including keyboard focus and Enter navigation.
+
+## I38–I44 · custody and warehouse
+
+Implemented locally for review. [Requirements, acceptance criteria and review cases](custody-warehouse.md) cover package QR/barcode labels, numbered seal register, station dispatch, warehouse receipt, HQ discrepancy review (24 vs 23 cartons), bay/rack storage reconciliation, and expiry inspection. Database migration `custody.0001_initial` is additive. Owner review, approved warehouse handover formats, and hosted verification remain pending.

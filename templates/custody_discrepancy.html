@@ -1,0 +1,82 @@
+{% extends "workspace.html" %}
+{% block workspace %}
+<div class="links justify-between mb-5">
+  <div>
+    <h1>Discrepancy · {{ package.code }}</h1>
+    <p class="muted">Status: {{ discrepancy.get_status_display }} · Difference: {{ discrepancy.difference }} {{ package.unit_label }}</p>
+  </div>
+  <div class="links">
+    <a href="{% url 'custody-package' package.code %}">Back to package</a>
+    <a href="{% url 'custody' %}">Custody dashboard</a>
+  </div>
+</div>
+
+<section class="panel mb-5" aria-label="Handover comparison">
+  <h2>Both handover accounts</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Side</th>
+          <th>Quantity</th>
+          <th>Condition</th>
+          <th>Acknowledgement</th>
+          <th>Actor</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Dispatch (station)</td>
+          <td>{{ discrepancy.sent_quantity }} {{ package.unit_label }}</td>
+          <td>{{ discrepancy.receipt.dispatch.condition }}</td>
+          <td>{{ discrepancy.receipt.dispatch.sender_acknowledgement }}</td>
+          <td>{{ discrepancy.receipt.dispatch.sender.username }}</td>
+        </tr>
+        <tr>
+          <td>Receipt ({{ discrepancy.receipt.dispatch.destination.name }})</td>
+          <td>{{ discrepancy.received_quantity }} {{ package.unit_label }}</td>
+          <td>{{ discrepancy.receipt.condition }}</td>
+          <td>{{ discrepancy.receipt.receiver_acknowledgement }}</td>
+          <td>{{ discrepancy.receipt.receiver.username }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% if discrepancy.status == "resolved" %}
+<section class="panel" aria-label="Resolution record">
+  <h2>Resolution</h2>
+  <p><strong>Resolved by:</strong> {{ discrepancy.resolved_by.username }} on {{ discrepancy.resolved_at|date:"Y-m-d H:i" }}</p>
+  <p><strong>Reinspection notes:</strong> {{ discrepancy.reinspection_notes|default:"—" }}</p>
+  <p><strong>Resolution:</strong> {{ discrepancy.resolution }}</p>
+  {% if discrepancy.reinspection_evidence %}
+  <p><a href="{% url 'case-download' package.item.case.reference discrepancy.reinspection_evidence.pk %}">Download reinspection evidence</a></p>
+  {% endif %}
+</section>
+{% elif can_resolve %}
+<section class="panel mb-5" aria-label="Assign follow-up">
+  <h2>Assign HQ follow-up</h2>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="intent" value="assign">
+    {% with form=assign_form %}{% include "fields.html" %}{% endwith %}
+    <button type="submit">Assign follow-up</button>
+  </form>
+</section>
+
+<section class="panel" aria-label="Resolve discrepancy">
+  <h2>Record reinspection and resolve</h2>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="intent" value="resolve">
+    {% with form=resolve_form %}{% include "fields.html" %}{% endwith %}
+    <button class="primary" type="submit">Resolve discrepancy</button>
+  </form>
+</section>
+{% else %}
+<section class="panel" aria-label="Discrepancy status">
+  <p>Awaiting HQ follow-up and resolution. Both initial handover accounts remain locked.</p>
+</section>
+{% endif %}
+{% endblock %}

@@ -120,13 +120,13 @@ Each checkpoint is a convenient end-to-end review, not a separate release or tim
 
 | ID | Deliverable | Needs | Blueprint §27 | Scenario | Confirm by observing | Status | Evidence / decision |
 |---|---|---|---|---|---|---|---|
-| <a id="I38"></a>I38 | Package labels | [I26](#I26) [I31](#I31) | 11, 15 | T02, T07 | Print QR, barcode and typed ID. Each resolves to the same authorized package. Reject an unrelated station's lookup. | Planned | — |
-| <a id="I39"></a>I39 | Seal register | [I38](#I38) | 14 | T07 | Issue a numbered seal to a person and package. Reject conflicting active use. Record inspection, removal and replacement history. | Planned | — |
-| <a id="I40"></a>I40 | Dispatch | [I08](#I08) [I29](#I29) [I36](#I36) [I39](#I39) | 19 | T07 | Send 24 cartons with measurements, condition, seals, sender acknowledgement and destination. Two concurrent attempts cannot consume the same stock. | Planned | — |
-| <a id="I41"></a>I41 | Warehouse receipt | [I40](#I40) | 19, 21 | T07 | Receive 23 cartons. Retain both acknowledgements, both counts and condition evidence. Keep one unresolved difference outside available stock. | Planned | — |
-| <a id="I42"></a>I42 | Discrepancy review | [I20](#I20) [I41](#I41) | 6, 19, 32 | T07 | HQ opens the alert, assigns follow-up and reviews reinspection evidence. Authorized resolution preserves both initial accounts. | Planned | — |
-| <a id="I43"></a>I43 | Storage and inventory | [I41](#I41) | 20, 21 | T07, T15 | Record bay, rack and movement history. Show category and sensitivity guidance. Reconcile available, in-transit and disputed quantities by unit. | Planned | — |
-| <a id="I44"></a>I44 | Expiry review | [I19](#I19) [I43](#I43) | 20, 32, 33 | T10 | Flag a sample near expiry, show storage guidance and assign inspection. An alert alone never permits sale. | Planned | — |
+| <a id="I38"></a>I38 | Package labels | [I26](#I26) [I31](#I31) | 11, 15 | T02, T07 | Print QR, barcode and typed ID. Each resolves to the same authorized package. Reject an unrelated station's lookup. | Local review | [Review cases](custody-warehouse.md) |
+| <a id="I39"></a>I39 | Seal register | [I38](#I38) | 14 | T07 | Issue a numbered seal to a person and package. Reject conflicting active use. Record inspection, removal and replacement history. | Local review | [Review cases](custody-warehouse.md) |
+| <a id="I40"></a>I40 | Dispatch | [I08](#I08) [I29](#I29) [I36](#I36) [I39](#I39) | 19 | T07 | Send 24 cartons with measurements, condition, seals, sender acknowledgement and destination. Two concurrent attempts cannot consume the same stock. | Local review | [Review cases](custody-warehouse.md) |
+| <a id="I41"></a>I41 | Warehouse receipt | [I40](#I40) | 19, 21 | T07 | Receive 23 cartons. Retain both acknowledgements, both counts and condition evidence. Keep one unresolved difference outside available stock. | Local review | [Review cases](custody-warehouse.md) |
+| <a id="I42"></a>I42 | Discrepancy review | [I20](#I20) [I41](#I41) | 6, 19, 32 | T07 | HQ opens the alert, assigns follow-up and reviews reinspection evidence. Authorized resolution preserves both initial accounts. | Local review | [Review cases](custody-warehouse.md) |
+| <a id="I43"></a>I43 | Storage and inventory | [I41](#I41) | 20, 21 | T07, T15 | Record bay, rack and movement history. Show category and sensitivity guidance. Reconcile available, in-transit and disputed quantities by unit. | Local review | [Review cases](custody-warehouse.md) |
+| <a id="I44"></a>I44 | Expiry review | [I19](#I19) [I43](#I43) | 20, 32, 33 | T10 | Flag a sample near expiry, show storage guidance and assign inspection. An alert alone never permits sale. | Local review | [Review cases](custody-warehouse.md) |
 
 ## 7. Proceedings and orders
 

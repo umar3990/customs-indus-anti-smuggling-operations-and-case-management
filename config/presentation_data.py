@@ -91,11 +91,14 @@ def office(code, name, kind, parent):
 
 
 def staff(unit, identifier, number, title, duty, permissions=()):
+    from config.dev_secrets import apply_shared_dev_password
+
     first, last = FIRST[number % len(FIRST)], LAST[(number // len(FIRST)) % len(LAST)]
     user = get_user_model().objects.create_user(
         username=f"indus.{identifier.lower()}", first_name=first, last_name=last
     )
-    state = AccessState.objects.create(user=user, temporary=True)
+    has_shared = apply_shared_dev_password(user)
+    state = AccessState.objects.create(user=user, temporary=not has_shared)
     if permissions:
         role, _ = Role.objects.get_or_create(
             name=f"Presentation · {title}", defaults=dict.fromkeys(permissions, True)

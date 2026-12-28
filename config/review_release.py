@@ -91,7 +91,7 @@ def _replace(hashes):
         connection.ops.quote_name(model._meta.db_table)
         for model in apps.get_models(include_auto_created=True)
         if model._meta.app_label
-        in {"accounts", "organization", "shifts", "cases", "sessions", "admin", "auth"}
+        in {"accounts", "organization", "shifts", "cases", "custody", "sessions", "admin", "auth"}
         and model._meta.label_lower != "auth.permission"
         and model._meta.managed
     ]

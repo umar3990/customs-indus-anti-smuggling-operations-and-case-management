@@ -6,6 +6,21 @@ GUIDES = {
         "Keep this page open while stations are populated. Reopen it and continue after an interruption.",
         "The generator preserves existing records and passwords. Use Account management to issue an individual temporary password.",
     ),
+    "custody": (
+        "Track packages, seals, dispatches, warehouse receipts, discrepancies, storage and expiry checks.",
+        "Look up a package by typed ID or create a package from a verified or seized case item.",
+        "Unresolved receipt differences stay outside available warehouse stock until reviewed by HQ.",
+    ),
+    "custody-package": (
+        "Manage labels, seals, handovers, storage location and expiry checks for one package.",
+        "Print the QR and barcode label, record active seals before dispatch, and log bay/rack movements after receipt.",
+        "An expiry alert never permits sale or disposal without separate authorization.",
+    ),
+    "custody-discrepancy": (
+        "Compare sent and received counts and record HQ follow-up.",
+        "Assign follow-up or upload reinspection evidence before resolving the difference.",
+        "Both original sender and receiver counts and acknowledgements are preserved.",
+    ),
     "command": (
         "Review station activity and outstanding Control Room work.",
         "Use the Collector and Control Room views to move between station totals and exceptions. Filter by period, station, shift, case type and goods category.",

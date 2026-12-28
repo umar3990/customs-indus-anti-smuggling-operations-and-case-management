@@ -32,6 +32,17 @@ GROUPS = (
                 "cases",
             ),
             Section(
+                "Custody and warehouse",
+                "custody",
+                (
+                    "custody-lookup",
+                    "custody-package",
+                    "custody-label",
+                    "custody-discrepancy",
+                ),
+                "custody",
+            ),
+            Section(
                 "Shift reporting",
                 "shifts",
                 ("shift-detail", "shift-calendar", "shift-rules", "shift-alerts"),
