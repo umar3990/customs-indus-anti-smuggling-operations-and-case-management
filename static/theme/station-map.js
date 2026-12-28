@@ -5,15 +5,16 @@
     ['SIM-MES1', [68.40, 26.24]],
     ['SIM-DES2', [68.34, 25.39]],
   ]);
-  // Simplified illustrative boundary outline for country-scale framing.
+  // Simplified illustrative boundary outline for offline fallback framing.
   const pakistanBoundary = [
-    [61.55, 25.20], [62.20, 26.90], [60.90, 29.85], [63.55, 29.55], [66.35, 29.95],
-    [66.40, 31.20], [69.25, 31.95], [70.35, 32.95], [69.90, 34.05], [71.55, 35.15],
-    [71.30, 36.85], [73.45, 36.95], [75.05, 37.05], [76.25, 35.85], [77.60, 35.30],
-    [76.10, 34.45], [74.40, 34.35], [73.80, 33.40], [74.75, 32.55], [75.20, 32.10],
-    [74.45, 30.80], [73.70, 29.95], [72.60, 29.20], [71.05, 27.95], [70.15, 26.85],
-    [71.05, 25.30], [70.85, 24.15], [68.15, 23.75], [66.95, 24.85], [64.75, 25.25],
-    [61.55, 25.20],
+    [61.62, 25.18], [61.82, 26.25], [62.78, 27.10], [63.28, 28.05], [62.65, 29.05],
+    [60.88, 29.86], [62.45, 29.55], [64.75, 29.55], [66.28, 29.85], [66.35, 30.95],
+    [67.75, 31.35], [69.25, 31.95], [70.35, 32.95], [69.92, 34.02], [71.50, 35.15],
+    [71.30, 36.85], [73.45, 36.95], [75.05, 37.05], [76.25, 35.85], [77.55, 35.30],
+    [76.10, 34.45], [74.40, 34.35], [73.85, 33.40], [74.70, 32.55], [75.35, 32.35],
+    [74.60, 31.65], [74.45, 30.80], [73.70, 29.95], [72.30, 29.05], [70.50, 28.05],
+    [69.55, 27.35], [70.25, 26.65], [71.08, 25.35], [70.95, 24.45], [68.45, 23.75],
+    [67.45, 24.15], [66.98, 24.84], [65.45, 25.20], [63.50, 25.25], [61.62, 25.18],
   ];
 
   const directory = document.querySelector('#station-directory');
@@ -48,7 +49,9 @@
   const wide = matchMedia('(min-width: 900px)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const library = document.currentScript.dataset.library;
-  const pins = [];
+  const diagramPins = [];
+  const mapPins = [];
+  const allPins = () => [...diagramPins, ...mapPins];
   const cards = new Map();
   let map;
   let popup;
@@ -107,8 +110,9 @@
 
   function paint() {
     const key = measure.value;
-    const max = Math.max(1, ...pins.map(({row}) => Number(row.dataset[key] || 0)));
-    for (const {row, pin} of pins) {
+    const list = allPins();
+    const max = Math.max(1, ...list.map(({row}) => Number(row.dataset[key] || 0)));
+    for (const {row, pin} of list) {
       const value = Number(row.dataset[key] || 0);
       const intensity = Math.sqrt(value / max);
       const known = row.dataset[key] !== undefined;
@@ -117,7 +121,7 @@
       pin.style.setProperty('--pin-spread', `${(4 + 11 * intensity).toFixed(1)}px`);
       pin.style.setProperty('--pin-strength', known ? (0.38 + intensity * 0.52).toFixed(2) : '0.28');
       pin.title = known
-        ? `${row.dataset.name} · ${value.toLocaleString()}${key === 'cases' ? ' cases' : ' PKR'}`
+        ? `${row.dataset.name} · ${value.toLocaleString()}${key === 'cases' ? (value === 1 ? ' case' : ' cases') : ' PKR'}`
         : `${row.dataset.name} · No linked report`;
       pin.setAttribute('aria-label', pin.title);
 
@@ -127,15 +131,23 @@
         const countEl = card.querySelector('.station-card-count');
         if (countEl) {
           countEl.textContent = known
-            ? `${value.toLocaleString()}${key === 'cases' ? ' cases' : ' PKR'}`
+            ? `${value.toLocaleString()}${key === 'cases' ? (value === 1 ? ' case' : ' cases') : ' PKR'}`
             : 'No report';
         }
       }
     }
   }
 
+  function clearSelection() {
+    for (const {pin} of allPins()) pin.classList.remove('is-selected');
+    for (const card of cards.values()) {
+      card.classList.remove('is-selected');
+      card.setAttribute('aria-pressed', 'false');
+    }
+  }
+
   function selectStation(code, {fly = false, openPopup = true} = {}) {
-    for (const {row, pin} of pins) {
+    for (const {row, pin} of allPins()) {
       pin.classList.toggle('is-selected', row.dataset.station === code);
     }
     for (const [cardCode, card] of cards.entries()) {
@@ -143,9 +155,9 @@
       card.classList.toggle('is-selected', active);
       card.setAttribute('aria-pressed', active ? 'true' : 'false');
     }
-    const target = pins.find(({row}) => row.dataset.station === code);
+    const targetRow = rows.find(row => row.dataset.station === code);
     const point = locations.get(code);
-    if (!target) return;
+    if (!targetRow) return;
     if (wide.matches && map && point) {
       if (fly) {
         map.easeTo({
@@ -155,10 +167,12 @@
         });
       }
       if (openPopup) {
-        popup?.remove();
+        const previous = popup;
+        popup = null;
+        previous?.remove();
         const card = document.createElement('div');
-        showDetails(target.row, card);
-        popup = new maplibregl.Popup({
+        showDetails(targetRow, card);
+        const nextPopup = new maplibregl.Popup({
           maxWidth: '320px',
           offset: 14,
           closeOnClick: false,
@@ -167,9 +181,16 @@
           .setLngLat(point)
           .setDOMContent(card)
           .addTo(map);
+        nextPopup.on('close', () => {
+          if (popup === nextPopup) {
+            popup = null;
+            clearSelection();
+          }
+        });
+        popup = nextPopup;
       }
     } else if (diagram) {
-      showDetails(target.row, diagram.querySelector('.corridor-info'));
+      showDetails(targetRow, diagram.querySelector('.corridor-info'));
     }
   }
 
@@ -205,7 +226,10 @@
 
       const count = document.createElement('span');
       count.className = 'station-card-count';
-      count.textContent = row.dataset.cases !== undefined ? `${row.dataset.cases} cases` : 'No report';
+      const caseTotal = Number(row.dataset.cases || 0);
+      count.textContent = row.dataset.cases !== undefined
+        ? `${caseTotal.toLocaleString()}${caseTotal === 1 ? ' case' : ' cases'}`
+        : 'No report';
       top.append(codeWrap, count);
 
       const name = document.createElement('span');
@@ -257,36 +281,39 @@
     const infoColor = getComputedStyle(canvas).getPropertyValue('--info').trim() || '#164e87';
     const actionColor = getComputedStyle(canvas).getPropertyValue('--action').trim() || '#006747';
     const dark = document.documentElement.dataset.theme === 'dark';
-    const sources = {
-      ...style.sources,
-      'pakistan-boundary': {
+    const offlineFallback = !style.layers.length;
+    const sources = {...style.sources};
+    const layers = offlineFallback
+      ? [{id: 'map-backdrop', type: 'background', paint: {'background-color': dark ? '#0b1220' : '#eaf0f6'}}]
+      : [...style.layers];
+    if (offlineFallback) {
+      sources['pakistan-boundary'] = {
         type: 'geojson',
         data: {type: 'Feature', geometry: {type: 'Polygon', coordinates: [pakistanBoundary]}},
-      },
-    };
-    const layers = [
-      ...style.layers,
-      {
-        id: 'pakistan-boundary-fill',
-        type: 'fill',
-        source: 'pakistan-boundary',
-        paint: {'fill-color': infoColor, 'fill-opacity': dark ? 0.09 : 0.05},
-      },
-      {
-        id: 'pakistan-boundary-glow',
-        type: 'line',
-        source: 'pakistan-boundary',
-        layout: {'line-cap': 'round', 'line-join': 'round'},
-        paint: {'line-color': infoColor, 'line-width': 7, 'line-opacity': dark ? 0.28 : 0.16, 'line-blur': 3},
-      },
-      {
-        id: 'pakistan-boundary-line',
-        type: 'line',
-        source: 'pakistan-boundary',
-        layout: {'line-cap': 'round', 'line-join': 'round'},
-        paint: {'line-color': infoColor, 'line-width': 2, 'line-opacity': 0.85},
-      },
-    ];
+      };
+      layers.push(
+        {
+          id: 'pakistan-boundary-fill',
+          type: 'fill',
+          source: 'pakistan-boundary',
+          paint: {'fill-color': infoColor, 'fill-opacity': dark ? 0.12 : 0.06},
+        },
+        {
+          id: 'pakistan-boundary-glow',
+          type: 'line',
+          source: 'pakistan-boundary',
+          layout: {'line-cap': 'round', 'line-join': 'round'},
+          paint: {'line-color': infoColor, 'line-width': 7, 'line-opacity': dark ? 0.28 : 0.16, 'line-blur': 3},
+        },
+        {
+          id: 'pakistan-boundary-line',
+          type: 'line',
+          source: 'pakistan-boundary',
+          layout: {'line-cap': 'round', 'line-join': 'round'},
+          paint: {'line-color': infoColor, 'line-width': 2, 'line-opacity': 0.85},
+        }
+      );
+    }
     if (river.length >= 2) {
       sources['station-river'] = {
         type: 'geojson',
@@ -334,7 +361,7 @@
       pin.addEventListener('focus', activate);
       pin.addEventListener('click', activate);
       diagram.querySelector('.corridor-track').append(pin);
-      pins.push({row, pin});
+      diagramPins.push({row, pin});
     });
     buildSelector();
     paint();
@@ -366,8 +393,12 @@
       map = new maplibregl.Map({
         container: canvas,
         style: withRiver({version: 8, sources: {}, layers: []}),
-        center: [68.5, 26.5],
-        zoom: 6,
+        center: [69.5, 30.2],
+        zoom: 5.2,
+        minZoom: 4.2,
+        maxZoom: 14,
+        maxBounds: [[52, 18], [86, 42]],
+        renderWorldCopies: false,
         scrollZoom: false,
         transformRequest: url => ({url, referrerPolicy: 'no-referrer'}),
       });
@@ -376,7 +407,14 @@
       map.on('error', () => {
         status.textContent = 'Basemap unavailable or incomplete. Use the station directory below.';
       });
+      map.on('zoom', syncTagVisibility);
       map.on('zoomend', syncTagVisibility);
+      map.on('click', () => {
+        const current = popup;
+        popup = null;
+        current?.remove();
+        clearSelection();
+      });
       let styleRequest = 0;
       async function loadBasemap() {
         const request = ++styleRequest;
@@ -390,19 +428,18 @@
           }
         } catch {
           if (request === styleRequest) {
+            map.setStyle(withRiver({version: 8, sources: {}, layers: []}));
             status.textContent = 'Basemap unavailable. Station markers and the directory remain available.';
           }
         }
       }
       loadBasemap();
-      new MutationObserver(loadBasemap).observe(document.documentElement, {
+      new MutationObserver(() => requestAnimationFrame(loadBasemap)).observe(document.documentElement, {
         attributes: true,
         attributeFilter: ['data-theme'],
       });
 
-      if (!corridor) {
-        pins.length = 0;
-      }
+      mapPins.length = 0;
       rows.forEach((row, idx) => {
         const point = locations.get(row.dataset.station);
         if (!point) return;
@@ -416,7 +453,7 @@
           selectStation(row.dataset.station, {fly: false, openPopup: true});
         });
         new maplibregl.Marker({element: pin}).setLngLat(point).addTo(map);
-        pins.push({row, pin});
+        mapPins.push({row, pin});
       });
 
       if (river.length > 1) {
@@ -475,14 +512,12 @@
       }
       tilt.addEventListener('click', () => map.jumpTo({pitch: map.getPitch() > 0 ? 0 : 55}));
       document.querySelector('#map-fit').addEventListener('click', () => {
-        popup?.remove();
+        const current = popup;
+        popup = null;
+        current?.remove();
         fit();
         syncTagVisibility();
-        for (const {pin} of pins) pin.classList.remove('is-selected');
-        for (const card of cards.values()) {
-          card.classList.remove('is-selected');
-          card.setAttribute('aria-pressed', 'false');
-        }
+        clearSelection();
       });
       paint();
     } catch {
