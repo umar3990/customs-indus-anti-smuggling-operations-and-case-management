@@ -8,12 +8,14 @@ from decimal import Decimal
 from functools import lru_cache
 
 from django import forms
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import Prefetch
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.template.loader import render_to_string
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
 from accounts.models import record
@@ -26,7 +28,6 @@ from tools.reference_pack import rows as reference_rows
 
 from .models import Case
 from .services import branded_pdf, visible
-from .views import portal
 
 PERIODS = {
     "recent": "Last 7 days",
@@ -200,13 +201,15 @@ def cost(case, category, shift):
     return totals
 
 
-def summary(access, f):
+def summary(access, f, station_codes=None):
     first, last = f["first"], f["last"]
     start = datetime.combine(first, time.min, ZONE)
     stop = datetime.combine(last + DAY, time.min, ZONE)
     units = Unit.objects.filter(kind__in=STATIONS).select_related(
         "parent", "parent__parent", "parent__parent__parent"
     )
+    if station_codes is not None:
+        units = units.filter(code__in=station_codes)
     if f["station"]:
         units = units.filter(pk=f["station"].pk)
     stations = {u.pk: u for u in units}
@@ -425,8 +428,66 @@ def corridor_references():
     )
 
 
-@portal
+STATEMENT_COLUMNS = (
+    "Serial",
+    "Occurrence (PKT)",
+    "Information / routine check",
+    "Modus operandi",
+    "Goods and quantity",
+    "Estimated goods value (PKR)",
+    "Loading place / destination",
+    "Route travelled",
+    "Arrest particulars",
+    "Vehicle · section 2(s)",
+    "Vehicle · section 157(2)",
+    "Shift in-charge",
+)
+
+
+def station_statement(corridor, duties):
+    sections = []
+    for ref in corridor:
+        lines = []
+        serial = 0
+        for duty in duties[ref["code"]]:
+            label = f"{duty.day} · {duty.shift.name if duty.shift else 'Unscheduled'}"
+            for case in duty.lines:
+                serial += 1
+                goods = "; ".join(
+                    f"{item.description} · {item.quantity} {item.unit_label}"
+                    for item in case.items_selected
+                )
+                values = [i.value for i in case.items_selected if i.value is not None]
+                cells = [
+                    serial,
+                    case.occurred.astimezone(ZONE).strftime("%d %b %Y %H:%M"),
+                    "—",
+                    "—",
+                    goods or "Inventory pending",
+                    str(sum(values)) if values else "—",
+                    "—",
+                    "—",
+                    "—",
+                    "—",
+                    "—",
+                    "—",
+                ]
+                lines.append((label, f"{duty.state} · {case.code}", cells))
+            if not duty.lines:
+                lines.append((label, duty.state, ["—"] * len(STATEMENT_COLUMNS)))
+        if not lines:
+            state = (
+                "No matching duty or case" if ref["station"] else "No linked return in selection"
+            )
+            lines.append(("—", state, ["—"] * len(STATEMENT_COLUMNS)))
+        sections.append({"name": ref["display_name"], "lines": lines})
+    return sections
+
+
+@login_required
+@never_cache
 @require_safe
+@timezone.override(ZONE)
 def dashboard(request):
     control = request.GET.get("view") == "control"
     if control and not (request.access.control_view or request.access.command_view):
@@ -442,7 +503,12 @@ def dashboard(request):
     if not form.is_valid():
         return render(request, "command.html", context, status=400)
     f = form.cleaned_data
-    data = summary(request.access, f)
+    reporting = request.GET.get("map_layer") == "reporting"
+    references = {
+        f"{ref['source_id']}-{ref['table_row']}-{ref['entry']}".upper(): ref
+        for ref in corridor_references()
+    }
+    data = summary(request.access, f, None if reporting else references.keys())
     view = request.GET.get("view", "collector")
     if view == "control" and not (request.access.control_view or request.access.command_view):
         raise PermissionDenied
@@ -464,7 +530,40 @@ def dashboard(request):
             ],
         )
     )
+    data["reporting_layer"] = request.GET.get("map_layer") == "reporting"
+    scoped_units = {station.code: station for station in data["stations"]}
+    duties = defaultdict(list)
+    for duty in data["rows"]:
+        duties[duty.station.code].append(duty)
+    data["corridor"] = []
+    for key, ref in references.items():
+        data["corridor"].append(dict(ref, code=key, station=scoped_units.get(key)))
+    data["statement_columns"] = STATEMENT_COLUMNS
+    data["statement"] = station_statement(data["corridor"], duties)
     export = request.GET.get("export")
+    if export == "statement-csv":
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = 'attachment; filename="indus-shift-statement.csv"'
+        response.write("\ufeff")
+        writer = csv.writer(response)
+        writer.writerow(["Indus headquarters shift statement", safe(data["caption"])])
+        writer.writerow(["Station", "Duty date / shift", "Return status", *STATEMENT_COLUMNS])
+        for station in data["statement"]:
+            for duty, state, cells in station["lines"]:
+                writer.writerow([safe(v) for v in [station["name"], duty, state, *cells]])
+        record(request.user, "Headquarters statement exported", "CSV")
+        return response
+    if export == "statement-pdf":
+        if sum(len(site["lines"]) for site in data["statement"]) > 1000:
+            form.add_error(None, "Select a shorter period for PDF, or download the statement CSV.")
+            return render(request, "command.html", context, status=400)
+        html = render_to_string("shift_statement_paper.html", data)
+        record(request.user, "Headquarters statement exported", "PDF")
+        return HttpResponse(
+            branded_pdf(html),
+            content_type="application/pdf",
+            headers={"Content-Disposition": 'attachment; filename="indus-shift-statement.pdf"'},
+        )
     if export == "csv":
         record(request.user, "Station report exported", "CSV")
         return spreadsheet(data)
@@ -480,13 +579,6 @@ def dashboard(request):
         response["Content-Disposition"] = 'attachment; filename="indus-station-report.pdf"'
         record(request.user, "Station report exported", "PDF")
         return response
-    if control:
-        data["reporting_layer"] = request.GET.get("map_layer") == "reporting"
-        scoped_units = {station.code: station for station in data["stations"]}
-        data["corridor"] = []
-        for row in corridor_references():
-            key = f"{row['source_id']}-{row['table_row']}-{row['entry']}".upper()
-            data["corridor"].append(dict(row, code=key, station=scoped_units.get(key)))
     record(request.user, "Control Room viewed" if control else "Collector dashboard viewed")
     groups = {
         "activity": ("With cases", lambda row: row.totals.count),

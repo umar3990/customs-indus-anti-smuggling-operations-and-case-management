@@ -33,7 +33,7 @@
       {% for group,items in navigation_groups %}
         <p>{{ group }}</p>
         {% for item in items %}
-          <a href="{% url item.route %}"{% if item.current %} aria-current="{{ item.current }}"{% endif %}>
+          <a href="{% url item.route %}{{ item.query }}"{% if item.current %} aria-current="{{ item.current }}"{% endif %}>
             {% include "glyph.html" with icon=item.route %}{{ item.label }}
           </a>
         {% endfor %}
@@ -54,7 +54,7 @@
         {% if active_section %}
           <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
           {% if active_section.current == 'location' %}
-            <a href="{% url active_section.route %}">{{ active_section.label }}</a>
+            <a href="{% url active_section.route %}{{ active_section.query }}">{{ active_section.label }}</a>
           {% else %}
             <strong aria-current="page">{{ active_section.label }}</strong>
           {% endif %}

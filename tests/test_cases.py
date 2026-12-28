@@ -309,6 +309,9 @@ def test_command_values_and_scope(group, django_user_model):
     hidden = create(source, serial="hidden")
     Case.objects.filter(pk=hidden.pk).update(restricted=True, submitted=timezone.now())
     create(source, serial="pending")
+    assert client.get(path).context["total"].count == 0
+    case.station.code = "INDUS26-6-A"
+    case.station.save(update_fields=["code"])
     result = client.get(path)
     assert result.status_code == 200
     data = result.context
@@ -316,13 +319,22 @@ def test_command_values_and_scope(group, django_user_model):
     assert (
         total.count == 1 and total.goods == 1300 and total.transport == 1100 and total.total == 2400
     )
-    case.station.code = "INDUS26-6-A"
-    case.station.save(update_fields=["code"])
     control = client.get(path, {"view": "control", "station": case.station_id})
     corridor = control.context["corridor"]
     assert len(corridor) == len({ref["code"] for ref in corridor}) == 25
     linked = [ref for ref in corridor if ref["station"]]
     assert len(linked) == 1 and linked[0]["station"].totals.count == 1
+    statement = control.context["statement"]
+    assert len(statement) == 25 and case.code in str(statement)
+    assert hidden.code not in str(statement)
+    assert sum(site["lines"][0][1] == "No linked return in selection" for site in statement) == 24
+    csv_statement = client.get(path, {"export": "statement-csv"})
+    assert (
+        case.code.encode() in csv_statement.content
+        and hidden.code.encode() not in csv_statement.content
+    )
+    assert all(site["name"].encode() in csv_statement.content for site in statement)
+    assert client.get(path, {"export": "statement-pdf"}).content.startswith(b"%PDF")
     assert control.status_code == 200
     (station,) = control.context["stations"]
     assert station.leading_category == "General merchandise"
@@ -357,6 +369,8 @@ def test_command_duty_and_filters(group, django_user_model):
     client, _ = collector(django_user_model)
     path = "/cases/command/"
     case = create(group["003"])
+    case.station.code = "INDUS26-6-A"
+    case.station.save(update_fields=["code"])
     shift = Shift.objects.get(
         station=case.station, day=local_day() - timedelta(days=1), name="Night"
     )

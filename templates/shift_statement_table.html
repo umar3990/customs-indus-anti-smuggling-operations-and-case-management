@@ -1,0 +1,2 @@
+<table aria-label="Indus station shift statement"><thead><tr><th scope="col">Station</th><th scope="col">Duty date / shift</th><th scope="col">Return status / case</th>{% for column in statement_columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr></thead>
+<tbody>{% for site in statement %}{% for duty,state,cells in site.lines %}<tr><th scope="row">{{ site.name }}</th><td>{{ duty }}</td><td>{{ state }}</td>{% for cell in cells %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}{% endfor %}</tbody></table>

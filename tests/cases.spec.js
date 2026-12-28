@@ -94,7 +94,7 @@ for (const [width,mode] of [[360,'light'],[360,'dark'],[1280,'light'],[1280,'dar
     await page.getByLabel('Stage').selectOption('all');
     await page.getByRole('button',{name:'Apply filters'}).click();
     await page.route('https://tiles.openfreemap.org/**', route => route.abort());
-    await page.getByRole('link',{name:/Control Room/}).click();
+    await page.getByRole('navigation',{name:'Headquarters dashboards'}).getByRole('link',{name:/Control Room/}).click();
     await expect(page.getByRole('heading',{name:'Control Room'})).toBeVisible();
     await expect(page.getByLabel('Stage')).toHaveValue('all');
     await expect(page.locator('script[data-library]')).toHaveCount(1);

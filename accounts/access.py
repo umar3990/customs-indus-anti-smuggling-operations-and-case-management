@@ -65,7 +65,7 @@ class Access:
 
     @property
     def control_view(self):
-        return self.technical or any(role.control_read for role in self.roles)
+        return self.command_view or any(role.control_read for role in self.roles)
 
     @property
     def command_view(self):

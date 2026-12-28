@@ -17,3 +17,5 @@ The independent demonstration uses a clean local PostgreSQL database. The earlie
 **Latest review release.** The owner authorized publishing the pending intake work and one-time demo reset. Local i01 replaced and verified. [December review](handoff.md#december-review) supersedes earlier login instructions. I67–I71 are illustrated for review only. Verify hosted rollout separately. I31–I37 remain next for owner approval.
 
 I75 Control Room map enhancement is in local review. [Map scope and acceptance](collector-reporting.md#i75-control-room-map). Additional Collector dashboard design is deferred; I38 remains next in the station workflow.
+
+The corridor snapshot is on GitHub at a471753. The subsequent larger markers and headquarters shift statement are local for review. Headquarters metrics default to the 25 Indus references. Other reporting units remain available through the explicit alternate view. See the [shift statement scope](collector-reporting.md#headquarters-shift-statement).

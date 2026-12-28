@@ -92,6 +92,12 @@ def navigation(request):
             if section.route == "directory" and not access.technical:
                 label = "Officer directory"
             item = {"route": section.route, "label": label, "group": title}
+            if section.route == "command":
+                control = section.permission == "control_view"
+                item["query"] = "?view=control" if control else ""
+                if route == "command" and control != (request.GET.get("view") == "control"):
+                    items.append(item)
+                    continue
             if route == section.route or route in section.children:
                 item["current"] = "page" if route == section.route else "location"
                 active = item

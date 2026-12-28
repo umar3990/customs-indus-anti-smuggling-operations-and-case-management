@@ -8,11 +8,12 @@
 </nav>
 <div class="links justify-between">
   <div><h1>{% if view == "control" %}Control Room{% else %}Collector dashboard{% endif %}</h1><p class="meta">Indus Collectorate · Operations and shift returns · PKT</p></div>
-  {% if request.access.control_view or request.access.command_view %}<div class="links"><a href="{% querystring export='csv' focus=None page=None %}">Spreadsheet CSV</a><a class="primary" href="{% querystring export='pdf' focus=None page=None %}">Download PDF</a></div>{% endif %}
+  {% if request.access.control_view or request.access.command_view %}<div class="links"><a href="{% if reporting_layer %}{% querystring export='csv' focus=None page=None %}{% else %}{% querystring export='statement-csv' focus=None page=None %}{% endif %}">Spreadsheet CSV</a><a class="primary" href="{% if reporting_layer %}{% querystring export='pdf' focus=None page=None %}{% else %}{% querystring export='statement-pdf' focus=None page=None %}{% endif %}">Download PDF</a></div>{% endif %}
 </div>
+{% if view != "control" %}<nav class="reference-tabs" aria-label="Report coverage"><a href="{% querystring map_layer=None station=None %}" {% if not reporting_layer %}aria-current="page"{% endif %}>Indus stations · 25</a><a href="{% querystring map_layer='reporting' station=None %}" {% if reporting_layer %}aria-current="page"{% endif %}>All reporting units</a></nav>{% endif %}
 <section class="panel scope">
   <form method="get" class="command-filters">
-    {% if view == "control" %}<input type="hidden" name="view" value="control">{% if reporting_layer %}<input type="hidden" name="map_layer" value="reporting">{% endif %}{% endif %}
+    {% if view == "control" %}<input type="hidden" name="view" value="control">{% endif %}{% if reporting_layer %}<input type="hidden" name="map_layer" value="reporting">{% endif %}
     {% include "fields.html" %}
     <div class="links"><button class="primary">Apply filters</button><a href="{% url 'command' %}{% if view == 'control' %}?view=control{% endif %}">Reset</a></div>
   </form>
@@ -22,6 +23,10 @@
 <div class="links justify-between"><h2>{{ f.first|portal_date }} – {{ f.last|portal_date }}</h2><a href="#returns">View station returns ↓</a></div>
 <p class="meta">{{ caption }}</p>
 {% if view == "control" %}{% include "station_map.html" %}{% endif %}
+<section class="panel" id="hq-statement"><h2>Headquarters shift statement · {{ statement|length }} stations</h2>
+<p class="meta">Choose the duty dates and shift above. Every Indus station is listed. A dash denotes unavailable particulars; confirmed zero requires a filed zero return.</p>
+<div class="links"><a href="{% querystring export='statement-pdf' %}">Statement PDF</a><a href="{% querystring export='statement-csv' %}">Statement CSV</a></div>
+<details {% if view != "control" %}open{% endif %}><summary>View shift statement</summary><div class="matrix" tabindex="0" role="region" aria-label="Scrollable headquarters statement">{% include "shift_statement_table.html" %}</div></details></section>
 <section class="command-metrics" aria-label="Intake totals">
   <article><span>Visible cases</span><strong>{{ total.count }}</strong><small>{{ total.counts.detention }} detentions · {{ total.counts.seizure }} direct seizures</small></article>
   <article><span>Goods · estimated</span><strong>{{ total.goods|pkr }}</strong><small>Detained {{ total.amounts.detention|pkr }}<br>Seized {{ total.amounts.seizure|pkr }}</small></article>

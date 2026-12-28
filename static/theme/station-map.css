@@ -7,13 +7,13 @@
 .station-map .maplibregl-popup-content {background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:1rem;line-height:1.5}
 .station-map .maplibregl-popup-content a {color:var(--action);text-decoration:underline}
 .station-river-current {height:10px;width:10px;background:var(--info);border:2px solid var(--surface);border-radius:50%;pointer-events:none}
-.station-map button.station-pin {--dot:var(--info);width:22px;height:22px;min-width:0;min-height:0;border:0;background:transparent;padding:0;border-radius:50%;cursor:pointer}
+.station-map button.station-pin {--dot:var(--info);width:34px;height:34px;min-width:0;min-height:0;border:0;background:transparent;padding:0;border-radius:50%;cursor:pointer}
 .station-pin::before,.station-pin::after {content:"";position:absolute;border-radius:50%;pointer-events:none}
-.station-pin::before {inset:6px;background:var(--dot);border:1px solid var(--surface);box-shadow:0 0 var(--spread) var(--dot)}
+.station-pin::before {inset:8px;background:var(--dot);border:1px solid var(--surface);box-shadow:0 0 5px var(--dot),0 0 var(--spread) 3px color-mix(in srgb,var(--dot) 60%,transparent)}
 .station-pin[data-level=unknown]::before {background:var(--surface);border:2px solid var(--dot)}
 .station-map button.station-pin[data-level=active] {--dot:var(--warning)}
 .station-map button.station-pin[data-level=high] {--dot:var(--danger)}
-.station-pin::after {inset:3px;border:1px solid var(--dot);opacity:var(--strength);animation:station-ripple 2.8s ease-out infinite}
+.station-pin::after {inset:5px;border:2px solid var(--dot);opacity:var(--strength);animation:station-ripple 2.3s ease-out infinite}
 @keyframes station-ripple {from {transform:scale(.55);opacity:var(--strength)} to {transform:scale(1.55);opacity:.05}}
 @media (prefers-reduced-motion:reduce){.station-pin::after{animation:none}}
 .corridor-track {position:relative;max-width:32rem;margin:auto;height:clamp(610px,75vh,820px);background:linear-gradient(160deg,var(--canvas),var(--surface));border:1px solid var(--line);border-radius:var(--radius)}
