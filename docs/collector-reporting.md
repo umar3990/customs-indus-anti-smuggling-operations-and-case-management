@@ -43,3 +43,13 @@ The corridor layer now opens first. Mobile and WebGL fallback use the same 25 re
 ### Headquarters shift statement
 
 The owner supplied a private shift statement. Use its twelve column roles and station sections for a primary headquarters report covering every public Indus station reference. Accept when the screen, PDF and CSV share the same scoped rows; a case appears under its linked station and duty, confirmed nil requires a filed zero return, and absent coverage is explicit. Test against one linked case and the other 24 references. Keep identifying details and operational entries from the sample out of source, fixtures and exports. Fields without a dedicated recorded source remain unavailable.
+
+### Control Room map visual polish (28 Dec 2026)
+
+- Added card header legend (`.station-map-head`, `.station-map-legend`), `#station-selector` bottom quick-select cards, staggered radar pulse rings scaled by `--pin-speed` and `--pin-spread`, zoom-gated `.pin-tag` labels (`>= 6.8` on corridor, hover/focus/selected otherwise), disabled scroll-wheel hijacking (`scrollZoom: false`), dark/light MapLibre control/popup theming, and an offline `pakistan-boundary` outline with `#0b1220` / `#eaf0f6` fallback canvas.
+- Resolved visual issues spotted in local screenshots:
+  - Locked MapLibre `.station-pin.maplibregl-marker` to `position: absolute; left: 0; top: 0;` without `transform` transitions (fixing markers stacking vertically down off the river into the ocean/Antarctica).
+  - Reset `<summary class="maplibregl-ctrl-attrib-button">` to `24×24px` (`background-repeat: no-repeat`, dark-mode icon invert, proper compact-show padding) and overrode global `:hover` / `[aria-pressed=true]` button rules from `components.css`.
+  - Bounded zoom/pan (`minZoom: 4.2`, `maxBounds: [[52, 18], [86, 42]]`, `renderWorldCopies: false`) and restricted the hand-drawn `pakistan-boundary` overlay to offline fallback only (`!style.layers.length`) so OpenFreeMap borders stay unobstructed when tiles load.
+  - Constrained `.station-map` grid width (`minmax(0, 1fr)`) and `.corridor-track` overflow for `360px` mobile layouts, and fixed `"1 case"` / `"N cases"` singular/plural copy.
+- Remaining verification: `npm run build` and `node --check` passed in the AI Studio sandbox; live Django/Playwright regression (`tests/cases.spec.js`) and local Docker rebuild (`docker-compose up -d --build web` or `docker compose up -d --build web`) remain to be run locally after pulling from GitHub.

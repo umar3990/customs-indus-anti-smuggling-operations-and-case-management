@@ -112,4 +112,4 @@ Acceptance — Collector dashboard reads submitted intake and reports only. Show
 
 Tests — Exercise permissions and redaction, boundary and fiscal dates, missing reports, confirmed zero, conflicts, drafts, repeated item and vehicle values, filtered comparison, restricted cases, exports, unsafe CSV values, interactive marker, pagination, desktop/mobile and both themes. Distinguish draft values and unscheduled cases. Keep later lifecycle reports under their existing increments.
 
-I75 implements this Collector and Control Room reporting slice. [Owner review and local evidence](increment-reviews.md#i75-r01). Owner confirmation and hosted verification are still open.
+I75 implements this Collector and Control Room reporting slice. [Owner review and local evidence](increment-reviews.md#i75-r01) and [28 December 2026 polish & fixes](increment-reviews.md#28-december-2026--accounts-directory-case-progress--control-room-map-fixes). Owner confirmation, local `make check` / Playwright verification after GitHub pull, and hosted verification remain open.

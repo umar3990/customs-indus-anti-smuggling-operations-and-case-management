@@ -108,3 +108,23 @@ Check Render's commit and health, sign-in redirect, two files RG/DT/0047 and RG/
 ## I31–I37 continuation
 
 Use the [station batch review](increment-reviews.md#i31i37--station-verification-and-outcomes) and [acceptance cases](verification-outcomes.md). Review a station case under **Papers**, **Verification and decisions**, and **History**. Migrate the existing database before opening these pages. Preserve the initial operation classification in intake reporting. A conversion decision records the later seizure stage on the same file. Owner acceptance remains open.
+
+## AI Studio / Codex / Antigravity handoff (28 December 2026)
+
+This repository is worked across **Google AI Studio** (remote container synced via GitHub) and **Codex / Antigravity** (local Ubuntu clone). The 28 December 2026 AI Studio session delivered changes recorded in [increment-reviews.md](increment-reviews.md#28-december-2026--accounts-directory-case-progress--control-room-map-fixes) and [collector-reporting.md](collector-reporting.md#control-room-map-visual-polish-28-dec-2026):
+
+- **Accounts directory**: role summary, employee ID/designation or email, active posting, temporary-password flag, and last sign-in for technical admins (`accounts/views.py`, `templates/directory.html`, `tests/test_accounts.py`).
+- **Case progress & stage filters**: 4-stage stepper, readiness bar, draft intake checklist, and pipeline register filters (`templates/case_progress.html`, `cases/services.py`, `cases/views.py`, `templates/case_detail.html`, `templates/case_outcomes.html`, `templates/case_list.html`, `templates/case_filters.html`, `static/theme/workspace.css`, `tests/test_cases.py`).
+- **CI formatting**: `ruff format` fixes in `cases/services.py`, `cases/views.py`, `tests/test_accounts.py`, and `tests/test_cases.py`.
+- **Control Room map**: UI/UX enhancements and screenshot bug fixes (`templates/station_map.html`, `static/theme/station-map.css`, `static/theme/station-map.js`, `static/build/`).
+- **Sandbox preview shim**: `preview-server.js` now serves `/control-room` for AI Studio's Node.js preview pane without affecting Django views or `docs/design-preview.html`.
+
+**Sandbox verification limits**: AI Studio runs Node.js without Django, `pytest`, `ruff`, PostgreSQL, or matching Playwright Chromium binaries. Only `node --check`, `py_compile`, `npm run build`, and preview HTTP checks ran remotely. After pulling from GitHub in the local Ubuntu repository (or before merging in Codex/Antigravity), run:
+
+```sh
+python -m ruff check . && python -m ruff format --check .
+make check
+npx playwright test tests/accounts.spec.js tests/cases.spec.js tests/design.spec.js
+```
+
+For local Docker walkthroughs, note that older `docker-compose` v1 binaries on Ubuntu use `docker-compose up -d --build web` (whereas Compose v2 uses `docker compose up -d --build web`).
