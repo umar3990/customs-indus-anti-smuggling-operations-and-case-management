@@ -86,30 +86,18 @@ def authorized(request, ref, lock=False):
 def register(request):
     rows = visible(request.access)
     status = request.GET.get("status", "")
+    decisions = CaseAction.objects.filter(action__in=["verify", "return", "convert"])
     if status in ("draft", "submitted"):
         rows = rows.filter(submitted__isnull=status == "draft")
     elif status in ("clarification", "verified", "converted"):
-        latest_outcome = Subquery(
-            CaseAction.objects.filter(
-                case=OuterRef("pk"), action__in=["verify", "return", "convert"]
-            )
-            .order_by("-pk")
-            .values("action")[:1]
-        )
+        latest_qs = decisions.filter(case=OuterRef("pk")).order_by("-pk").values("action")[:1]
         outcome_map = {"clarification": "return", "verified": "verify", "converted": "convert"}
-        rows = rows.filter(submitted__isnull=False).annotate(latest_outcome=latest_outcome)
+        rows = rows.filter(submitted__isnull=False).annotate(latest_outcome=Subquery(latest_qs))
         rows = rows.filter(latest_outcome=outcome_map[status])
     kind = request.GET.get("kind", "")
     if kind in Case.Kind.values:
         rows = rows.filter(kind=kind)
-    rows = rows.prefetch_related(
-        Prefetch(
-            "decisions",
-            queryset=CaseAction.objects.filter(
-                action__in=["verify", "return", "convert"]
-            ).order_by("-pk"),
-        )
-    )
+    rows = rows.prefetch_related(Prefetch("decisions", queryset=decisions.order_by("-pk")))
     rows, controls = list_controls(
         request,
         rows.annotate(number=Concat(Value("CI-"), LPad(Cast("pk", CharField()), 7, Value("0")))),

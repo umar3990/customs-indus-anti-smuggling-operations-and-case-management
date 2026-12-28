@@ -495,5 +495,3 @@ def test_case_progress_stages_and_register_filters(group):
     assert add(officer, case, "decisions/?action=verify", reason="Verified").status_code == 302
     assert b"Verified" in mis.get("/cases/", {"status": "verified"}).content
     assert b"Stage 3 of 4" in mis.get(url(case)).content
-
-

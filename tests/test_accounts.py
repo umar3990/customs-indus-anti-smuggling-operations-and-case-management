@@ -193,4 +193,4 @@ def test_directory_shows_roles_and_posting_for_admin(admin, client, officer, dja
     officer_content = client.get("/accounts/").content.decode()
     assert "Roles and posting" not in officer_content
     assert "Quetta DES · MIS" not in officer_content
-
+    assert "EMP-01" not in officer_content

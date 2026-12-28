@@ -114,6 +114,11 @@ def directory(request):
                 if posting
                 else (state.office if state and state.office else "")
             )
+            account.officer_meta = (
+                f"{officer_record.code} · {officer_record.designation}"
+                if officer_record
+                else account.email
+            )
             account.temp_password = bool(state and state.temporary)
     return render(
         request,

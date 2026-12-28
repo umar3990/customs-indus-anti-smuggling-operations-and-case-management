@@ -12,11 +12,11 @@
     {% for officer in page %}
       <tr>
         <td>{% if request.access.technical %}<a href="{% url 'detail' officer.pk %}">{{ officer.username }}</a>{% else %}<strong>{{ officer.username }}</strong>{% endif %}
-          <p class="text-sm">{{ officer.get_full_name }}</p></td>
+          <p class="text-sm">{{ officer.get_full_name }}{% if request.access.technical and officer.officer_meta %}{% if officer.get_full_name %} · {% endif %}<span class="text-[var(--muted)]">{{ officer.officer_meta }}</span>{% endif %}</p></td>
         {% if request.access.technical %}
           <td><span class="mobile-column">Roles and posting · </span>
             {% if officer.role_summary %}<strong>{{ officer.role_summary }}</strong>{% else %}<span class="text-[var(--muted)]">No role assigned</span>{% endif %}
-            {% if officer.posting_summary or officer.temp_password %}<p class="text-sm text-[var(--muted)]">{% if officer.posting_summary %}{{ officer.posting_summary }}{% endif %}{% if officer.posting_summary and officer.temp_password %} · {% endif %}{% if officer.temp_password %}Temporary password{% endif %}</p>{% endif %}
+            <p class="text-sm text-[var(--muted)]">{% if officer.posting_summary %}{{ officer.posting_summary }} · {% endif %}{% if officer.temp_password %}Temporary password · {% endif %}{% if officer.last_login %}Last sign-in {{ officer.last_login|portal_time }}{% else %}Never signed in{% endif %}</p>
           </td>
         {% endif %}
         <td>{% include "status.html" with active=officer.is_active %}</td>

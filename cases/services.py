@@ -51,10 +51,23 @@ def log(case, user, action):
     return event
 
 
+OUTCOMES = ("verify", "return", "convert")
+
+
 def intake_checks(case):
     files = set(case.files.values_list("kind", flat=True))
     goods_count = case.goods.count()
     parties_count = case.parties.count()
+    goods_plural = "s" if goods_count != 1 else ""
+    parties_plural = "s" if parties_count != 1 else ""
+    goods_detail = "Add at least one item"
+    if goods_count:
+        goods_detail = f"{goods_count} line{goods_plural} recorded"
+    parties_detail = (
+        f"{parties_count} participant{parties_plural} recorded"
+        if parties_count
+        else "Owner, possessor or witness"
+    )
     checks = [
         {
             "label": "Operation details",
@@ -66,11 +79,7 @@ def intake_checks(case):
         },
         {
             "label": "Inventory lines",
-            "detail": (
-                f"{goods_count} line{'s' if goods_count != 1 else ''} recorded"
-                if goods_count
-                else "Add at least one item"
-            ),
+            "detail": goods_detail,
             "done": goods_count > 0,
             "tab": "goods",
             "tab_label": "Inventory",
@@ -78,11 +87,7 @@ def intake_checks(case):
         },
         {
             "label": "Involved parties",
-            "detail": (
-                f"{parties_count} participant{'s' if parties_count != 1 else ''} recorded"
-                if parties_count
-                else "Owner, possessor or witness"
-            ),
+            "detail": parties_detail,
             "done": parties_count > 0,
             "tab": "people",
             "tab_label": "People",
@@ -103,14 +108,15 @@ def intake_checks(case):
         )
     if case.personal_search:
         witnesses = {p.officer_id or p.name.casefold() for p in case.parties.filter(role="Witness")}
+        witness_detail = (
+            f"{len(witnesses)} distinct recorded"
+            if len(witnesses) >= 2
+            else f"{len(witnesses)} of 2 distinct witnesses"
+        )
         checks.append(
             {
                 "label": "Search witnesses (§158)",
-                "detail": (
-                    f"{len(witnesses)} distinct recorded"
-                    if len(witnesses) >= 2
-                    else f"{len(witnesses)} of 2 distinct witnesses"
-                ),
+                "detail": witness_detail,
                 "done": len(witnesses) >= 2,
                 "tab": "people",
                 "tab_label": "People",
@@ -137,9 +143,7 @@ def outstanding(case):
 def stage_snapshot(case):
     if not case.submitted:
         return {"label": "Draft", "step": 1, "tone": "", "steps": (1, 2, 3, 4)}
-    actions = [
-        a.action for a in case.decisions.all() if a.action in ("verify", "return", "convert")
-    ]
+    actions = [a.action for a in case.decisions.all() if a.action in OUTCOMES]
     latest = actions[0] if actions else None
     mapping = {
         "convert": ("Converted to seizure", 4, "ok"),
@@ -168,19 +172,11 @@ def case_progress(case, custody_access=False):
     actions = list(case.decisions.order_by("pk").values("action", "item_id"))
     verified = any(row["action"] == "verify" for row in actions)
     converted = any(row["action"] == "convert" for row in actions)
-    latest_outcome = next(
-        (
-            row["action"]
-            for row in reversed(actions)
-            if row["action"] in ("verify", "return", "convert")
-        ),
-        None,
-    )
-    returned = latest_outcome == "return"
-    released_ids = {
-        row["item_id"] for row in actions if row["action"] == "release" and row["item_id"]
-    }
+    outcomes = [r["action"] for r in actions if r["action"] in OUTCOMES]
+    returned = bool(outcomes and outcomes[-1] == "return")
+    released_ids = {r["item_id"] for r in actions if r["action"] == "release" and r["item_id"]}
     open_goods = max(0, goods_count - len(released_ids))
+    all_returned = case.kind == "detention" and verified and goods_count > 0 and open_goods == 0
 
     if case.submitted:
         stage1 = {
@@ -194,17 +190,16 @@ def case_progress(case, custody_access=False):
             "target": "tab",
         }
     else:
+        draft_note = f"{done_checks} of {total_checks} ready"
+        if ready_to_submit:
+            draft_note = "Ready to submit"
         stage1 = {
             "step": 1,
             "key": "draft",
             "title": "Draft intake",
             "state": "current",
             "tone": "ok" if ready_to_submit else "info",
-            "note": (
-                "Ready to submit"
-                if ready_to_submit
-                else f"{done_checks} of {total_checks} checks ready"
-            ),
+            "note": draft_note,
             "tab": "overview",
             "target": "tab",
         }
@@ -250,7 +245,7 @@ def case_progress(case, custody_access=False):
             "note": "Converted to seizure",
             "target": "outcomes",
         }
-    elif verified and case.kind == "detention" and goods_count > 0 and open_goods == 0:
+    elif all_returned:
         stage3 = {
             "step": 3,
             "key": "decision",
@@ -261,32 +256,26 @@ def case_progress(case, custody_access=False):
             "target": "outcomes",
         }
     elif verified and case.kind == "seizure" and (records_count > 0 or custody_count > 0):
+        service_note = f"{records_count} service record{'s' if records_count != 1 else ''}"
         stage3 = {
             "step": 3,
             "key": "decision",
             "title": "Decision & service",
             "state": "done",
             "tone": "ok",
-            "note": (
-                f"{records_count} service record{'s' if records_count != 1 else ''}"
-                if records_count
-                else "Seizure verified"
-            ),
+            "note": service_note if records_count else "Seizure verified",
             "tab": "records",
             "target": "tab",
         }
     elif verified:
+        detention_note = f"{open_goods} line{'s' if open_goods != 1 else ''} open"
         stage3 = {
             "step": 3,
             "key": "decision",
             "title": "Decision & service",
             "state": "current",
             "tone": "info",
-            "note": (
-                f"{open_goods} line{'s' if open_goods != 1 else ''} open"
-                if case.kind == "detention"
-                else "Record §171 service"
-            ),
+            "note": detention_note if case.kind == "detention" else "Record §171 service",
             "target": "outcomes" if case.kind == "detention" else "tab",
             "tab": "records",
         }
@@ -313,13 +302,7 @@ def case_progress(case, custody_access=False):
             "target": "custody" if custody_access else "tab",
             "tab": "goods",
         }
-    elif (
-        case.kind == "detention"
-        and verified
-        and goods_count > 0
-        and open_goods == 0
-        and not converted
-    ):
+    elif all_returned and not converted:
         stage4 = {
             "step": 4,
             "key": "custody",
@@ -359,10 +342,7 @@ def case_progress(case, custody_access=False):
         )
     else:
         done_stages = sum(1 for item in stages if item["state"] == "done")
-        current_stage = next(
-            (item["step"] for item in stages if item["state"] == "current"),
-            4,
-        )
+        current_stage = next((item["step"] for item in stages if item["state"] == "current"), 4)
         meter_percent = int(round(done_stages * 100 / len(stages)))
         meter_label = f"Stage {current_stage} of 4 · {case.workflow_status}"
 
@@ -393,7 +373,6 @@ def case_progress(case, custody_access=False):
             "custody": custody_count,
         },
     }
-
 
 
 def packet(case, kind, user):
