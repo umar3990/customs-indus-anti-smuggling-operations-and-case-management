@@ -5,54 +5,236 @@
     ['SIM-MES1', [68.40, 26.24]],
     ['SIM-DES2', [68.34, 25.39]],
   ]);
+  // Simplified illustrative boundary outline for country-scale framing.
+  const pakistanBoundary = [
+    [61.55, 25.20], [62.20, 26.90], [60.90, 29.85], [63.55, 29.55], [66.35, 29.95],
+    [66.40, 31.20], [69.25, 31.95], [70.35, 32.95], [69.90, 34.05], [71.55, 35.15],
+    [71.30, 36.85], [73.45, 36.95], [75.05, 37.05], [76.25, 35.85], [77.60, 35.30],
+    [76.10, 34.45], [74.40, 34.35], [73.80, 33.40], [74.75, 32.55], [75.20, 32.10],
+    [74.45, 30.80], [73.70, 29.95], [72.60, 29.20], [71.05, 27.95], [70.15, 26.85],
+    [71.05, 25.30], [70.85, 24.15], [68.15, 23.75], [66.95, 24.85], [64.75, 25.25],
+    [61.55, 25.20],
+  ];
+
   const directory = document.querySelector('#station-directory');
   if (!directory) return;
   const rows = [...directory.querySelectorAll('details')];
   const corridor = directory.dataset.layer === 'corridor';
   // Schematic bends from the visual reference; these are display positions only.
   if (corridor) {
-    const bends = [[73.3,35.2],[72.8,34.9],[72.7,34.4],[72.2,34.1],[71.8,33.7],
-      [71.6,33.1],[71.3,32.6],[71.4,32.2],[71.0,31.7],[70.9,31.2],
-      [70.8,30.7],[70.6,30.2],[70.4,29.7],[70.2,29.2],[69.7,28.8],
-      [69.3,28.5],[69.0,28.0],[68.8,27.7],[68.3,27.4],[68.1,27.0],
-      [67.9,26.6],[68.1,26.2],[68.4,25.8],[68.3,25.3],[67.9,24.9]];
-    rows.forEach((row,i) => {
-      const t = i * (bends.length-1) / Math.max(1,rows.length-1);
-      const a = bends[Math.floor(t)], b = bends[Math.min(Math.floor(t)+1,bends.length-1)];
-      locations.set(row.dataset.station,a.map((v,k) => v+(b[k]-v)*(t%1)));
+    const bends = [
+      [73.3, 35.2], [72.8, 34.9], [72.7, 34.4], [72.2, 34.1], [71.8, 33.7],
+      [71.6, 33.1], [71.3, 32.6], [71.4, 32.2], [71.0, 31.7], [70.9, 31.2],
+      [70.8, 30.7], [70.6, 30.2], [70.4, 29.7], [70.2, 29.2], [69.7, 28.8],
+      [69.3, 28.5], [69.0, 28.0], [68.8, 27.7], [68.3, 27.4], [68.1, 27.0],
+      [67.9, 26.6], [68.1, 26.2], [68.4, 25.8], [68.3, 25.3], [67.9, 24.9],
+    ];
+    rows.forEach((row, i) => {
+      const t = (i * (bends.length - 1)) / Math.max(1, rows.length - 1);
+      const a = bends[Math.floor(t)];
+      const b = bends[Math.min(Math.floor(t) + 1, bends.length - 1)];
+      locations.set(row.dataset.station, a.map((v, k) => v + (b[k] - v) * (t % 1)));
     });
   }
+
   const search = document.querySelector('#station-search');
   const status = document.querySelector('#map-status');
   const canvas = document.querySelector('#station-map-canvas');
   const tools = document.querySelector('.station-map-tools');
   const measure = document.querySelector('#map-measure');
   const tilt = document.querySelector('#map-tilt');
+  const selector = document.querySelector('#station-selector');
+  const diagram = document.querySelector('#corridor-diagram');
   const wide = matchMedia('(min-width: 900px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const library = document.currentScript.dataset.library;
   const pins = [];
+  const cards = new Map();
   let map;
   let popup;
   let loading = false;
+
   for (const row of rows) {
-    if (row.querySelector('.station-location')) row.querySelector('.station-location').textContent = locations.has(row.dataset.station)
-      ? 'Illustrative station position' : 'Awaiting verified coordinates';
+    const locEl = row.querySelector('.station-location');
+    if (locEl) {
+      locEl.textContent = locations.has(row.dataset.station)
+        ? 'Illustrative station position'
+        : 'Awaiting verified coordinates';
+    }
     row.addEventListener('toggle', () => {
       if (row.open && map && wide.matches && locations.has(row.dataset.station)) {
-        map.easeTo({center: locations.get(row.dataset.station), duration: 350});
+        selectStation(row.dataset.station, {fly: true, openPopup: false});
       }
     });
   }
+
   search.addEventListener('input', () => {
-    for (const row of rows) row.hidden = !row.dataset.name.toLowerCase().includes(search.value.trim().toLowerCase());
+    const term = search.value.trim().toLowerCase();
+    for (const row of rows) {
+      const haystack = `${row.dataset.name} ${row.dataset.station}`.toLowerCase();
+      row.hidden = !haystack.includes(term);
+    }
   });
+
+  function buildPin(row, idx) {
+    const pin = document.createElement('button');
+    pin.type = 'button';
+    pin.className = 'station-pin';
+    const positions = ['right', 'left', 'bottom'];
+    pin.dataset.labelPos = positions[idx % positions.length];
+
+    for (const cls of ['pin-halo', 'pin-ring', 'pin-ring delay', 'pin-core']) {
+      const span = document.createElement('span');
+      span.className = cls;
+      span.setAttribute('aria-hidden', 'true');
+      pin.append(span);
+    }
+    const tag = document.createElement('span');
+    tag.className = 'pin-tag';
+    tag.setAttribute('aria-hidden', 'true');
+    tag.textContent = corridor ? row.dataset.name : row.dataset.station;
+    pin.append(tag);
+    return pin;
+  }
+
+  function showDetails(row, container) {
+    container.replaceChildren();
+    const heading = document.createElement('strong');
+    heading.textContent = row.dataset.name;
+    container.append(heading);
+    row.querySelectorAll('p,a').forEach(el => container.append(el.cloneNode(true)));
+  }
+
+  function paint() {
+    const key = measure.value;
+    const max = Math.max(1, ...pins.map(({row}) => Number(row.dataset[key] || 0)));
+    for (const {row, pin} of pins) {
+      const value = Number(row.dataset[key] || 0);
+      const intensity = Math.sqrt(value / max);
+      const known = row.dataset[key] !== undefined;
+      const level = !known ? 'unknown' : !value ? 'zero' : intensity > 0.7 ? 'high' : 'active';
+      pin.dataset.level = level;
+      pin.style.setProperty('--pin-spread', `${(4 + 11 * intensity).toFixed(1)}px`);
+      pin.style.setProperty('--pin-strength', known ? (0.38 + intensity * 0.52).toFixed(2) : '0.28');
+      pin.title = known
+        ? `${row.dataset.name} · ${value.toLocaleString()}${key === 'cases' ? ' cases' : ' PKR'}`
+        : `${row.dataset.name} · No linked report`;
+      pin.setAttribute('aria-label', pin.title);
+
+      const card = cards.get(row.dataset.station);
+      if (card) {
+        card.dataset.level = level;
+        const countEl = card.querySelector('.station-card-count');
+        if (countEl) {
+          countEl.textContent = known
+            ? `${value.toLocaleString()}${key === 'cases' ? ' cases' : ' PKR'}`
+            : 'No report';
+        }
+      }
+    }
+  }
+
+  function selectStation(code, {fly = false, openPopup = true} = {}) {
+    for (const {row, pin} of pins) {
+      pin.classList.toggle('is-selected', row.dataset.station === code);
+    }
+    for (const [cardCode, card] of cards.entries()) {
+      const active = cardCode === code;
+      card.classList.toggle('is-selected', active);
+      card.setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+    const target = pins.find(({row}) => row.dataset.station === code);
+    const point = locations.get(code);
+    if (!target) return;
+    if (wide.matches && map && point) {
+      if (fly) {
+        map.easeTo({
+          center: point,
+          zoom: Math.max(map.getZoom(), corridor ? 6.6 : 7.4),
+          duration: reduced.matches ? 0 : 420,
+        });
+      }
+      if (openPopup) {
+        popup?.remove();
+        const card = document.createElement('div');
+        showDetails(target.row, card);
+        popup = new maplibregl.Popup({
+          maxWidth: '320px',
+          offset: 14,
+          closeOnClick: false,
+          focusAfterOpen: false,
+        })
+          .setLngLat(point)
+          .setDOMContent(card)
+          .addTo(map);
+      }
+    } else if (diagram) {
+      showDetails(target.row, diagram.querySelector('.corridor-info'));
+    }
+  }
+
+  function buildSelector() {
+    if (!selector) return;
+    const items = corridor
+      ? rows.filter(row => row.dataset.cases !== undefined)
+      : rows.filter(row => locations.has(row.dataset.station));
+    const displayRows = items.length ? items.slice(0, 6) : rows.slice(0, 5);
+    selector.replaceChildren();
+    cards.clear();
+    if (!displayRows.length) {
+      selector.hidden = true;
+      return;
+    }
+    selector.hidden = false;
+    for (const row of displayRows) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'station-card';
+      btn.setAttribute('aria-pressed', 'false');
+
+      const top = document.createElement('span');
+      top.className = 'station-card-top';
+      const codeWrap = document.createElement('span');
+      codeWrap.className = 'station-card-code';
+      const dot = document.createElement('span');
+      dot.className = 'station-card-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      const codeText = document.createElement('span');
+      codeText.textContent = row.dataset.station;
+      codeWrap.append(dot, codeText);
+
+      const count = document.createElement('span');
+      count.className = 'station-card-count';
+      count.textContent = row.dataset.cases !== undefined ? `${row.dataset.cases} cases` : 'No report';
+      top.append(codeWrap, count);
+
+      const name = document.createElement('span');
+      name.className = 'station-card-name';
+      name.textContent = row.dataset.name;
+
+      const meta = document.createElement('span');
+      meta.className = 'station-card-meta';
+      const gaps = Number(row.dataset.gaps || 0);
+      const diffs = Number(row.dataset.differences || 0);
+      meta.textContent = row.dataset.cases !== undefined
+        ? `${gaps} missing · ${diffs} discrepancies`
+        : 'Public corridor reference';
+
+      btn.append(top, name, meta);
+      btn.addEventListener('click', () => selectStation(row.dataset.station, {fly: true, openPopup: true}));
+      selector.append(btn);
+      cards.set(row.dataset.station, btn);
+    }
+  }
+
   function fit() {
     const points = rows.map(row => locations.get(row.dataset.station)).filter(Boolean);
     if (!points.length) return;
     const bounds = new maplibregl.LngLatBounds();
     points.forEach(point => bounds.extend(point));
-    map.fitBounds(bounds, {padding: 78, maxZoom: 9, duration: 0});
+    map.fitBounds(bounds, {padding: 72, maxZoom: 9, duration: 0});
   }
+
   // A curved rehearsal alignment through the mapped stations, ordered downstream.
   function riverPath() {
     const points = rows.map(row => locations.get(row.dataset.station)).filter(Boolean)
@@ -69,68 +251,105 @@
     }
     return path;
   }
+
   const river = riverPath();
   function withRiver(style) {
-    if (river.length < 2) return style;
-    const color = getComputedStyle(canvas).getPropertyValue('--info').trim();
-    return {...style, sources:{...style.sources, 'station-river':{type:'geojson',
-      data:{type:'LineString', coordinates:river}}}, layers:[...style.layers,
-      {id:'station-river-bank', type:'line', source:'station-river',
-        layout:{'line-cap':'round','line-join':'round'},
-        paint:{'line-color':color,'line-width':10,'line-opacity':0.25}},
-      {id:'station-river-flow', type:'line', source:'station-river',
-        layout:{'line-cap':'round','line-join':'round'},
-        paint:{'line-color':color,'line-width':3}}]};
-  }
-  function showDetails(row, container) {
-    container.replaceChildren();
-    const heading = document.createElement('strong');
-    heading.textContent = row.dataset.name;
-    container.append(heading);
-    row.querySelectorAll('p,a').forEach(el => container.append(el.cloneNode(true)));
-  }
-  function paint() {
-    const key = measure.value;
-    const max = Math.max(1, ...pins.map(({row}) => Number(row.dataset[key] || 0)));
-    for (const {row, pin} of pins) {
-      const value = Number(row.dataset[key] || 0);
-      const intensity = Math.sqrt(value / max);
-      const known = row.dataset[key] !== undefined;
-      pin.dataset.level = !known ? 'unknown' : !value ? 'zero' : intensity > 0.7 ? 'high' : 'active';
-      pin.style.setProperty('--spread', (3 + 11 * intensity) + 'px');
-      pin.style.setProperty('--strength', known ? 0.32 + intensity * 0.62 : 0.25);
-      pin.title = row.dataset.name + ' · ' + value.toLocaleString() + (key === 'cases' ? ' cases' : ' PKR');
-      if (!known) pin.title = row.dataset.name + ' · No linked report';
-      pin.setAttribute('aria-label', pin.title);
+    const infoColor = getComputedStyle(canvas).getPropertyValue('--info').trim() || '#164e87';
+    const actionColor = getComputedStyle(canvas).getPropertyValue('--action').trim() || '#006747';
+    const dark = document.documentElement.dataset.theme === 'dark';
+    const sources = {
+      ...style.sources,
+      'pakistan-boundary': {
+        type: 'geojson',
+        data: {type: 'Feature', geometry: {type: 'Polygon', coordinates: [pakistanBoundary]}},
+      },
+    };
+    const layers = [
+      ...style.layers,
+      {
+        id: 'pakistan-boundary-fill',
+        type: 'fill',
+        source: 'pakistan-boundary',
+        paint: {'fill-color': infoColor, 'fill-opacity': dark ? 0.09 : 0.05},
+      },
+      {
+        id: 'pakistan-boundary-glow',
+        type: 'line',
+        source: 'pakistan-boundary',
+        layout: {'line-cap': 'round', 'line-join': 'round'},
+        paint: {'line-color': infoColor, 'line-width': 7, 'line-opacity': dark ? 0.28 : 0.16, 'line-blur': 3},
+      },
+      {
+        id: 'pakistan-boundary-line',
+        type: 'line',
+        source: 'pakistan-boundary',
+        layout: {'line-cap': 'round', 'line-join': 'round'},
+        paint: {'line-color': infoColor, 'line-width': 2, 'line-opacity': 0.85},
+      },
+    ];
+    if (river.length >= 2) {
+      sources['station-river'] = {
+        type: 'geojson',
+        data: {type: 'LineString', coordinates: river},
+      };
+      layers.push(
+        {
+          id: 'station-river-bank',
+          type: 'line',
+          source: 'station-river',
+          layout: {'line-cap': 'round', 'line-join': 'round'},
+          paint: {'line-color': infoColor, 'line-width': 11, 'line-opacity': dark ? 0.28 : 0.2},
+        },
+        {
+          id: 'station-river-flow',
+          type: 'line',
+          source: 'station-river',
+          layout: {'line-cap': 'round', 'line-join': 'round'},
+          paint: {
+            'line-color': actionColor,
+            'line-width': 3,
+            'line-opacity': 0.9,
+            'line-dasharray': [2.2, 1.6],
+          },
+        }
+      );
     }
+    return {...style, sources, layers};
   }
-  const diagram = document.querySelector('#corridor-diagram');
-  if (corridor) {
+
+  function syncTagVisibility() {
+    if (!map) return;
+    canvas.classList.toggle('show-pin-tags', !corridor || map.getZoom() >= 6.8);
+  }
+
+  if (corridor && diagram) {
     const path = diagram.querySelector('path');
-    const info = diagram.querySelector('.corridor-info');
-    rows.forEach((row,i) => {
-      const point = path.getPointAtLength(path.getTotalLength() * i / Math.max(1, rows.length-1));
-      const pin = document.createElement('button');
-      pin.type = 'button';
-      pin.className = 'station-pin';
-      pin.style.left = point.x / 4 + '%';
-      pin.style.top = point.y / 7 + '%';
-      const activate = () => showDetails(row, info);
+    rows.forEach((row, i) => {
+      const point = path.getPointAtLength((path.getTotalLength() * i) / Math.max(1, rows.length - 1));
+      const pin = buildPin(row, i);
+      pin.style.left = `${point.x / 4}%`;
+      pin.style.top = `${point.y / 7}%`;
+      const activate = () => selectStation(row.dataset.station, {fly: false, openPopup: false});
       pin.addEventListener('pointerenter', activate);
       pin.addEventListener('focus', activate);
       pin.addEventListener('click', activate);
       diagram.querySelector('.corridor-track').append(pin);
-      pins.push({row,pin});
+      pins.push({row, pin});
     });
+    buildSelector();
     paint();
     measure.addEventListener('change', paint);
   }
+
   async function show() {
     if (diagram) diagram.hidden = wide.matches;
     canvas.hidden = !wide.matches;
     tools.hidden = !wide.matches && !corridor;
     if (!wide.matches) return;
-    if (map) { map.resize(); return; }
+    if (map) {
+      map.resize();
+      return;
+    }
     if (loading) return;
     loading = true;
     try {
@@ -141,18 +360,28 @@
         script.onerror = reject;
         document.head.append(script);
       });
-      const style = () => 'https://tiles.openfreemap.org/styles/' +
+      const style = () =>
+        'https://tiles.openfreemap.org/styles/' +
         (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'liberty');
-      map = new maplibregl.Map({container: canvas, style: withRiver({version:8, sources:{}, layers:[]}), center: [68.5,26.5], zoom: 6,
-        transformRequest: url => ({url, referrerPolicy: 'no-referrer'})});
-      map.addControl(new maplibregl.NavigationControl({visualizePitch:true}));
-      map.addControl(new maplibregl.FullscreenControl());
-      map.on('error', () => { status.textContent = 'Basemap unavailable or incomplete. Use the station directory below.'; });
+      map = new maplibregl.Map({
+        container: canvas,
+        style: withRiver({version: 8, sources: {}, layers: []}),
+        center: [68.5, 26.5],
+        zoom: 6,
+        scrollZoom: false,
+        transformRequest: url => ({url, referrerPolicy: 'no-referrer'}),
+      });
+      map.addControl(new maplibregl.NavigationControl({visualizePitch: true}), 'top-left');
+      map.addControl(new maplibregl.FullscreenControl(), 'top-right');
+      map.on('error', () => {
+        status.textContent = 'Basemap unavailable or incomplete. Use the station directory below.';
+      });
+      map.on('zoomend', syncTagVisibility);
       let styleRequest = 0;
       async function loadBasemap() {
         const request = ++styleRequest;
         try {
-          const response = await fetch(style(), {referrerPolicy:'no-referrer'});
+          const response = await fetch(style(), {referrerPolicy: 'no-referrer'});
           if (!response.ok) throw new Error('Basemap unavailable');
           const data = await response.json();
           if (request === styleRequest) {
@@ -160,37 +389,41 @@
             status.textContent = '';
           }
         } catch {
-          if (request === styleRequest) status.textContent = 'Basemap unavailable. Station markers and the directory remain available.';
+          if (request === styleRequest) {
+            status.textContent = 'Basemap unavailable. Station markers and the directory remain available.';
+          }
         }
       }
       loadBasemap();
-      new MutationObserver(loadBasemap).observe(document.documentElement,
-        {attributes:true, attributeFilter:['data-theme']});
-      for (const row of rows) {
-        const point = locations.get(row.dataset.station);
-        if (!point) continue;
-        const pin = document.createElement('button');
-        pin.className = 'station-pin';
-        pin.type = 'button';
-        const openCard = () => {
-          popup?.remove();
-          const card = document.createElement('div');
-          showDetails(row, card);
-          popup = new maplibregl.Popup({maxWidth:'320px', offset:12, closeOnClick:false, focusAfterOpen:false})
-            .setLngLat(point).setDOMContent(card).addTo(map);
-        };
-        pin.addEventListener('pointerenter', e => {if (e.pointerType === 'mouse') openCard();});
-        pin.addEventListener('focus', openCard);
-        pin.addEventListener('click', e => {e.stopPropagation(); openCard();});
-        new maplibregl.Marker({element:pin}).setLngLat(point).addTo(map);
-        pins.push({row,pin});
+      new MutationObserver(loadBasemap).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme'],
+      });
+
+      if (!corridor) {
+        pins.length = 0;
       }
+      rows.forEach((row, idx) => {
+        const point = locations.get(row.dataset.station);
+        if (!point) return;
+        const pin = buildPin(row, idx);
+        pin.addEventListener('pointerenter', e => {
+          if (e.pointerType === 'mouse') selectStation(row.dataset.station, {fly: false, openPopup: true});
+        });
+        pin.addEventListener('focus', () => selectStation(row.dataset.station, {fly: false, openPopup: true}));
+        pin.addEventListener('click', e => {
+          e.stopPropagation();
+          selectStation(row.dataset.station, {fly: false, openPopup: true});
+        });
+        new maplibregl.Marker({element: pin}).setLngLat(point).addTo(map);
+        pins.push({row, pin});
+      });
+
       if (river.length > 1) {
         const dot = document.createElement('span');
         dot.className = 'station-river-current';
         dot.setAttribute('aria-hidden', 'true');
-        const current = new maplibregl.Marker({element:dot}).setLngLat(river[0]).addTo(map);
-        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        const current = new maplibregl.Marker({element: dot}).setLngLat(river[0]).addTo(map);
         let timer;
         let position = 0;
         function updateMotion() {
@@ -199,8 +432,9 @@
           if (dot.hidden) return;
           timer = setInterval(() => {
             position = (position + 0.2) % (river.length - 1);
-            const i = Math.floor(position), t = position - i;
-            current.setLngLat(river[i].map((value, axis) => value + t * (river[i+1][axis] - value)));
+            const i = Math.floor(position);
+            const t = position - i;
+            current.setLngLat(river[i].map((value, axis) => value + t * (river[i + 1][axis] - value)));
           }, 50);
         }
         reduced.addEventListener('change', updateMotion);
@@ -208,18 +442,48 @@
         document.addEventListener('visibilitychange', updateMotion);
         updateMotion();
       }
+
       fit();
+      syncTagVisibility();
+      buildSelector();
       const saved = history.state?.stationCamera;
-      if (saved && saved.layer === directory.dataset.layer) {map.jumpTo(saved); measure.value = saved.measure;}
+      if (saved && saved.layer === directory.dataset.layer) {
+        map.jumpTo(saved);
+        measure.value = saved.measure;
+      }
       map.on('moveend', remember);
-      measure.addEventListener('change', () => {paint(); remember();});
+      measure.addEventListener('change', () => {
+        paint();
+        remember();
+      });
       function remember() {
-        history.replaceState({...history.state, stationCamera:{layer:directory.dataset.layer,center:map.getCenter().toArray(),
-          zoom:map.getZoom(), bearing:map.getBearing(), pitch:map.getPitch(), measure:measure.value}}, '');
+        history.replaceState(
+          {
+            ...history.state,
+            stationCamera: {
+              layer: directory.dataset.layer,
+              center: map.getCenter().toArray(),
+              zoom: map.getZoom(),
+              bearing: map.getBearing(),
+              pitch: map.getPitch(),
+              measure: measure.value,
+            },
+          },
+          ''
+        );
         tilt.textContent = map.getPitch() > 0 ? 'Overhead view' : 'Tilt view';
       }
       tilt.addEventListener('click', () => map.jumpTo({pitch: map.getPitch() > 0 ? 0 : 55}));
-      document.querySelector('#map-fit').addEventListener('click', fit);
+      document.querySelector('#map-fit').addEventListener('click', () => {
+        popup?.remove();
+        fit();
+        syncTagVisibility();
+        for (const {pin} of pins) pin.classList.remove('is-selected');
+        for (const card of cards.values()) {
+          card.classList.remove('is-selected');
+          card.setAttribute('aria-pressed', 'false');
+        }
+      });
       paint();
     } catch {
       canvas.hidden = true;
@@ -228,6 +492,7 @@
       status.textContent = 'Interactive map unavailable. Select a station below.';
     }
   }
+
   wide.addEventListener('change', show);
   show();
 })();

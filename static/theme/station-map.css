@@ -1,30 +1,171 @@
-.station-map {margin-block:1rem}
-.station-map-tools:not([hidden]) {display:flex;align-items:center;flex-wrap:wrap;gap:.75rem}
-.station-map-tools p {flex-basis:100%;color:var(--muted)}
-#station-map-canvas {height:clamp(350px,52vh,680px);background:var(--canvas);margin-block:.8rem;border:1px solid var(--line);border-radius:var(--radius)}
+.station-map {margin-block:1rem;display:grid;gap:14px}
+.station-map-head {display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.station-map-head h2 {margin:0;font-size:1.18rem;font-weight:700}
+.station-map-head .meta {margin:4px 0 0}
+.station-map-legend {display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;font-size:.82rem;color:var(--muted)}
+.station-map-tools:not([hidden]) {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 14px;padding:12px 14px;background:var(--canvas);border:1px solid var(--line);border-radius:var(--radius)}
+.station-map-tools label {display:inline-flex;align-items:center;gap:8px;margin:0;font-size:.88rem;font-weight:600;flex-wrap:wrap}
+.station-map-tools select {margin:0;min-height:40px;padding:6px 12px}
+.station-map-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.station-map-actions button {min-height:40px;padding:7px 14px;font-size:.88rem}
+.station-map-hint {flex:1 0 100%;margin:0;color:var(--muted);font-size:.84rem}
+#station-map-canvas {position:relative;height:clamp(380px,54vh,640px);background:var(--canvas);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#station-map-canvas:focus-visible {outline:3px solid var(--focus);outline-offset:2px}
+.station-map:has(#corridor-diagram) #station-map-canvas {height:clamp(460px,62vh,760px)}
 #station-directory details {border-top:1px solid var(--line);padding:.65rem 0}
 #station-directory summary {cursor:pointer;font-weight:600}
-.station-map .maplibregl-popup-content {background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:1rem;line-height:1.5}
-.station-map .maplibregl-popup-content a {color:var(--action);text-decoration:underline}
-.station-river-current {height:10px;width:10px;background:var(--info);border:2px solid var(--surface);border-radius:50%;pointer-events:none}
-.station-map button.station-pin {--dot:var(--info);width:34px;height:34px;min-width:0;min-height:0;border:0;background:transparent;padding:0;border-radius:50%;cursor:pointer}
-.station-pin::before,.station-pin::after {content:"";position:absolute;border-radius:50%;pointer-events:none}
-.station-pin::before {inset:8px;background:var(--dot);border:1px solid var(--surface);box-shadow:0 0 5px var(--dot),0 0 var(--spread) 3px color-mix(in srgb,var(--dot) 60%,transparent)}
-.station-pin[data-level=unknown]::before {background:var(--surface);border:2px solid var(--dot)}
-.station-map button.station-pin[data-level=active] {--dot:var(--warning)}
-.station-map button.station-pin[data-level=high] {--dot:var(--danger)}
-.station-pin::after {inset:5px;border:2px solid var(--dot);opacity:var(--strength);animation:station-ripple 2.3s ease-out infinite}
-@keyframes station-ripple {from {transform:scale(.55);opacity:var(--strength)} to {transform:scale(1.55);opacity:.05}}
-@media (prefers-reduced-motion:reduce){.station-pin::after{animation:none}}
+.station-search-label {display:block;max-width:340px;font-size:.9rem;font-weight:600}
+.station-search-label input {margin-top:6px;width:100%;min-height:var(--target);padding:9px 12px;background:var(--surface);color:var(--ink);border:1px solid var(--control);border-radius:7px}
+
+/* MapLibre controls & popups themed to tokens.css */
+.station-map .maplibregl-ctrl-group {background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgb(8 35 56 / .14);overflow:hidden}
+.station-map .maplibregl-ctrl-group button {width:38px;height:38px;min-height:38px;padding:0;border:0;border-radius:0;background:var(--surface);color:var(--ink)}
+.station-map .maplibregl-ctrl-group button + button {border-top:1px solid var(--line)}
+.station-map .maplibregl-ctrl-group button:hover {background:var(--info-bg)}
+.station-map .maplibregl-ctrl-group .maplibregl-ctrl-icon {filter:none}
+:root[data-theme="dark"] .station-map .maplibregl-ctrl-group .maplibregl-ctrl-icon {filter:invert(1) brightness(1.15)}
+.station-map .maplibregl-ctrl-attrib {background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--muted);border-radius:8px;padding:2px 8px;font-size:.74rem}
+.station-map .maplibregl-ctrl-attrib a {color:var(--info)}
+.station-map .maplibregl-popup-content {background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px 16px;line-height:1.5;box-shadow:0 12px 32px rgb(3 7 18 / .24);font-variant-numeric:tabular-nums}
+.station-map .maplibregl-popup-content strong {display:block;font-size:.98rem;margin-bottom:4px;padding-right:20px}
+.station-map .maplibregl-popup-content p {margin:4px 0;font-size:.86rem;color:var(--muted)}
+.station-map .maplibregl-popup-content a {display:inline-block;margin-top:8px;color:var(--action);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.station-map .maplibregl-popup-close-button {width:30px;height:30px;min-height:30px;padding:0;border:0;border-radius:7px;top:8px;right:8px;color:var(--muted);background:transparent;font-size:1.1rem;line-height:1}
+.station-map .maplibregl-popup-close-button:hover {background:var(--info-bg);color:var(--ink)}
+.station-map .maplibregl-popup-tip {border-top-color:var(--surface);border-bottom-color:var(--surface)}
+
+/* Radar markers & river current */
+.station-river-current {height:10px;width:10px;background:var(--info);border:2px solid var(--surface);border-radius:50%;box-shadow:0 0 10px var(--info);pointer-events:none}
+.station-map button.station-pin {
+  --pin-color:var(--info);
+  --pin-speed:3.4s;
+  --pin-spread:6px;
+  --pin-strength:.55;
+  position:relative;
+  width:44px;
+  height:44px;
+  min-width:0;
+  min-height:0;
+  border:0;
+  background:transparent;
+  padding:0;
+  border-radius:50%;
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+  transition:transform .18s cubic-bezier(.16,1,.3,1);
+}
+.station-pin .pin-halo,.station-pin .pin-ring,.station-pin .pin-core {position:absolute;border-radius:50%;pointer-events:none}
+.station-pin .pin-halo {
+  inset:4px;
+  background:radial-gradient(circle,color-mix(in srgb,var(--pin-color) 32%,transparent) 0%,transparent 72%);
+  animation:station-halo calc(var(--pin-speed) * 1.15) ease-in-out infinite;
+}
+.station-pin .pin-ring {
+  width:24px;
+  height:24px;
+  border:2px solid var(--pin-color);
+  opacity:0;
+  animation:station-radar-wave var(--pin-speed) cubic-bezier(.18,.68,.32,1) infinite;
+}
+.station-pin .pin-ring.delay {animation-delay:calc(var(--pin-speed) / -2)}
+.station-pin .pin-core {
+  width:14px;
+  height:14px;
+  background:var(--pin-color);
+  border:2px solid var(--surface);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--pin-color) 45%,transparent),0 0 var(--pin-spread) color-mix(in srgb,var(--pin-color) 70%,transparent);
+  transition:transform .18s cubic-bezier(.16,1,.3,1);
+}
+.station-pin[data-level=unknown] {--pin-color:var(--info);--pin-speed:4.2s}
+.station-pin[data-level=unknown] .pin-core {background:var(--surface);border:2.5px solid var(--pin-color)}
+.station-pin[data-level=zero] {--pin-color:var(--success);--pin-speed:3.5s}
+.station-pin[data-level=active] {--pin-color:var(--warning);--pin-speed:2.8s}
+.station-pin[data-level=high] {--pin-color:var(--danger);--pin-speed:2.1s}
+.station-pin.is-selected {z-index:6}
+.station-pin.is-selected .pin-core {transform:scale(1.24)}
+.station-pin .pin-tag {
+  position:absolute;
+  left:calc(100% - 6px);
+  top:50%;
+  transform:translateY(-50%);
+  padding:2px 6px;
+  border-radius:5px;
+  background:color-mix(in srgb,var(--surface) 92%,transparent);
+  color:var(--ink);
+  border:1px solid var(--line);
+  font:700 .68rem/1.25 ui-monospace,SFMono-Regular,Menlo,monospace;
+  white-space:nowrap;
+  pointer-events:none;
+  opacity:0;
+  box-shadow:0 2px 6px rgb(3 7 18 / .16);
+  transition:opacity .15s ease;
+}
+.station-pin[data-label-pos=left] .pin-tag {left:auto;right:calc(100% - 6px)}
+.station-pin[data-label-pos=bottom] .pin-tag {left:50%;top:calc(100% - 6px);transform:translateX(-50%)}
+#station-map-canvas.show-pin-tags .station-pin .pin-tag,
+.station-pin:is(:hover,:focus-visible,.is-selected) .pin-tag {opacity:1}
+.station-pin.is-selected .pin-tag {border-color:var(--pin-color)}
+@keyframes station-halo {
+  0%,100% {transform:scale(.9);opacity:.65}
+  50% {transform:scale(1.18);opacity:1}
+}
+@keyframes station-radar-wave {
+  0% {transform:scale(.62);opacity:var(--pin-strength)}
+  100% {transform:scale(2.05);opacity:0}
+}
+@media (prefers-reduced-motion:reduce) {
+  .station-pin .pin-halo,.station-pin .pin-ring {animation:none}
+  .station-pin .pin-ring {display:none}
+  .station-pin,.station-pin .pin-core,.station-pin .pin-tag {transition:none}
+}
+
+/* Bottom station quick-selector strip */
+.station-selector:not([hidden]) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:8px}
+button.station-card {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:4px;
+  min-height:60px;
+  padding:10px 12px;
+  border-radius:var(--radius);
+  background:var(--canvas);
+  border:1px solid var(--line);
+  color:var(--ink);
+  text-align:left;
+  font-weight:500;
+  transition:border-color .16s ease,background-color .16s ease;
+}
+button.station-card:hover {background:var(--surface);border-color:var(--control)}
+button.station-card.is-selected,button.station-card[aria-pressed=true] {
+  background:var(--info-bg);
+  border-color:var(--info);
+  color:var(--ink);
+}
+.station-card-top {display:flex;align-items:center;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.station-card-code {display:inline-flex;align-items:center;gap:6px;font:700 .78rem/1.2 ui-monospace,SFMono-Regular,Menlo,monospace}
+.station-card-dot {width:8px;height:8px;border-radius:50%;flex:none;background:var(--info)}
+.station-card[data-level=unknown] .station-card-dot {background:transparent;border:2px solid var(--info)}
+.station-card[data-level=zero] .station-card-dot {background:var(--success)}
+.station-card[data-level=active] .station-card-dot {background:var(--warning)}
+.station-card[data-level=high] .station-card-dot {background:var(--danger)}
+.station-card-count {font-size:.78rem;color:var(--muted);font-weight:600;white-space:nowrap}
+.station-card-name {font-size:.86rem;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.station-card-meta {font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Mobile corridor diagram */
 .corridor-track {position:relative;max-width:32rem;margin:auto;height:clamp(610px,75vh,820px);background:linear-gradient(160deg,var(--canvas),var(--surface));border:1px solid var(--line);border-radius:var(--radius)}
 .corridor-track svg {position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--info);stroke-width:3}
 .corridor-track .station-pin {position:absolute;transform:translate(-50%,-50%)}
-.corridor-info {padding:.75rem;background:var(--canvas);border-radius:var(--radius)}
-@media(min-width:900px){.station-map:has(#corridor-diagram) #station-map-canvas {height:clamp(640px,74vh,920px)}}
+.corridor-info {position:sticky;bottom:0;margin-top:8px;padding:.85rem 1rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 4px 14px rgb(8 35 56 / .08)}
+.corridor-info strong {display:block;margin-bottom:4px}
 @media(max-width:899px){#map-tilt,#map-fit {display:none}}
-.map-key {display:inline-flex;align-items:center;gap:.4rem;margin-inline-end:1rem}
+
+/* Legend keys */
+.map-key {display:inline-flex;align-items:center;gap:.4rem}
 .map-key::before {content:"";width:.65rem;height:.65rem;border-radius:50%;border:2px solid var(--info);background:var(--info)}
 .map-key.no-report::before {background:transparent}
+.map-key.zero::before {background:var(--success);border-color:var(--success)}
 .map-key.active::before {background:var(--warning);border-color:var(--warning)}
 .map-key.high::before {background:var(--danger);border-color:var(--danger)}
-.corridor-info {position:sticky;bottom:0;border:1px solid var(--line)}
