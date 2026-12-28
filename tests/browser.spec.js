@@ -53,3 +53,35 @@ for (const width of [360, 1280]) for (const mode of ['light', 'dark']) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
   });
 }
+
+for (const colorScheme of ['light', 'dark']) {
+  for (const width of [375, 1366]) {
+    test(`Workspace breadcrumbs ${colorScheme} ${width}`, async ({page}, info) => {
+      await page.emulateMedia({colorScheme});
+      await page.setViewportSize({width, height: 820});
+      await page.goto(home);
+      await page.getByLabel('Username').fill(process.env.I01_USER || 'demo-reviewer');
+      await page.getByLabel('Password', {exact:true}).fill(process.env.I01_PASSWORD);
+      await page.getByRole('button', {name:'Sign in'}).click();
+      await expect(page.getByRole('button', {name:'Sign out'})).toBeVisible();
+      const trail = page.getByRole('navigation', {name:'Breadcrumb'});
+      await page.goto(home + 'password/');
+      await page.reload();
+      await expect(trail.getByRole('link')).toHaveCount(2);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+      const start = trail.getByRole('link', {name:'Home'});
+      await expect(start.locator('svg')).toBeVisible();
+      await expect(trail.getByRole('link').last()).toHaveCSS('text-decoration-line', 'none');
+      await page.locator('.workspace-tools').screenshot({path:info.outputPath('trail.png')});
+      await start.focus();
+      await page.keyboard.press('Tab');
+      await expect(trail.getByRole('link', {name:'My profile'})).toHaveCSS('outline-style', 'solid');
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(/profile\/$/);
+      await expect(trail.locator('[aria-current=page]')).toHaveText('My profile');
+      await trail.getByRole('link', {name:'Home'}).click();
+      await expect(page).toHaveURL(home);
+      await expect(trail).toHaveCount(0);
+    });
+  }
+}

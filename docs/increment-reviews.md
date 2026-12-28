@@ -211,3 +211,9 @@ All 27 Chromium checks passed in the local release run. Four authenticated downl
 Owner authorized implementation following the intake batch. Owner acceptance is pending. [Requirements, acceptance criteria and review cases](verification-outcomes.md) cover Papers, Verification and decisions, Evidence and History. The database changes are additive. Existing cases receive no inferred verification or disposition. No additional accounts or secrets are required.
 
 Exercise a submitted MIS entry with its assigned operational officer and a regional DC. The requesting station can propose a change to the paper serial, interception place or preparer. A direct entry by the assigned officer cannot currently complete independent verification. Confirm the authorized substitute before enabling that path. Corrections to other locked fields require separate field-specific validation. Review requires the approved Indus formats and delegation instructions before operational adoption.
+
+### Workspace breadcrumbs
+
+Owner requested app-wide return navigation. [Shared criteria](application-standards.md#workspace-breadcrumbs) implemented locally. All nine tests in tests/browser.spec.js passed, including the direct password URL, reload, profile and Home at 375 and 1366 pixels in light and dark modes. Inspected all four toolbar captures. Template smoke checks covered 40 navigation entries and the restricted temporary password screen. Full regression and owner review pending.
+
+Owner requested a compact Home icon and section path without underlines or back arrows. Rechecked all nine browser tests and four toolbar captures after styling, including keyboard focus and Enter navigation.

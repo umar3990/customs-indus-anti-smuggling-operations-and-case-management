@@ -48,9 +48,21 @@
 {% endif %}
 <main class="workspace" id="content" tabindex="-1">
   <div class="workspace-tools">
-    <div class="location">
-      {% if active_section %}{{ active_section.group }} <span aria-hidden="true">/</span> <strong>{{ active_section.label }}</strong>{% else %}Account security{% endif %}
-    </div>
+    {% if navigation_groups and active_section.route != 'home' %}
+      <nav class="location" aria-label="Breadcrumb">
+        <a class="trail-home" href="{% url 'home' %}" aria-label="Home" title="Home">{% include "glyph.html" with icon="home" %}</a>
+        {% if active_section %}
+          <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          {% if active_section.current == 'location' %}
+            <a href="{% url active_section.route %}">{{ active_section.label }}</a>
+          {% else %}
+            <strong aria-current="page">{{ active_section.label }}</strong>
+          {% endif %}
+        {% endif %}
+      </nav>
+    {% else %}
+      <div class="location">{% if navigation_groups %}Home{% else %}Account security{% endif %}</div>
+    {% endif %}
     {% include "page_help.html" %}
   </div>
   {% if active_section.route != 'home' and navigation_groups %}

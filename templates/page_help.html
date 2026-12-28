@@ -5,6 +5,7 @@
     <p><strong>{{ page_guide.0 }}</strong></p>
     <p>{{ page_guide.1 }}</p>
     <p>{{ page_guide.2 }}</p>
+    {% if navigation_groups and active_section.route != "home" %}<p>Use the links above to return to Home or the parent section. Save any edits before leaving.</p>{% endif %}
   </div>
 </details>
 {% endif %}

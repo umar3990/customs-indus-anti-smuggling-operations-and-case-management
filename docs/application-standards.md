@@ -27,3 +27,9 @@ Use shared formatters for human-readable dates, quantities and PKR. Label status
 | S06 | Print, reports, exports and identifiers | Match filtered totals and permitted fields, test print and export output, and resolve identifiers only within authorized scope. |
 
 These are reuse points in the [increment tracker](increments.md). They do not authorize workflows, define legal deadlines or replace the master plan.
+
+### Workspace breadcrumbs
+
+Officers need a predictable way back from a direct link. Every signed-in workspace page below Home offers Home. Child pages also link to the visible parent section. Restricted password screens expose neither link. Links open the default view and do not save form edits.
+
+Verify in the browser by reloading a child URL, following the parent and then Home, checking narrow and wide layouts in both themes and confirming the trail ends at Home.

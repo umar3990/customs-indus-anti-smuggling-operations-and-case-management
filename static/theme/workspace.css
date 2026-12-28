@@ -51,7 +51,13 @@ html:has(.app-shell) {scroll-padding-top:96px}
 .workspace-tools {margin:18px 0;gap:8px}
 .location,.account-context {color:var(--muted);font-size:.86rem}
 .location {gap:9px;flex-wrap:wrap}
-.location strong {color:var(--ink)}
+nav.location {gap:2px;flex-wrap:nowrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:2px;max-width:100%}
+.location>.glyph {width:16px;height:16px}
+.workspace .location a,.location strong {display:inline-flex;align-items:center;justify-content:center;min-height:var(--target);padding:0 12px;border-radius:11px;color:var(--ink);text-decoration:none;font-weight:600}
+.workspace .location a {color:var(--info)}
+.workspace .location .trail-home {width:var(--target);background:var(--info-bg)}
+.workspace .location a:is(:hover,:focus-visible) {background:var(--info);color:var(--surface)}
+.workspace .location a:focus-visible {outline:2px solid var(--focus);outline-offset:2px}
 .account-context {margin:-6px 0 20px}
 .workspace-tools .page-help {margin:0;font-size:.875rem}
 .workspace-tools .page-help[open] {flex-basis:100%}

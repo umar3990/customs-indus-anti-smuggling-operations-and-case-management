@@ -18,3 +18,5 @@ Use shared theme tokens and workspace styles. For a genuinely new reusable behav
 ## Case intake
 
 See [I21–I30](I21-I30.md) for the first S04–S06 use. Reuse cases.services.visible for scoped case reads, cases.files for private versioned originals, and cases.services.packet for marked intake PDFs. Keep permissions in the view and events in the case record. Approved layouts, verification, corrections and lifecycle history remain separate increments.
+
+The workspace breadcrumb uses the permission-filtered parent in `config/navigation.py`. Register child routes there to provide a return link automatically.
