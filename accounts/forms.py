@@ -5,6 +5,7 @@ from django.contrib.auth.forms import (
     PasswordChangeForm,
     SetPasswordForm,
     UserCreationForm,
+    UsernameField,
 )
 
 from .models import AccessState, Role
@@ -32,15 +33,24 @@ class ProfileForm(forms.ModelForm):
         fields = ("first_name", "last_name", "email")
 
 
-class CreateAccountForm(UserCreationForm):
+class AccountForm(ProfileForm):
+    class Meta(ProfileForm.Meta):
+        fields = ("username", *ProfileForm.Meta.fields)
+        field_classes = {"username": UsernameField}
+
     def clean_username(self):
-        username = super().clean_username()
+        username = self.cleaned_data["username"]
+        if username == self.instance.username:
+            return username
+        if User.objects.exclude(pk=self.instance.pk).filter(username__iexact=username).exists():
+            raise forms.ValidationError("This username is already in use.")
         if AccessState.objects.filter(previous_username__iexact=username).exists():
             raise forms.ValidationError("That username is already reserved.")
         return username
 
-    class Meta(UserCreationForm.Meta):
-        fields = ("username", *ProfileForm.Meta.fields)
+
+class CreateAccountForm(AccountForm, UserCreationForm):
+    Meta = AccountForm.Meta
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

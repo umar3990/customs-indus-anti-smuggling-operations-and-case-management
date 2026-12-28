@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.db.models import Value
 from django.db.models.functions import Concat
 from django.forms.models import model_to_dict
@@ -16,6 +16,7 @@ from config.lists import list_controls
 from config.pagination import paginate
 
 from .forms import (
+    AccountForm,
     AssignmentForm,
     ChangePasswordForm,
     CreateAccountForm,
@@ -94,10 +95,19 @@ def directory(request):
     )
 
 
+def lock_usernames():
+    # Serialize case-insensitive checks across directory creation and renaming.
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT pg_advisory_xact_lock(hashtext('accounts.username'))")
+
+
 @sensitive_post_parameters()
 @administrator
 @require_http_methods(["GET", "POST"])
+@transaction.atomic
 def create(request):
+    if request.method == "POST":
+        lock_usernames()
     form = CreateAccountForm(request.POST if request.method == "POST" else None)
     if form.is_valid():
         try:
@@ -131,23 +141,36 @@ def profile(request, pk=None):
     user = ordinary(pk, posting) if pk is not None else request.user
     if pk and not posting:
         record(request.user, "Account viewed", f"Account {pk}")
-    form = ProfileForm(request.POST if posting else None, instance=user)
+    form_class = AccountForm if pk else ProfileForm
+    data = request.POST.copy() if posting else None
+    original = user.username
+    if pk and posting:
+        lock_usernames()
+        data.setdefault("username", original)
+    form = form_class(data, instance=user)
     if form.is_valid():
-        user.save(update_fields=ProfileForm.Meta.fields)
+        user.save(update_fields=form_class.Meta.fields)
+        changes = {"fields": form.changed_data}
+        if user.username != original:
+            changes["username"] = {"from": original, "to": user.username}
         record(
             request.user,
             "Account edited" if pk else "Profile edited",
             f"Account {user.pk}",
-            changes={"fields": form.changed_data},
+            changes=changes,
         )
         messages.success(request, "Changes saved.")
         return redirect(request.path)
+    user.username = original
     return editor(
         request,
         "Account details" if pk else "My profile",
         form,
         "Save changes",
         target=user if pk else None,
+        note="If you change the username, tell the officer which name to use at sign-in."
+        if pk
+        else "",
     )
 
 

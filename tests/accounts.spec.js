@@ -36,7 +36,7 @@ for (const width of [360,1280]) for (const mode of ['light','dark']) {
     await inspect(page,info,'directory');
     await page.getByRole('link',{name:'Create account'}).click();
     await inspect(page,info,'create');
-    const username = 'review.' + randomBytes(5).toString('hex');
+    let username = 'review.' + randomBytes(5).toString('hex');
     const temporary = randomBytes(18).toString('hex');
     await page.locator('#id_username').fill(username);
     await page.locator('#id_first_name').fill('River');
@@ -46,6 +46,10 @@ for (const width of [360,1280]) for (const mode of ['light','dark']) {
     await page.getByRole('button',{name:'Create account'}).click();
     await expect(page.getByText('Account details')).toBeVisible();
     await inspect(page,info,'details');
+    username += '.renamed';
+    await page.locator('#id_username').fill(username);
+    await page.getByRole('button',{name:'Save changes'}).click();
+    await expect(page.locator('.account-editor strong').filter({hasText:username})).toBeVisible();
     await page.getByRole('button',{name:'Deactivate account'}).click();
     const confirmation = page.getByRole("dialog",{name:"Deactivate account"});
     await expect(confirmation.getByRole("button",{name:"Cancel"})).toBeFocused();

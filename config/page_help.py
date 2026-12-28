@@ -93,7 +93,7 @@ GUIDES = {
     ),
     "detail": (
         "Manage the selected officer’s login.",
-        "Check the username before saving changes. Use Assign access for roles or Reset password for a lost password.",
+        "Choose a unique username. Changing it keeps the same password. Use Assign access for roles or Reset password for a lost password.",
         "Deactivation blocks sign-in and ends access on other devices. The account record is retained.",
     ),
     "reset": (

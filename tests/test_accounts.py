@@ -136,3 +136,25 @@ def test_search(admin, officer, django_user_model):
     assert results("north ga", "inactive") == [inactive]
     assert results("second", "active") == []
     assert results("manager", "") == []
+
+
+def test_admin_rename(admin, client, officer, django_user_model):
+    from accounts.models import Event
+
+    other = django_user_model.objects.create_user("inactive", is_active=False)
+    AccessState.objects.create(user=other, previous_username="reserved")
+    url = f"/accounts/{officer.pk}/"
+    assert "username" in admin.get(url).context["form"].fields
+    for name in ("MANAGER", "Inactive", "Reserved", "", "invalid name"):
+        assert admin.post(url, {"username": name}).context["form"].errors["username"]
+    officer.refresh_from_db()
+    assert officer.username == "review.officer"
+    assert admin.post(url, {"username": "new.officer"}).url == url
+    officer.refresh_from_db()
+    assert officer.username == "new.officer"
+    event = Event.objects.get(action="Account edited", target=f"Account {officer.pk}")
+    assert event.changes["username"] == {"from": "review.officer", "to": "new.officer"}
+    assert not client.login(username="review.officer", password=TEMP)
+    assert client.login(username="new.officer", password=TEMP)
+    assert "username" not in client.get("/profile/").context["form"].fields
+    assert client.post(url, {"username": "another"}).status_code == 403
