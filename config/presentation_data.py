@@ -392,7 +392,8 @@ def review_file(actor, anchor, index, ref):
         case=case,
         action="verify",
     )
-    if not form.is_valid() or not apply(case, form, "verify", user):
+    posting = Posting.objects.get(unit=case.station, officer=case.officer, ended__isnull=True)
+    if not form.is_valid() or not apply(case, form, "verify", user, posting):
         raise ValidationError("Unable to prepare the station review file.")
 
 

@@ -51,7 +51,7 @@ def log(case, user, action):
     return event
 
 
-OUTCOMES = ("verify", "return", "convert")
+OUTCOMES = ("acknowledge", "verify", "return", "convert")
 
 
 def intake_checks(case):
@@ -147,6 +147,7 @@ def stage_snapshot(case):
     latest = actions[0] if actions else None
     mapping = {
         "convert": ("Converted to seizure", 4, "ok"),
+        "acknowledge": ("Acknowledged by entering officer", 3, "ok"),
         "verify": ("Verified", 3, "ok"),
         "return": ("Clarification requested", 2, "warn"),
     }
@@ -170,7 +171,8 @@ def case_progress(case, custody_access=False):
     custody_count = Package.objects.filter(item__case=case).count()
 
     actions = list(case.decisions.order_by("pk").values("action", "item_id"))
-    verified = any(row["action"] == "verify" for row in actions)
+    acknowledged = any(row["action"] == "acknowledge" for row in actions)
+    verified = acknowledged or any(row["action"] == "verify" for row in actions)
     converted = any(row["action"] == "convert" for row in actions)
     outcomes = [r["action"] for r in actions if r["action"] in OUTCOMES]
     returned = bool(outcomes and outcomes[-1] == "return")
@@ -211,7 +213,7 @@ def case_progress(case, custody_access=False):
             "title": "Officer review",
             "state": "done",
             "tone": "ok",
-            "note": "Verified",
+            "note": "Acknowledged by entering officer" if acknowledged else "Verified",
             "target": "outcomes",
         }
     elif case.submitted:
@@ -235,67 +237,40 @@ def case_progress(case, custody_access=False):
             "target": None,
         }
 
-    if converted:
-        stage3 = {
-            "step": 3,
-            "key": "decision",
-            "title": "Decision & service",
-            "state": "done",
-            "tone": "ok",
-            "note": "Converted to seizure",
-            "target": "outcomes",
-        }
-    elif all_returned:
-        stage3 = {
-            "step": 3,
-            "key": "decision",
-            "title": "Decision & service",
-            "state": "done",
-            "tone": "ok",
-            "note": "Goods returned",
-            "target": "outcomes",
-        }
-    elif verified and case.kind == "seizure" and (records_count > 0 or custody_count > 0):
-        service_note = f"{records_count} service record{'s' if records_count != 1 else ''}"
-        stage3 = {
-            "step": 3,
-            "key": "decision",
-            "title": "Decision & service",
-            "state": "done",
-            "tone": "ok",
-            "note": service_note if records_count else "Seizure verified",
-            "tab": "records",
-            "target": "tab",
-        }
-    elif verified:
-        detention_note = f"{open_goods} line{'s' if open_goods != 1 else ''} open"
-        stage3 = {
-            "step": 3,
-            "key": "decision",
-            "title": "Decision & service",
-            "state": "current",
-            "tone": "info",
-            "note": detention_note if case.kind == "detention" else "Record §171 service",
-            "target": "outcomes" if case.kind == "detention" else "tab",
-            "tab": "records",
-        }
-    else:
-        stage3 = {
-            "step": 3,
-            "key": "decision",
-            "title": "Decision & service",
-            "state": "pending",
-            "tone": "pending",
-            "note": "After verification",
-            "target": None,
-        }
+    detention = case.kind == "detention"
+    stage3 = {
+        "step": 3,
+        "key": "decision",
+        "title": "Seizure or return" if detention else "Direct seizure",
+        "state": "pending",
+        "tone": "pending",
+        "note": "After officer verification",
+        "target": None,
+    }
+    if verified or converted:
+        if converted:
+            note = f"Converted to seizure · {open_goods} seized · {len(released_ids)} returned"
+        elif all_returned:
+            note = "All inventory lines returned"
+        elif detention:
+            note = f"{open_goods} pending · Record seizure or return"
+        else:
+            note = "Direct seizure recorded · Review service records"
+        pending = detention and not (converted or all_returned)
+        stage3.update(
+            state="current" if pending else "done",
+            tone="info" if pending else "ok",
+            note=note,
+            target="outcomes" if detention else "tab",
+            tab="records",
+        )
 
-    custody_eligible = bool(case.submitted and (case.kind == "seizure" or verified or converted))
+    custody_eligible = converted or (verified and not detention)
     if custody_count > 0:
         stage4 = {
             "step": 4,
             "key": "custody",
-            "title": "Custody",
+            "title": "Packaging",
             "state": "done",
             "tone": "ok",
             "note": f"{custody_count} package{'s' if custody_count != 1 else ''}",
@@ -306,7 +281,7 @@ def case_progress(case, custody_access=False):
         stage4 = {
             "step": 4,
             "key": "custody",
-            "title": "Custody",
+            "title": "Packaging",
             "state": "done",
             "tone": "ok",
             "note": "Returned to claimant",
@@ -316,7 +291,7 @@ def case_progress(case, custody_access=False):
         stage4 = {
             "step": 4,
             "key": "custody",
-            "title": "Custody",
+            "title": "Packaging",
             "state": "current" if stage3["state"] == "done" else "pending",
             "tone": "info" if stage3["state"] == "done" else "pending",
             "note": "Ready for packaging",
@@ -327,10 +302,10 @@ def case_progress(case, custody_access=False):
         stage4 = {
             "step": 4,
             "key": "custody",
-            "title": "Custody",
+            "title": "Packaging",
             "state": "pending",
             "tone": "pending",
-            "note": "Seizure or verified",
+            "note": "Awaiting seizure decision" if detention else "Awaiting verification",
             "target": None,
         }
 
@@ -344,10 +319,10 @@ def case_progress(case, custody_access=False):
         done_stages = sum(1 for item in stages if item["state"] == "done")
         current_stage = next((item["step"] for item in stages if item["state"] == "current"), 4)
         meter_percent = int(round(done_stages * 100 / len(stages)))
-        meter_label = f"Stage {current_stage} of 4 · {case.workflow_status}"
+        meter_label = f"Stage {current_stage} of 4 · {stages[current_stage - 1]['title']}"
 
     status_label = case.workflow_status
-    if status_label in ("Verified", "Converted to seizure"):
+    if status_label in ("Acknowledged by entering officer", "Verified", "Converted to seizure"):
         status_tone = "ok"
     elif status_label == "Clarification requested":
         status_tone = "warn"

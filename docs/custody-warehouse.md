@@ -15,3 +15,7 @@ Requirement: connect verified or seized case inventory to package labels, number
 ### Verification record
 
 Implemented the `custody` app (`Package`, `Seal`, `SealEvent`, `Dispatch`, `Receipt`, `Discrepancy`, `StorageMovement`, `ExpiryInspection`), QR/barcode PDF labels (`segno` + `python-barcode` + `branded_pdf`), and scoped views/templates. Backend tests in [test_custody.py](../tests/test_custody.py) and [test_page_help.py](../tests/test_page_help.py) cover I38–I44 end-to-end including the 24-vs-23 carton discrepancy and permission checks.
+
+### Next review · Keep the selected case through each action
+
+From a case, opening seizure, packaging or handover must retain the case reference and show its inventory lines, supporting documents and recorded events. Offer only records eligible for the action and visible to the user. Review with two cases at the same station. A user must be able to continue the first case without searching for it again, and the server must reject an item or document belonging to the second case. This follow-up awaits implementation and review.

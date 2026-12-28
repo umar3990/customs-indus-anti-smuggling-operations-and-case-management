@@ -26,9 +26,9 @@
       {% if case.workflow_status == "Clarification requested" %}
         <p class="notice warn">Clarification was requested during verification. Core intake fields remain locked; attach supporting evidence or request a formal correction.</p>
       {% elif case.workflow_status == "Awaiting officer verification" %}
-        <p>The operational officer must review the record. Core intake fields are locked. Record later evidence and receipts separately.</p>
+        <p>The named officer must acknowledge their own entry or verify an entry recorded by MIS. Core intake fields are locked. Record later evidence and receipts separately.</p>
       {% else %}
-        <p>Intake is verified and locked. Record service outcomes, inventory release, seizure conversion or custody packaging from the workflow controls.</p>
+        <p>The intake review is recorded. Record service outcomes, inventory release, seizure conversion or custody packaging from the workflow controls.</p>
       {% endif %}
       <p><a href="{% url 'case-outcomes' case.reference %}">Open verification and decisions</a></p>
     {% else %}

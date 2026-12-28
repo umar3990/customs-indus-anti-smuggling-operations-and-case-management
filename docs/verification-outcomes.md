@@ -19,3 +19,15 @@ The full project check passed lint, formatting, asset build, Django checks, migr
 The desktop correction screen passed browser checks. The mobile run exposed a field selector extending beyond 360 pixels. The form now uses the shared responsive form styling and passed the 360-pixel browser check on retry. Two account checks interrupted by the database outage passed on retry. Owner review, approved Indus formats and hosted verification remain open.
 
 Final browser regression on a fresh database passed all 30 cases in one run. After repeat migration and a server restart, all four evidence downloads matched the saved hashes.
+
+### Case progress review · I35–I36
+
+Requirement — show the detention decision separately from verification and packaging.
+Acceptance — verified detention identifies the outstanding seizure or return decision. Conversion identifies the seized balance and preserves returned-line counts. Direct seizure skips conversion. Packaging describes the intake handoff only.
+Review cases — open a verified detention, return one of two lines and convert the remainder, then compare a verified direct seizure and a fully returned detention. Indus-specific authority remains subject to departmental confirmation.
+
+### I32 · Officer-entered intake
+
+Requirement — distinguish personal acknowledgement from independent verification.
+Acceptance — the officer identity is session-bound for operational entry. MIS selects a station officer. Existing locked self-entered cases accept one explicit acknowledgement by their responsible officer. Both routes unlock a separate decision on detention.
+Tests — submit another officer ID on intake, try the wrong reviewer, acknowledge a locked entry, replay it, and check register, tracker and conversion access. Retain the existing MIS verification tests. This is a demonstration workflow pending Indus delegation confirmation.

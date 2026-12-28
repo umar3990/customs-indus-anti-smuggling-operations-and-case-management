@@ -86,12 +86,17 @@ def authorized(request, ref, lock=False):
 def register(request):
     rows = visible(request.access)
     status = request.GET.get("status", "")
-    decisions = CaseAction.objects.filter(action__in=["verify", "return", "convert"])
+    decisions = CaseAction.objects.filter(action__in=["verify", "acknowledge", "return", "convert"])
     if status in ("draft", "submitted"):
         rows = rows.filter(submitted__isnull=status == "draft")
-    elif status in ("clarification", "verified", "converted"):
+    elif status in ("clarification", "verified", "acknowledged", "converted"):
         latest_qs = decisions.filter(case=OuterRef("pk")).order_by("-pk").values("action")[:1]
-        outcome_map = {"clarification": "return", "verified": "verify", "converted": "convert"}
+        outcome_map = {
+            "clarification": "return",
+            "verified": "verify",
+            "acknowledged": "acknowledge",
+            "converted": "convert",
+        }
         rows = rows.filter(submitted__isnull=False).annotate(latest_outcome=Subquery(latest_qs))
         rows = rows.filter(latest_outcome=outcome_map[status])
     kind = request.GET.get("kind", "")
@@ -383,7 +388,7 @@ def outcomes(request, ref):
     if post and form.is_valid():
         if request.POST.get("revision") != str(case.revision):
             form.add_error(None, "The case changed. Reopen this action before saving.")
-        elif apply(case, form, action, request.user):
+        elif apply(case, form, action, request.user, request.access.posting):
             return redirect("case-outcomes", ref=ref)
     return render(
         request,

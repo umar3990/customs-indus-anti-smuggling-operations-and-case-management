@@ -54,13 +54,14 @@ class Case(models.Model):
         if not self.submitted:
             return "Draft"
         last = (
-            self.decisions.filter(action__in=["verify", "return", "convert"])
+            self.decisions.filter(action__in=["verify", "acknowledge", "return", "convert"])
             .order_by("-pk")
             .values_list("action", flat=True)
             .first()
         )
         return {
             "verify": "Verified",
+            "acknowledge": "Acknowledged by entering officer",
             "return": "Clarification requested",
             "convert": "Converted to seizure",
         }.get(last, "Awaiting officer verification")

@@ -11,6 +11,7 @@ FIELDS = {
 }
 LABELS = {
     "verify": "Verify submission",
+    "acknowledge": "Acknowledge my entry",
     "return": "Return for clarification",
     "request": "Request a correction",
     "approve": "Approve correction",
@@ -28,12 +29,12 @@ def options(case, access, user):
     officer = (
         own and posting.duty in ("inspection", "lead") and posting.officer_id == case.officer_id
     )
-    verified = case.decisions.filter(action="verify").exists()
+    verified = case.decisions.filter(action__in=("verify", "acknowledge")).exists()
     choices = []
     if own:
         choices.append("request")
-    if officer and not verified and user.pk != case.operator_id:
-        choices += ["verify", "return"]
+    if officer and not verified:
+        choices += ["acknowledge"] if user.pk == case.operator_id else ["verify", "return"]
     if posting and posting.duty == "dc" and posting.unit_id == case.region_id:
         choices += ["approve", "reject"]
     if (
@@ -91,7 +92,7 @@ def open_lines(case):
     return case.goods.exclude(pk__in=case.decisions.filter(action="release").values("item_id"))
 
 
-def apply(case, form, action, user):
+def apply(case, form, action, user, posting):
     data = form.cleaned_data.copy()
     if action == "request":
         field = data["field"]
@@ -118,6 +119,9 @@ def apply(case, form, action, user):
     entry = CaseAction.objects.create(case=case, actor=user, action=action, **data)
     case.revision += 1
     case.save(update_fields=["revision"])
-    entry.event = log(case, user, f"{LABELS[action]} · decision #{entry.pk}")
+    detail = f"{LABELS[action]} · decision #{entry.pk}"
+    if action in ("verify", "acknowledge"):
+        detail += f" · posting #{posting.pk} · revision {case.revision - 1}"
+    entry.event = log(case, user, detail)
     entry.save(update_fields=["event"])
     return True

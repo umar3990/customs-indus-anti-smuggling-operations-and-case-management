@@ -463,6 +463,8 @@ def test_papers_correction_and_line_outcomes(group):
     outcomes_page = mis.get(url(case, "decisions/"))
     assert outcomes_page.status_code == 200
     assert b"Stage 4 of 4" in outcomes_page.content
+    assert b"1 seized" in outcomes_page.content
+    assert b"1 returned" in outcomes_page.content
     assert b"Converted to seizure" in outcomes_page.content
 
 
@@ -470,12 +472,13 @@ def test_case_progress_stages_and_register_filters(group):
     from cases.services import case_progress
 
     mis, officer = group["004"], group["003"]
-    case = create(mis, route="field")
+    case = create(mis)
+    assert add(mis, case, "files/", **upload(kind="memo")).status_code == 302
 
     draft_progress = case_progress(case)
-    assert draft_progress["meter_percent"] == 33
+    assert draft_progress["meter_percent"] == 50
     assert draft_progress["stages"][0]["state"] == "current"
-    assert b"Add inventory" in mis.get(url(case)).content
+    assert b"Add inventory line" in mis.get(url(case, "goods/")).content
     assert b"Step 1/4" in mis.get("/cases/", {"status": "draft"}).content
 
     assert add(mis, case, "people/", role="Owner", name="Owner A").status_code == 302
@@ -494,4 +497,39 @@ def test_case_progress_stages_and_register_filters(group):
 
     assert add(officer, case, "decisions/?action=verify", reason="Verified").status_code == 302
     assert b"Verified" in mis.get("/cases/", {"status": "verified"}).content
-    assert b"Stage 3 of 4" in mis.get(url(case)).content
+    page = mis.get(url(case)).content
+    assert b"Stage 3 of 4" in page
+    assert b"Record seizure or return" in page
+    assert b"Ready for packaging" not in page
+
+
+@pytest.mark.parametrize("route", ["field", "paper"])
+def test_entering_officer_acknowledges_locked_case(group, route):
+    mis, officer = group["004"], group["003"]
+    case = create(officer, code="004", route=route)
+    assert case.officer.code == "SIM-003"
+    assert add(officer, case, "goods/", **item()).status_code == 302
+    assert add(officer, case, "people/", role="Owner", name="Owner A").status_code == 302
+    if route == "paper":
+        assert add(officer, case, "files/", **upload(kind="memo")).status_code == 302
+    assert add(officer, case, "", action="submit").status_code == 302
+    endpoint = "decisions/?action=acknowledge"
+    assert add(mis, case, endpoint, reason="Checked").status_code == 403
+    assert add(officer, case, "decisions/?action=verify", reason="Checked").status_code == 403
+    assert add(officer, case, endpoint, reason="I confirm this intake").status_code == 302
+    assert add(officer, case, endpoint, reason="Repeat").status_code == 403
+    assert case.workflow_status == "Acknowledged by entering officer"
+    assert b"Acknowledged by entering officer" in officer.get(url(case)).content
+    assert case in officer.get("/cases/", {"status": "acknowledged"}).context["page"]
+    assert add(officer, case, "files/", **upload(kind="notice")).status_code == 302
+    assert (
+        add(
+            officer,
+            case,
+            "decisions/?action=convert",
+            reason="Reviewed notice",
+            document=case.files.get(kind="notice").pk,
+        ).status_code
+        == 302
+    )
+    assert case.workflow_status == "Converted to seizure"

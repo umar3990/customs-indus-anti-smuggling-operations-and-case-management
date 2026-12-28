@@ -48,15 +48,20 @@ class Intake(forms.ModelForm):
         self.access = access
         self.unit = access.posting.unit
         self.fields["officer"].queryset = Officer.objects.filter(
-            postings__unit=self.unit, postings__duty__in=["lead", "inspection"]
+            postings__unit=self.unit,
+            postings__ended__isnull=True,
+            postings__duty__in=["lead", "inspection"],
         ).distinct()
         if access.posting.duty == "mis":
             self.fields["route"].choices = [("paper", "Signed paper")]
         else:
-            self.fields["officer"].initial = access.posting.officer_id
+            if not self.instance.pk:
+                self.initial["officer"] = access.posting.officer_id
+            self.fields["officer"].disabled = True
         if not access.case_clearance:
             self.fields.pop("restricted")
         if self.instance.pk:
+            self.fields["officer"].queryset = Officer.objects.filter(pk=self.instance.officer_id)
             for key in ("kind", "route", "officer"):
                 self.fields[key].disabled = True
 
