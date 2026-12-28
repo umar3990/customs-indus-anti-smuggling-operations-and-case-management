@@ -15,3 +15,5 @@ The independent demonstration uses a clean local PostgreSQL database. The earlie
 [I12 Indus directory](I12-I14.md#indus-directory-review--27-december-2026) available locally in Organization for collectorate-wide review. No operational activation.
 
 **Latest review release.** The owner authorized publishing the pending intake work and one-time demo reset. Local i01 replaced and verified. [December review](handoff.md#december-review) supersedes earlier login instructions. I67–I71 are illustrated for review only. Verify hosted rollout separately. I31–I37 remain next for owner approval.
+
+I75 Control Room map enhancement is in local review. [Map scope and acceptance](collector-reporting.md#i75-control-room-map). Additional Collector dashboard design is deferred; I38 remains next in the station workflow.

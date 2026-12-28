@@ -1,9 +1,10 @@
 {% extends "workspace.html" %}
+{% load static %}
 {% block workspace %}
 <div class="command">
 <nav class="reference-tabs" aria-label="Headquarters dashboards">
-<a href="{% url 'command' %}" {% if view != "control" %}aria-current="page"{% endif %}>Collector</a>
-{% if request.access.control_view or request.access.command_view %}<a href="{% url 'command' %}?view=control{% if f %}&amp;period={{ f.period }}&amp;first={{ f.first|date:'Y-m-d' }}&amp;last={{ f.last|date:'Y-m-d' }}{% endif %}{% if f.station %}&amp;station={{ f.station.pk }}{% endif %}#returns" {% if view == "control" %}aria-current="page"{% endif %}>Control Room · {{ control_count }}</a>{% endif %}
+{% if request.access.command_view %}<a href="{% querystring view=None export=None %}" {% if view != "control" %}aria-current="page"{% endif %}>Collector</a>{% endif %}
+<a href="{% querystring view='control' export=None %}" {% if view == "control" %}aria-current="page"{% endif %}>Control Room · {{ control_count }}</a>
 </nav>
 <div class="links justify-between">
   <div><h1>{% if view == "control" %}Control Room{% else %}Collector dashboard{% endif %}</h1><p class="meta">Indus Collectorate · Operations and shift returns · PKT</p></div>
@@ -11,14 +12,16 @@
 </div>
 <section class="panel scope">
   <form method="get" class="command-filters">
+    {% if view == "control" %}<input type="hidden" name="view" value="control">{% if reporting_layer %}<input type="hidden" name="map_layer" value="reporting">{% endif %}{% endif %}
     {% include "fields.html" %}
-    <div class="links"><button class="primary">Apply filters</button><a href="{% url 'command' %}">Reset</a></div>
+    <div class="links"><button class="primary">Apply filters</button><a href="{% url 'command' %}{% if view == 'control' %}?view=control{% endif %}">Reset</a></div>
   </form>
   <p class="meta">Select Custom dates to use the start and end fields. Other periods end today, except Yesterday. Exports use the last applied filters.</p>
 </section>
 {% if f %}
 <div class="links justify-between"><h2>{{ f.first|portal_date }} – {{ f.last|portal_date }}</h2><a href="#returns">View station returns ↓</a></div>
 <p class="meta">{{ caption }}</p>
+{% if view == "control" %}{% include "station_map.html" %}{% endif %}
 <section class="command-metrics" aria-label="Intake totals">
   <article><span>Visible cases</span><strong>{{ total.count }}</strong><small>{{ total.counts.detention }} detentions · {{ total.counts.seizure }} direct seizures</small></article>
   <article><span>Goods · estimated</span><strong>{{ total.goods|pkr }}</strong><small>Detained {{ total.amounts.detention|pkr }}<br>Seized {{ total.amounts.seizure|pkr }}</small></article>
@@ -27,7 +30,7 @@
 </section>
 <p class="meta">Only known estimates contribute. A gap means a missing line estimate or a case without inventory. Recorded-only vehicles are excluded. {% if f.category %}Goods totals cover the selected category. Vehicle values cover matching cases and can overlap across category reports.{% endif %}</p>
 <div class="command-grid">
-  <section class="panel">
+  {% if view != "control" %}<section class="panel">
     <h2>Indus station activity</h2><p class="meta">Schematic · ranked by visible cases, not geographic position</p>
     <div class="river">
     {% for site in stations %}
@@ -40,7 +43,7 @@
     </div>
     <p class="meta">Select a marker to open its returns. Low activity alone cannot establish enforcement quality or checkpoint avoidance.</p>
   </section>
-  <section class="panel command-bars">
+  {% endif %}<section class="panel command-bars">
     <h2>Cases by goods category</h2>
     <p class="meta">One count per case in each category. Mixed consignments may appear in several categories.</p>
     {% for id,label,n in categories %}
@@ -95,3 +98,6 @@
 {% endif %}
 </div>
 {% endblock %}
+
+{% block extra_styles %}{{ block.super }}{% if view == "control" %}<link rel="stylesheet" href="{% static 'maplibre-gl.css' %}"><link rel="stylesheet" href="{% static 'theme/station-map.css' %}">{% endif %}{% endblock %}
+{% block scripts %}{{ block.super }}{% if view == "control" %}<script defer src="{% static 'theme/station-map.js' %}" data-library="{% static 'maplibre-gl.js' %}"></script>{% endif %}{% endblock %}

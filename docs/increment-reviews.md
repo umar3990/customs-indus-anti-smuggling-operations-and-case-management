@@ -212,6 +212,10 @@ Owner authorized implementation following the intake batch. Owner acceptance is 
 
 Exercise a submitted MIS entry with its assigned operational officer and a regional DC. The requesting station can propose a change to the paper serial, interception place or preparer. A direct entry by the assigned officer cannot currently complete independent verification. Confirm the authorized substitute before enabling that path. Corrections to other locked fields require separate field-specific validation. Review requires the approved Indus formats and delegation instructions before operational adoption.
 
+## I75 · station map enhancement
+
+Owner authorized the Control Room enhancement and deferred broader Collector dashboard changes. The station map and directory use the scoped I75 report, with separate counts, goods and conveyance estimates. Review the [map acceptance cases](collector-reporting.md#i75-control-room-map). Illustrative points are reserved for the three SIM stations. All other sites remain in the directory pending verified coordinates. Render uses the locked npm dependency and the existing asset build. No migration, operator account, map key or live seed is required.
+
 ### Workspace breadcrumbs
 
 Owner requested app-wide return navigation. [Shared criteria](application-standards.md#workspace-breadcrumbs) implemented locally. All nine tests in tests/browser.spec.js passed, including the direct password URL, reload, profile and Home at 375 and 1366 pixels in light and dark modes. Inspected all four toolbar captures. Template smoke checks covered 40 navigation entries and the restricted temporary password screen. Full regression and owner review pending.

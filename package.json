@@ -2,7 +2,7 @@
   "name": "web-starter",
   "private": true,
   "scripts": {
-    "build": "mkdir -p static/build && tailwindcss -i static/app.css -o static/build/app.css --minify && cp node_modules/htmx.org/dist/htmx.min.js node_modules/chart.js/dist/chart.umd.js static/build/ && cp -R static/theme static/build/ && cp 'Assets/FBR Pakistan Glossy Emblem.png' static/build/fbr.png && cp Assets/pakistan-customs-logo.png static/build/customs.png",
+    "build": "mkdir -p static/build && tailwindcss -i static/app.css -o static/build/app.css --minify && cp node_modules/htmx.org/dist/htmx.min.js node_modules/chart.js/dist/chart.umd.js static/build/ && cp -R static/theme static/build/ && cp 'Assets/FBR Pakistan Glossy Emblem.png' static/build/fbr.png && cp Assets/pakistan-customs-logo.png static/build/customs.png && cp node_modules/maplibre-gl/dist/maplibre-gl.js node_modules/maplibre-gl/dist/maplibre-gl.css static/build/",
     "test:design": "playwright test tests/design.spec.js --workers=2"
   },
   "devDependencies": {
@@ -10,6 +10,7 @@
     "axe-core": "^4.14.1",
     "chart.js": "^4.4.0",
     "htmx.org": "^2.0.0",
+    "maplibre-gl": "5.24.2",
     "tailwindcss": "3.4.17"
   }
 }

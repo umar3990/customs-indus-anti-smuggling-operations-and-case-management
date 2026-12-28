@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
+from functools import lru_cache
 
 from django import forms
 from django.core.exceptions import PermissionDenied
@@ -20,6 +21,8 @@ from config.pagination import paginate
 from organization.models import STATIONS, Lookup, Unit
 from shifts.models import Report, Shift
 from shifts.services import ZONE, local_day
+from tools.reference_pack import ROOT
+from tools.reference_pack import rows as reference_rows
 
 from .models import Case
 from .services import branded_pdf, visible
@@ -250,6 +253,7 @@ def summary(access, f):
     if f["region"]:
         cases = cases.filter(region=f["region"])
     categories = Counter()
+    station_categories = defaultdict(Counter)
     category_names = {}
     stages = Counter()
     case_day = timezone.localdate
@@ -291,6 +295,9 @@ def summary(access, f):
             if line:
                 duty.totals.add(line)
                 duty.lines.append(case)
+                station_categories[case.station_id].update(
+                    {i.category_label for i in case.items_selected}
+                )
                 if case.submitted:
                     names = {i.category_id: i.category_label for i in case.items_selected}
                     category_names.update(names)
@@ -320,6 +327,10 @@ def summary(access, f):
         total.add(duty.totals)
     names = sorted({n for s in scoped.values() for n in s.shifts})
     for station in scoped.values():
+        station.leading_category = next(
+            iter(station_categories[station.pk].most_common(1)), (None, 0)
+        )[0]
+        station.confirmed_zero = station.states["Confirmed zero"]
         station.cells = [(n, station.shifts.get(n)) for n in names]
         station.gaps = station.states["Overdue"] + station.states["Missing"]
         station.differences = station.states["Review difference"]
@@ -401,6 +412,19 @@ def spreadsheet(data):
     return response
 
 
+@lru_cache(maxsize=1)
+def corridor_references():
+    entries = reference_rows(
+        ROOT, "station_mentions", "source_id table_row entry kind display_name review_note"
+    )
+    # Public-register groups arranged along an illustrative north-to-south corridor.
+    groups = {"6": 0, "4": 1, "3": 2, "1": 3}
+    return sorted(
+        (row for row in entries if row["source_id"] == "indus26"),
+        key=lambda row: (groups.get(row["table_row"], 4), row["entry"]),
+    )
+
+
 @portal
 @require_safe
 def dashboard(request):
@@ -456,6 +480,13 @@ def dashboard(request):
         response["Content-Disposition"] = 'attachment; filename="indus-station-report.pdf"'
         record(request.user, "Station report exported", "PDF")
         return response
+    if control:
+        data["reporting_layer"] = request.GET.get("map_layer") == "reporting"
+        scoped_units = {station.code: station for station in data["stations"]}
+        data["corridor"] = []
+        for row in corridor_references():
+            key = f"{row['source_id']}-{row['table_row']}-{row['entry']}".upper()
+            data["corridor"].append(dict(row, code=key, station=scoped_units.get(key)))
     record(request.user, "Control Room viewed" if control else "Collector dashboard viewed")
     groups = {
         "activity": ("With cases", lambda row: row.totals.count),

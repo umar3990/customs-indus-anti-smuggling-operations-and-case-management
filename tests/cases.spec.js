@@ -81,8 +81,8 @@ for (const [width,mode] of [[360,'light'],[1280,'dark']]) {
   });
 }
 
-for (const [width,mode] of [[360,'light'],[1280,'dark']]) {
-  test('Collector dashboard '+mode, async ({page},info) => {
+for (const [width,mode] of [[360,'light'],[360,'dark'],[1280,'light'],[1280,'dark']]) {
+  test('Collector dashboard '+width+' '+mode, async ({page},info) => {
     test.setTimeout(60000);
     await page.setViewportSize({width,height:880});
     await page.emulateMedia({colorScheme:mode});
@@ -91,9 +91,44 @@ for (const [width,mode] of [[360,'light'],[1280,'dark']]) {
     await inspect(page,info,'command');
     await expect(page.getByRole('heading',{name:'Collector dashboard'})).toBeVisible();
     await expect(page.getByText('Schematic · ranked by visible cases, not geographic position')).toBeVisible();
+    await page.getByLabel('Stage').selectOption('all');
+    await page.getByRole('button',{name:'Apply filters'}).click();
+    await page.route('https://tiles.openfreemap.org/**', route => route.abort());
     await page.getByRole('link',{name:/Control Room/}).click();
     await expect(page.getByRole('heading',{name:'Control Room'})).toBeVisible();
+    await expect(page.getByLabel('Stage')).toHaveValue('all');
+    await expect(page.locator('script[data-library]')).toHaveCount(1);
+    await expect(page.locator('#station-directory details')).toHaveCount(25);
+    const corridorDots = page.locator(width >= 900 ? '#station-map-canvas .station-pin' : '.corridor-track .station-pin');
+    await expect(corridorDots).toHaveCount(25);
+    await corridorDots.first().focus();
+    const detail = page.locator(width >= 900 ? '.maplibregl-popup' : '.corridor-info');
+    await expect(detail).toContainText('Thakot Battagram');
+    await expect(detail).toContainText('No linked report');
+    await page.getByRole('link',{name:'Reporting units',exact:true}).click();
+    await page.getByLabel('Find a station').fill('River Gate');
+    await page.locator('#station-directory summary:visible').first().click();
+    await expect(page.locator('#station-directory details[open]')).toContainText('Illustrative station position');
+    if (width >= 900) {
+      await expect(page.locator('#station-map-canvas .station-pin')).toHaveCount(3);
+      await expect(page.locator('.station-river-current')).toBeVisible();
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await expect(page.locator('.station-river-current')).toBeHidden();
+      await page.getByLabel('Marker measure').selectOption('vehicles');
+      await page.getByRole('button',{name:'Tilt view'}).click();
+      await expect(page.getByRole('button',{name:'Overhead view'})).toBeVisible();
+      await page.locator('.station-pin').first().click();
+      const popup = page.locator('.maplibregl-popup');
+      await expect(popup).toContainText('discrepancies');
+      await popup.getByRole('link',{name:'View station cases'}).click();
+      await expect(page).toHaveURL(/station=\d+/);
+      await page.goBack();
+      await expect(page.getByLabel('Marker measure')).toHaveValue('vehicles');
+    } else {
+      await expect(page.locator('#station-map-canvas')).toBeHidden();
+    }
     await page.getByRole('link',{name:'Collector',exact:true}).click();
+    await expect(page.getByLabel('Stage')).toHaveValue('all');
     await expect(page.getByRole('heading',{name:'Collector dashboard'})).toBeVisible();
     await page.getByLabel('Stage').selectOption('all');
     await page.getByRole('button',{name:'Apply filters'}).click();

@@ -316,6 +316,18 @@ def test_command_values_and_scope(group, django_user_model):
     assert (
         total.count == 1 and total.goods == 1300 and total.transport == 1100 and total.total == 2400
     )
+    case.station.code = "INDUS26-6-A"
+    case.station.save(update_fields=["code"])
+    control = client.get(path, {"view": "control", "station": case.station_id})
+    corridor = control.context["corridor"]
+    assert len(corridor) == len({ref["code"] for ref in corridor}) == 25
+    linked = [ref for ref in corridor if ref["station"]]
+    assert len(linked) == 1 and linked[0]["station"].totals.count == 1
+    assert control.status_code == 200
+    (station,) = control.context["stations"]
+    assert station.leading_category == "General merchandise"
+    assert station.totals.count == 1 and station.totals.goods == 1300
+    assert station.totals.transport == 1100 and hidden.code.encode() not in control.content
     assert total.amounts["Seized"] == 400 and total.missing == 1
     assert len(data["categories"]) == 1 and data["categories"][0][2] == 1
     assert data["stages"]["submitted"] == 1 and data["stages"]["draft"] == 1

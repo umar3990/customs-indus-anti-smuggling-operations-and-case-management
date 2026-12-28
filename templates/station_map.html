@@ -1,0 +1,33 @@
+{% load l10n %}
+<section class="panel station-map" aria-labelledby="station-map-title">
+<h2 id="station-map-title">Reported station activity</h2>
+<p class="meta">Reporting period · {{ f.first|portal_date }} – {{ f.last|portal_date }}. Positions follow an illustrative Indus corridor.</p>
+<nav class="reference-tabs" aria-label="Station map layers"><a href="{% querystring map_layer=None %}#station-map-title" {% if not reporting_layer %}aria-current="page"{% endif %}>Indus corridor · {{ corridor|length }}</a><a href="{% querystring map_layer='reporting' %}#station-map-title" {% if reporting_layer %}aria-current="page"{% endif %}>Reporting units</a></nav>
+<p class="meta"><span class="map-key no-report">No linked report</span> <span class="map-key zero">Zero visible activity</span> <span class="map-key active">Activity</span> <span class="map-key high">Higher activity</span></p>
+<div class="station-map-tools" hidden>
+<label>Marker measure <select id="map-measure"><option value="cases">Reported cases</option><option value="goods">Goods estimate · PKR</option><option value="vehicles">Vehicle estimate · PKR</option></select></label>
+<button type="button" id="map-tilt">Tilt view</button><button type="button" id="map-fit">Fit stations</button>
+{% if f.station or f.region %}<a href="{% querystring station=None region=None focus=None page=None %}#station-map-title">Show all stations</a>{% endif %}
+<p>Larger halos show higher values within this selection. Select a station for its return status.</p>
+</div>
+<div id="station-map-canvas" hidden aria-label="Station activity map"></div>
+{% if not reporting_layer %}<div id="corridor-diagram">
+<div class="corridor-track"><svg viewBox="0 0 400 700" preserveAspectRatio="none" aria-hidden="true"><path d="M345 24 C355 52 275 48 280 85 S302 132 258 162 S228 205 242 240 S192 281 205 325 S167 365 178 405 S147 445 135 478 S85 505 99 540 S139 578 103 610 S89 642 51 676"/></svg></div>
+<div class="corridor-info" aria-live="polite">Select a station dot to inspect its reporting status.</div></div>{% endif %}
+<p class="meta" id="map-status" role="status"></p>
+<label>Find a station <input type="search" id="station-search" placeholder="Station name"></label>
+<div id="station-directory" data-layer="{% if reporting_layer %}reporting{% else %}corridor{% endif %}">
+{% if not reporting_layer %}
+{% for ref in corridor %}{% localize off %}<details data-corridor-index="{{ forloop.counter0 }}" data-station="{{ ref.code }}" data-name="{{ ref.display_name }}" {% if ref.station %}data-cases="{{ ref.station.totals.count }}" data-goods="{{ ref.station.totals.goods }}" data-vehicles="{{ ref.station.totals.transport }}"{% endif %}>{% endlocalize %}
+<summary>{{ ref.display_name }}</summary><p>{{ ref.kind }} · Public reference · {{ ref.code }}</p>
+{% if ref.station %}<p>{{ ref.station.totals.count }} visible cases · Goods {{ ref.station.totals.goods|pkr }} · Vehicles {{ ref.station.totals.transport|pkr }}</p><p>{{ ref.station.gaps }} missing returns · {{ ref.station.confirmed_zero }} confirmed zero returns · {{ ref.station.differences }} discrepancies</p><a href="{% querystring station=ref.station.pk focus=None page=None %}#returns">View station cases</a>{% else %}<p>No linked report in this selection.</p>{% endif %}</details>{% endfor %}
+{% else %}
+{% for site in stations %}{% localize off %}<details data-station="{{ site.code }}" data-name="{{ site.name }}" data-cases="{{ site.totals.count }}" data-goods="{{ site.totals.goods }}" data-vehicles="{{ site.totals.transport }}">{% endlocalize %}
+<summary>{{ site.name }} · {{ site.totals.count }} cases</summary>
+<p class="station-location"></p><p>Goods {{ site.totals.goods|pkr }} · Vehicles {{ site.totals.transport|pkr }} · {{ site.totals.missing }} valuation gaps</p>
+<p>{{ site.gaps }} missing returns · {{ site.confirmed_zero }} confirmed zero returns · {{ site.differences }} discrepancies</p>
+<p>Leading goods category · {{ site.leading_category|default:"No matching inventory" }}</p>
+<p>{% for shift,count in site.cells %}{% if count != None %}{{ shift }} · {{ count }} &nbsp; {% endif %}{% endfor %}</p>
+<a href="{% querystring station=site.pk focus=None page=None %}#returns">View station cases</a>
+</details>{% empty %}<p>No stations match these filters.</p>{% endfor %}
+{% endif %}</div></section>

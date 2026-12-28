@@ -21,3 +21,21 @@ FBR [SRO 901(I)/2023](https://download1.fbr.gov.pk/SROs/2023711137141083SRO901-2
 2. Exercise multiple items and vehicles, missing amounts, restricted cases, drafts and category subsets.
 3. Check zero and missing reports, discrepancy and navigation. Inspect mobile and desktop in both themes.
 4. Check denied URLs, totals and PDF branding, spreadsheet safety, audit and revocation. Later custody, adjudication, disposal and actual assessed or paid values remain in their original increments.
+
+## I75 Control Room map
+
+Requirement: map the existing scoped station report on desktop and keep its station directory usable on phones and when basemap tiles are unavailable. Further Collector dashboard design is deferred by owner request.
+
+Acceptance: preserve dashboard filters in both directions; show explicitly illustrative positions only for known rehearsal stations; list unlocated stations; select counts, goods estimates or vehicle estimates; distinguish reporting gaps from confirmed zero; open the station's filtered register and restore the camera on return. Support tilt, rotation and fullscreen. Use the existing report permissions and PKT dates.
+
+Test cases: open the two views with region and stage filters, inspect each marker and directory entry against the register, switch metric, navigate back, then repeat on mobile and with the basemap unavailable. No live coordinates, new accounts or data migration are needed. OpenFreeMap provides the public basemap. Only public tile requests leave the browser; station overlays come from the authorized report.
+
+Local verification: 89 backend tests passed. The four final dashboard browser scenarios passed at 360 and 1280 pixels in light and dark. With basemap requests blocked, the directory remained usable, desktop markers opened the scoped case register, and Back restored the vehicle measure. The two public style documents resolved separately. Review the live tile appearance and the synthetic positions with the owner before acceptance.
+
+The Control Room connects mapped rehearsal stations north to south with a curved illustrative alignment. A moving point indicates flow direction on desktop. Reduced-motion preferences leave the line stationary. Station and region selections can be cleared together while keeping the reporting period and measure filters.
+
+### Full Indus corridor
+
+Show the 25 public register entries independently of report filters. Arrange the dots along a schematic river derived from the supplied visual reference; actual locations and downstream sequence remain unverified. Match a reporting unit only by the exact uppercase reference key (for example INDUS26-6-A). The existing SIM units remain in the Reporting units layer. Compare unknown, zero and positive values separately. Review pointer, keyboard and touch selection, reduced motion, and both map layers.
+
+The corridor layer now opens first. Mobile and WebGL fallback use the same 25 references on a winding diagram. Hover, focus or tap a dot to inspect it. Marker hue, glow radius and pulse opacity reflect the selected measure. Unlinked references have hollow rings. Reduced motion disables pulses. The reference image was reviewed privately and is excluded from deployment.
