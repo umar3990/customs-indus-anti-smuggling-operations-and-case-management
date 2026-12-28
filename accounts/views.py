@@ -1,5 +1,6 @@
 from functools import wraps
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
@@ -91,6 +92,8 @@ def directory(request):
             "query": controls["query"],
             "controls": controls,
             "status": status,
+            "presentation_setup": request.access.technical
+            and settings.APP_ENV in ("local", "demo"),
         },
     )
 
@@ -340,4 +343,40 @@ def activity(request):
         request,
         "activity.html",
         {"title": "Activity log", "controls": controls, "page": page, "through": through},
+    )
+
+
+@administrator
+@require_http_methods(["GET", "POST"])
+def presentation_setup(request):
+    from django.core.exceptions import ValidationError
+    from django.http import JsonResponse
+
+    from accounts.models import SeedReceipt
+    from config.presentation_data import PREFIX, advance, steps
+
+    if settings.APP_ENV not in ("local", "demo"):
+        raise PermissionDenied
+    if request.method == "POST":
+        try:
+            completed, total = advance(request.user)
+        except ValidationError as exc:
+            return JsonResponse({"error": " ".join(exc.messages)}, status=409)
+        except IntegrityError:
+            return JsonResponse(
+                {
+                    "error": "A reserved presentation identifier is already in use. The current step was rolled back."
+                },
+                status=409,
+            )
+        return JsonResponse({"completed": completed, "total": total})
+    plan = [PREFIX + key for key, _, _ in steps()]
+    return render(
+        request,
+        "presentation_setup.html",
+        dict(
+            title="Presentation data",
+            total=len(plan),
+            completed=SeedReceipt.objects.filter(batch__in=plan).count(),
+        ),
     )

@@ -2,6 +2,7 @@
 {% block workspace %}
 <div class="links justify-between mb-5">
   <h1>{% if request.access.technical %}Account management{% else %}Officer directory{% endif %}</h1>
+{% if presentation_setup %}<a href="{% url 'presentation-setup' %}">Presentation data</a>{% endif %}
 {% if request.access.technical %}  <a class="primary" href="{% url 'create' %}">Create account</a>{% endif %}
 </div>
 <section class="panel" aria-label="Officer accounts">

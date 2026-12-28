@@ -1,0 +1,12 @@
+{% extends "workspace.html" %}{% load static %}
+{% block workspace %}
+<section class="panel"><h1>Presentation data</h1>
+<p>Populate six months of station shifts, staff assignments, cases and returns for all 25 Indus stations. Staffing, contact details and case activity are synthetic.</p>
+<form method="post" id="population">{% csrf_token %}
+<progress aria-label="Completed preparation steps" value="{{ completed }}" max="{{ total }}"></progress>
+<p role="status" id="population-status">{{ completed }} of {{ total }} steps completed.</p>
+<button class="primary" {% if completed == total %}disabled{% endif %}>Prepare presentation data</button>
+</form><p>Keep this page open. You can continue a partial run. Existing records and passwords are preserved.</p>
+<div class="links"><a href="{% url 'directory' %}">Account management</a><a href="{% url 'network' %}">Organization</a></div>
+</section>{% endblock %}
+{% block scripts %}{{ block.super }}<script defer src="{% static 'theme/population.js' %}"></script>{% endblock %}

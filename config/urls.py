@@ -38,6 +38,7 @@ urlpatterns = [
     path("accounts/<int:pk>/access/", views.assignment, name="assignment"),
     path("activity/", views.activity, name="activity"),
     path("accounts/", views.directory, name="directory"),
+    path("accounts/presentation/", views.presentation_setup, name="presentation-setup"),
     path("accounts/new/", views.create, name="create"),
     path("accounts/<int:pk>/", views.profile, name="detail"),
     path("accounts/<int:pk>/reset/", views.reset, name="reset"),

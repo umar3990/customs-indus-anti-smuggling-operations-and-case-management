@@ -60,7 +60,7 @@ GROUPS = (
             Section(
                 "Account management",
                 "directory",
-                ("create", "detail", "assignment", "reset"),
+                ("create", "detail", "assignment", "reset", "presentation-setup"),
                 "directory",
             ),
             Section("Roles and permissions", "roles", ("role",), "technical"),

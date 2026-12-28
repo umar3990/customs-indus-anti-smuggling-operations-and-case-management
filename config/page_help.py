@@ -1,6 +1,11 @@
 """Short, optional task guidance keyed by Django route name."""
 
 GUIDES = {
+    "presentation-setup": (
+        "Prepare the local or hosted demonstration dataset.",
+        "Keep this page open while stations are populated. Reopen it and continue after an interruption.",
+        "The generator preserves existing records and passwords. Use Account management to issue an individual temporary password.",
+    ),
     "command": (
         "Review station activity and outstanding Control Room work.",
         "Use the Collector and Control Room views to move between station totals and exceptions. Filter by period, station, shift, case type and goods category.",
