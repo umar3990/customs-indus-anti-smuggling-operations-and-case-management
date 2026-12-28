@@ -158,3 +158,39 @@ def test_admin_rename(admin, client, officer, django_user_model):
     assert client.login(username="new.officer", password=TEMP)
     assert "username" not in client.get("/profile/").context["form"].fields
     assert client.post(url, {"username": "another"}).status_code == 403
+
+
+def test_directory_shows_roles_and_posting_for_admin(admin, client, officer, django_user_model):
+    from accounts.models import Role
+    from organization.models import Officer, Posting, Unit
+
+    mis_role = Role.objects.create(name="MIS Officer", directory_read=True)
+    state, _ = AccessState.objects.get_or_create(user=officer)
+    state.roles.add(mis_role)
+    state.temporary = True
+    state.save(update_fields=["temporary"])
+
+    hq = Unit.objects.create(code="HQ", name="Headquarters", kind=Unit.Kind.HQ)
+    station = Unit.objects.create(code="DES-01", name="Quetta DES", kind=Unit.Kind.DES, parent=hq)
+    person = Officer.objects.create(
+        code="EMP-01", name="Review Officer", designation="Inspector", account=officer
+    )
+    Posting.objects.create(
+        officer=person, unit=station, duty=Posting.Duty.MIS, unit_label=station.name
+    )
+
+    unassigned = django_user_model.objects.create_user("new.clerk", password=TEMP)
+
+    content = admin.get("/accounts/").content.decode()
+    assert "Roles and posting" in content
+    assert "MIS Officer" in content
+    assert "Quetta DES · MIS" in content
+    assert "Temporary password" in content
+    assert "No role assigned" in content
+    assert unassigned.username in content
+
+    client.force_login(officer)
+    officer_content = client.get("/accounts/").content.decode()
+    assert "Roles and posting" not in officer_content
+    assert "Quetta DES · MIS" not in officer_content
+

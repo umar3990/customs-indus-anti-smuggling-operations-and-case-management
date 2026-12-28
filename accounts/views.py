@@ -4,9 +4,9 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import ObjectDoesNotExist, PermissionDenied
 from django.db import IntegrityError, connection, transaction
-from django.db.models import Value
+from django.db.models import Prefetch, Value
 from django.db.models.functions import Concat
 from django.forms.models import model_to_dict
 from django.shortcuts import get_object_or_404, redirect, render
@@ -15,6 +15,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from config.lists import list_controls
 from config.pagination import paginate
+from organization.models import Posting
 
 from .forms import (
     AccountForm,
@@ -84,11 +85,41 @@ def directory(request):
     )
     if status in ("active", "inactive"):
         users = users.filter(is_active=status == "active")
+    if request.access.technical:
+        users = users.select_related("accessstate", "officer").prefetch_related(
+            "accessstate__roles",
+            Prefetch(
+                "officer__postings",
+                queryset=Posting.objects.select_related("unit").filter(
+                    ended=None, unit__active=True
+                ),
+            ),
+        )
+    page = paginate(request, users, 20)
+    if request.access.technical:
+        for account in page.object_list:
+            try:
+                state = account.accessstate
+            except ObjectDoesNotExist:
+                state = None
+            try:
+                officer_record = account.officer
+            except ObjectDoesNotExist:
+                officer_record = None
+            assigned_roles = sorted(r.name for r in state.roles.all()) if state else []
+            posting = officer_record.current if officer_record else None
+            account.role_summary = ", ".join(assigned_roles)
+            account.posting_summary = (
+                f"{posting.unit.name} · {posting.get_duty_display()}"
+                if posting
+                else (state.office if state and state.office else "")
+            )
+            account.temp_password = bool(state and state.temporary)
     return render(
         request,
         "directory.html",
         {
-            "page": paginate(request, users, 20),
+            "page": page,
             "query": controls["query"],
             "controls": controls,
             "status": status,

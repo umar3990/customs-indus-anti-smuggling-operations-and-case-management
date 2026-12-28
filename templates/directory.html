@@ -8,14 +8,20 @@
 <section class="panel" aria-label="Officer accounts">
   {% include "list_controls.html" with extra="status_filter.html" %}
   <p class="text-sm text-[var(--muted)] my-5">{{ page.paginator.count }} officer account{{ page.paginator.count|pluralize }}</p>
-  <table class="records" aria-label="Accounts"><thead><tr><th scope="col">Officer account</th><th scope="col">Status</th></tr></thead><tbody>
+  <table class="records" aria-label="Accounts"><thead><tr><th scope="col">Officer account</th>{% if request.access.technical %}<th scope="col">Roles and posting</th>{% endif %}<th scope="col">Status</th></tr></thead><tbody>
     {% for officer in page %}
       <tr>
         <td>{% if request.access.technical %}<a href="{% url 'detail' officer.pk %}">{{ officer.username }}</a>{% else %}<strong>{{ officer.username }}</strong>{% endif %}
           <p class="text-sm">{{ officer.get_full_name }}</p></td>
+        {% if request.access.technical %}
+          <td><span class="mobile-column">Roles and posting · </span>
+            {% if officer.role_summary %}<strong>{{ officer.role_summary }}</strong>{% else %}<span class="text-[var(--muted)]">No role assigned</span>{% endif %}
+            {% if officer.posting_summary or officer.temp_password %}<p class="text-sm text-[var(--muted)]">{% if officer.posting_summary %}{{ officer.posting_summary }}{% endif %}{% if officer.posting_summary and officer.temp_password %} · {% endif %}{% if officer.temp_password %}Temporary password{% endif %}</p>{% endif %}
+          </td>
+        {% endif %}
         <td>{% include "status.html" with active=officer.is_active %}</td>
       </tr>
-    {% empty %}<tr><td colspan="2">{% include "empty.html" with message="No accounts match these filters." %}</td></tr>{% endfor %}
+    {% empty %}<tr><td colspan="{% if request.access.technical %}3{% else %}2{% endif %}">{% include "empty.html" with message="No accounts match these filters." %}</td></tr>{% endfor %}
   </tbody></table>
   {% include "pagination.html" with label="Accounts" %}
 </section>
