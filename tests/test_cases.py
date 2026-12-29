@@ -449,6 +449,20 @@ def test_papers_correction_and_line_outcomes(group):
     assert decide(dc, "reject", proposal=second.pk).status_code == 302
     case.refresh_from_db()
     assert case.place == "North gate"
+    assert b"?action=request" in mis.get(url(case)).content
+    assert (
+        decide(
+            mis,
+            "request",
+            field="evidence",
+            after="Memo filed against the wrong entry",
+            document=ids["memo"],
+        ).status_code
+        == 302
+    )
+    correction = case.decisions.get(field="evidence")
+    assert decide(dc, "approve", proposal=correction.pk).status_code == 302
+    assert b"Memo filed against the wrong entry" in mis.get(url(case, "files/")).content
     values = dict(
         item=case.goods.first().pk,
         document=ids["proof"],

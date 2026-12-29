@@ -252,14 +252,8 @@ def _seed():
         print(f"Multan demo cases skipped. Missing users: {', '.join(missing_users)}.")
         return False
 
-    goods = {
-        row.code: row
-        for row in Lookup.objects.filter(kind="goods")
-    }
-    measures = {
-        row.code: row
-        for row in Lookup.objects.filter(kind="measure")
-    }
+    goods = {row.code: row for row in Lookup.objects.filter(kind="goods")}
+    measures = {row.code: row for row in Lookup.objects.filter(kind="measure")}
     required_goods = ("PETROLEUM", "OTHER", "FOOD", "NARCOTICS")
     required_measures = ("L", "BOX", "PCS", "KG")
     if any(k not in goods for k in required_goods) or any(

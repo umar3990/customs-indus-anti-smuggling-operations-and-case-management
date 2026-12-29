@@ -98,6 +98,7 @@
     {% elif tab == "goods" %}
       {% include "case_item.html" with item=row %}
     {% elif tab == "files" %}
+      {% if row.correction_note %}<p class="notice">Approved attachment correction · {{ row.correction_note }}</p>{% endif %}
       <h3>{{ row }} · {{ row.description }}</h3>
       <p>{{ row.source }} · {{ row.item|default:"Whole case" }} · {{ row.size }} bytes</p>
       <p class="meta">Uploaded by {{ row.uploader|person_name }} · {{ row.uploaded|portal_time }}{% if row.captured %} · Captured {{ row.captured|portal_time }}{% endif %}{% if row.previous_id %} · Revises E{{ row.previous_id }}{% endif %}</p>

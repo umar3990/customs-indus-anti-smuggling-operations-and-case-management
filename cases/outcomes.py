@@ -59,9 +59,12 @@ class DecisionForm(forms.Form):
                 choices=[
                     (key, f"{label} · {getattr(case, key) or 'Blank'}")
                     for key, label in FIELDS.items()
-                ],
+                ]
+                + [("evidence", "Incorrect attachment · record a correction note")],
             )
-            self.fields["after"] = forms.CharField(label="Proposed value", max_length=220)
+            self.fields["after"] = forms.CharField(
+                label="Proposed value or attachment correction note", max_length=220
+            )
         if action in ("approve", "reject"):
             self.fields["proposal"] = forms.ModelChoiceField(
                 case.decisions.filter(action="request", decision=None)
@@ -73,7 +76,7 @@ class DecisionForm(forms.Form):
                 label={
                     "release": "Signed handover receipt",
                     "convert": "Recorded notice",
-                    "request": "Supporting document",
+                    "request": "Supporting document (for an attachment correction, select the incorrect file)",
                 }[action],
             )
         if action == "release":
@@ -94,7 +97,9 @@ def open_lines(case):
 
 def apply(case, form, action, user, posting):
     data = form.cleaned_data.copy()
-    if action == "request":
+    if action == "request" and data["field"] == "evidence":
+        data["before"] = str(data["document"])
+    elif action == "request":
         field = data["field"]
         data["before"] = getattr(case, field)
         if (
@@ -107,7 +112,7 @@ def apply(case, form, action, user, posting):
         proposal = data["proposal"]
         if proposal.actor_id == user.pk:
             raise PermissionDenied
-        if action == "approve":
+        if action == "approve" and proposal.field != "evidence":
             if getattr(case, proposal.field) != proposal.before:
                 form.add_error("proposal", "The value changed. Request a fresh correction.")
                 return False

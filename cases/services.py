@@ -3,6 +3,7 @@ from pathlib import Path
 
 from django.contrib.staticfiles import finders
 from django.core.exceptions import ValidationError
+from django.db.models import Sum
 from django.template.loader import render_to_string
 from weasyprint import HTML
 from weasyprint.urls import URLFetcherResponse
@@ -156,6 +157,29 @@ def stage_snapshot(case):
     return {"label": label, "step": step, "tone": tone, "steps": (1, 2, 3, 4)}
 
 
+def warehouse_deposit(case, released_ids):
+    from custody.models import Dispatch
+
+    dispatches = Dispatch.objects.filter(package__item__case=case).exclude(
+        package__item_id__in=released_ids
+    )
+    if not dispatches.exists():
+        return "current", "Pack goods and dispatch to warehouse"
+    if dispatches.filter(receipt__discrepancy__status__in=("open", "assigned")).exists():
+        return "current", "Warehouse receipt discrepancy under review"
+    if dispatches.filter(receipt__isnull=True).exists():
+        return "current", "Dispatched · Awaiting warehouse receipt"
+    receipts = dict(
+        dispatches.values("package__item_id")
+        .annotate(received=Sum("receipt__received_quantity"))
+        .values_list("package__item_id", "received")
+    )
+    remaining = case.goods.exclude(pk__in=released_ids).values_list("pk", "quantity")
+    if receipts and all(receipts.get(pk) == quantity for pk, quantity in remaining):
+        return "done", "Full quantity received for every seized inventory line"
+    return "current", "Quantity received differs from seized inventory"
+
+
 def case_progress(case, custody_access=False):
     from custody.models import Package
 
@@ -191,11 +215,13 @@ def case_progress(case, custody_access=False):
     open_goods = max(0, goods_count - len(released_ids))
     all_returned = case.kind == "detention" and verified and goods_count > 0 and open_goods == 0
 
+    detention = case.kind == "detention"
+    registration = "Detention" if detention else "Seizure registration"
     if case.submitted:
         stage1 = {
             "step": 1,
             "key": "draft",
-            "title": "Draft intake",
+            "title": registration,
             "state": "done",
             "tone": "ok",
             "note": "Submitted & locked",
@@ -209,7 +235,7 @@ def case_progress(case, custody_access=False):
         stage1 = {
             "step": 1,
             "key": "draft",
-            "title": "Draft intake",
+            "title": registration,
             "state": "current",
             "tone": "ok" if ready_to_submit else "info",
             "note": draft_note,
@@ -248,7 +274,6 @@ def case_progress(case, custody_access=False):
             "target": None,
         }
 
-    detention = case.kind == "detention"
     stage3 = {
         "step": 3,
         "key": "decision",
@@ -277,14 +302,15 @@ def case_progress(case, custody_access=False):
         )
 
     custody_eligible = converted or (verified and not detention)
-    if custody_count > 0:
+    if custody_count and not all_returned:
+        state, note = warehouse_deposit(case, released_ids)
         stage4 = {
             "step": 4,
             "key": "custody",
-            "title": "Packaging",
-            "state": "done",
-            "tone": "ok",
-            "note": f"{custody_count} package{'s' if custody_count != 1 else ''}",
+            "title": "Dispatch and warehouse receipt",
+            "state": state,
+            "tone": "ok" if state == "done" else "info",
+            "note": note,
             "target": "custody" if custody_access else "tab",
             "tab": "goods",
         }
@@ -292,20 +318,20 @@ def case_progress(case, custody_access=False):
         stage4 = {
             "step": 4,
             "key": "custody",
-            "title": "Packaging",
+            "title": "Dispatch and warehouse receipt",
             "state": "done",
             "tone": "ok",
-            "note": "Returned to claimant",
+            "note": "Goods returned to claimant · No warehouse receipt required",
             "target": "outcomes",
         }
     elif custody_eligible:
         stage4 = {
             "step": 4,
             "key": "custody",
-            "title": "Packaging",
+            "title": "Dispatch and warehouse receipt",
             "state": "current" if stage3["state"] == "done" else "pending",
             "tone": "info" if stage3["state"] == "done" else "pending",
-            "note": "Ready for packaging",
+            "note": "Pack goods and dispatch to warehouse",
             "target": "custody" if custody_access else "tab",
             "tab": "goods",
         }
@@ -313,7 +339,7 @@ def case_progress(case, custody_access=False):
         stage4 = {
             "step": 4,
             "key": "custody",
-            "title": "Packaging",
+            "title": "Dispatch and warehouse receipt",
             "state": "pending",
             "tone": "pending",
             "note": "Awaiting seizure decision" if detention else "Awaiting verification",
@@ -323,9 +349,7 @@ def case_progress(case, custody_access=False):
     stages = [stage1, stage2, stage3, stage4]
     if not case.submitted:
         meter_percent = int(round(done_checks * 100 / total_checks)) if total_checks else 0
-        meter_label = (
-            f"Stage 1 of 4 · Intake readiness ({done_checks} of {total_checks} checks ready)"
-        )
+        meter_label = f"Stage 1 of 4 · {registration} readiness ({done_checks} of {total_checks} checks ready)"
     else:
         done_stages = sum(1 for item in stages if item["state"] == "done")
         current_stage = next((item["step"] for item in stages if item["state"] == "current"), 4)

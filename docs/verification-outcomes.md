@@ -31,3 +31,11 @@ Review cases — open a verified detention, return one of two lines and convert 
 Requirement — distinguish personal acknowledgement from independent verification.
 Acceptance — the officer identity is session-bound for operational entry. MIS selects a station officer. Existing locked self-entered cases accept one explicit acknowledgement by their responsible officer. Both routes unlock a separate decision on detention.
 Tests — submit another officer ID on intake, try the wrong reviewer, acknowledge a locked entry, replay it, and check register, tracker and conversion access. Retain the existing MIS verification tests. This is a demonstration workflow pending Indus delegation confirmation.
+
+### Case tracker and attachment corrections
+
+The custody screen already uses “Dispatch and warehouse receipt”. Use the same heading on the tracker. Section 169(1)–(3) addresses delivery into the care of an authorized customs officer and alternative places of deposit. The warehouse receipt records the handover on the project’s warehouse route. Local designations, forms and correction authority still require Collectorate confirmation. See the [FBR Customs Act, June 2026 consolidation](https://download1.fbr.gov.pk/Docs/20268241784853463Customs-Act-1969.pdf).
+
+The opening step follows the registration type. The four-step meter covers registration through warehouse deposit. Count deposit as complete only when all remaining seized goods have matching warehouse receipts by inventory line and no outstanding discrepancy. Goods returned in full require no deposit.
+
+After submission the tracker links eligible station staff, including the entering MIS officer, to the existing regional DC correction workflow. Restricted-case clearance still applies. For an incorrect attachment select the file in the request and describe the correction. Approval records an annotation on the evidence tab and retains the original bytes, request, decision and actors. Review cases cover an MIS request with DC approval, in-transit stock, partial and full receipts, and a disputed count.

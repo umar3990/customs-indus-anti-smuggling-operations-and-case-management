@@ -8,7 +8,7 @@
   </div>
   <p class="meta">{{ case.get_route_display }} · {{ case.occurred|portal_time }} · {{ case.place }}</p>
   <div class="case-meter-wrap">
-    <strong>Intake, decision and packaging</strong>
+    <strong>{% if case.kind == "detention" %}Detention{% else %}Direct seizure{% endif %} · Registration, verification and custody</strong>
     <div class="case-meter-head">
       <span id="case-progress-label">{{ progress.meter_label }}</span>
       <strong>{{ progress.meter_percent }}%</strong>
@@ -38,5 +38,10 @@
       </li>
     {% endfor %}
   </ol>
+  {% if can_request_correction %}
+    <p><a href="{% url 'case-outcomes' case.reference %}?action=request">Request a correction</a> · Regional Deputy Collector review</p>
+  {% elif own and not case.submitted %}
+    <p class="meta">Review draft details before submission. Once locked, request a correction for Regional Deputy Collector review.</p>
+  {% endif %}
   <p class="case-summary-line">{{ progress.counts.parties }} participant{{ progress.counts.parties|pluralize }} · {{ progress.counts.vehicles }} vehicle{{ progress.counts.vehicles|pluralize }} · {{ progress.counts.goods }} inventory line{{ progress.counts.goods|pluralize }} · {{ progress.counts.files }} evidence file{{ progress.counts.files|pluralize }} · {{ progress.counts.records }} service event{{ progress.counts.records|pluralize }}{% if progress.counts.custody %} · {{ progress.counts.custody }} custody package{{ progress.counts.custody|pluralize }}{% endif %}{% if progress.totals.has_value %} · Estimated total {{ progress.totals.combined|pkr_dual }} (Goods {{ progress.totals.goods|pkr_dual }} · Vehicles {{ progress.totals.vehicles|pkr_dual }}){% endif %}</p>
 </section>

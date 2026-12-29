@@ -206,6 +206,12 @@ def test_i40_to_i44_custody_flow_and_24_vs_23_discrepancy(custody_setup):
     assert pkg.received_quantity == Decimal("23")
     assert pkg.disputed_quantity == Decimal("1")
 
+    from cases.services import warehouse_deposit
+
+    assert warehouse_deposit(custody_setup["case"], set()) == (
+        "current",
+        "Warehouse receipt discrepancy under review",
+    )
     disc = receipt.discrepancy
     assert disc.status == Discrepancy.Status.OPEN
     assert disc.difference == Decimal("1")
@@ -305,3 +311,32 @@ def test_case_packaging_isolates_inventory_and_remaining_stock(custody_setup):
     assert not client.get(path).context["form"].fields["item"].queryset.exists()
     client.force_login(custody_setup["other_user"])
     assert client.get(path).status_code == 404
+
+
+@pytest.mark.parametrize("quantity,complete", [(12, False), (24, True)])
+def test_deposit_requires_receipt_for_full_inventory(custody_setup, quantity, complete):
+    from cases.services import case_progress
+
+    case = custody_setup["case"]
+    user = custody_setup["station_user"]
+    pkg = create_package(custody_setup["item"], quantity=Decimal(quantity), user=user)
+    assert case_progress(case)["stages"][-1]["state"] == "current"
+    issue_seal(pkg, number="SL-D1", officer=custody_setup["officer"], user=user)
+    dispatch = dispatch_package(
+        pkg,
+        destination=custody_setup["warehouse"],
+        sent_quantity=Decimal(quantity),
+        measurements="Carton count",
+        condition="Sealed",
+        sender_acknowledgement="Checked",
+        user=user,
+    )
+    assert "Awaiting warehouse receipt" in case_progress(case)["stages"][-1]["note"]
+    receive_dispatch(
+        dispatch,
+        received_quantity=Decimal(quantity),
+        condition="Sealed",
+        receiver_acknowledgement="Count verified",
+        user=custody_setup["custodian"],
+    )
+    assert case_progress(case)["stages"][-1]["state"] == ("done" if complete else "current")

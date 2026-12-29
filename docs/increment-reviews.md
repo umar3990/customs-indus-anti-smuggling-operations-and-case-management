@@ -259,3 +259,7 @@ The owner requested less text on each selector card. Show the full wrapping stat
 ### I01–I02 · Presentation session and station access
 
 Owner requested a temporary 10-character password minimum and a one-day session. The sign-in expiry is absolute; the backend can still enforce a shorter configured idle timeout. Existing temporary-password accounts must complete the password change before opening station files. The MIS guide distinguishes paper entry from the assigned officer’s verification and seizure decision. Local verification after applying the existing cases.0006 migration returned HTTP 200 for the posted MIS register and case-entry form, with 55 station cases in the register. The local validator rejected nine characters and accepted ten.
+
+### I31–I44 · Case corrections and warehouse receipt wording
+
+Owner requested existing Customs and project terminology. The tracker uses the custody screen’s “Dispatch and warehouse receipt” heading. The regional correction process retains the original attachment and displays an approved note. See [scope, source and delegation gap](verification-outcomes.md#case-tracker-and-attachment-corrections). Local verification passed 115 backend tests and eight Chromium layout checks on the tracker and correction form at 360 and 1366 pixels in light and dark modes. The local portal passed readiness after `./start`. Owner acceptance remains open.

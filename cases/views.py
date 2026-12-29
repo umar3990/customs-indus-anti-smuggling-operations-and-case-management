@@ -255,7 +255,17 @@ def detail(request, ref, tab="overview"):
         "people": case.parties.all(),
         "vehicles": case.vehicles.select_related("driver"),
         "goods": case.goods.select_related("vehicle"),
-        "files": case.files.select_related("uploader").defer("content"),
+        "files": case.files.select_related("uploader")
+        .defer("content")
+        .annotate(
+            correction_note=Subquery(
+                case.decisions.filter(
+                    field="evidence", document_id=OuterRef("pk"), decision__action="approve"
+                )
+                .order_by("-pk")
+                .values("after")[:1]
+            )
+        ),
         "records": case.records.select_related("operator", "party"),
         "papers": case.files.filter(kind="draft").defer("content"),
         "history": case.events.select_related("actor", "outcome", "outcome__proposal"),
@@ -276,6 +286,7 @@ def detail(request, ref, tab="overview"):
             editable=editable,
             appendable=appendable,
             own=own,
+            can_request_correction=bool(own and case.submitted),
             missing=missing,
             papers=papers,
             progress=case_progress(case, custody_access=request.access.custody),
@@ -398,6 +409,7 @@ def outcomes(request, ref):
             title="Verification and decisions",
             form=form,
             label=LABELS.get(action),
+            can_request_correction="request" in allowed,
             actions=[(key, LABELS[key]) for key in allowed],
             progress=case_progress(case, custody_access=request.access.custody),
             page=paginate(

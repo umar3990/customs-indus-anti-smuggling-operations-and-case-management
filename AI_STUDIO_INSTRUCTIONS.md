@@ -1,6 +1,17 @@
 # AI STUDIO — PROJECT DEVELOPMENT INSTRUCTIONS
 ## Customs Indus Anti-Smuggling Operations & Case Management System
 
+### Before publishing Python changes
+
+Use the same Ruff version and checks as GitHub Actions. From the repository root, in a Python virtual environment, run:
+
+```sh
+python -m pip install -c requirements-dev.txt ruff
+make lint
+```
+
+If Ruff lists files that would be reformatted, run `python -m ruff format` with those file paths, review the diff and rerun `make lint`. If the preview environment lacks Python, hand the changes to the local checkout for this check before pushing.
+
 ### 1. PRIMARY DIRECTIVE
 
 You are joining an existing, actively developed software project.

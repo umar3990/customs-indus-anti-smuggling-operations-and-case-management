@@ -4,7 +4,7 @@
   <div class="links"><a href="{% url 'case-detail' case.reference %}">Case overview</a><a href="{% url 'case-tab' case.reference 'history' %}">Case history</a></div>
 </div>
 {% include "case_progress.html" %}
-<details class="panel mb-4"><summary>Using this section</summary><p>If you entered this case as its responsible officer, choose Acknowledge my entry. If MIS entered it for you, choose Verify submission. Record seizure separately with its supporting notice. Upload supporting papers under Evidence before recording a decision. A return for clarification keeps the submission locked. Append the response or request a correction.</p></details>
+<details class="panel mb-4"><summary>Using this section</summary><p>If you entered this case as its responsible officer, choose Acknowledge my entry. If MIS entered it for you, choose Verify submission. Record seizure separately with its supporting notice. Upload supporting papers under Evidence before recording a decision. A return for clarification keeps the submission locked. Append the response or request a correction. For an incorrect attachment, select the file and describe the error. The approved note appears beside the original file under Evidence.</p></details>
 {% if actions %}<nav class="links mb-4" aria-label="Available decisions">{% for key,text in actions %}<a {% if request.GET.action == key %}class="primary"{% endif %} href="?action={{ key }}">{{ text }}</a>{% endfor %}</nav>{% endif %}
 {% if label == "Request a correction" %}<p class="notice">Reviewer · Regional Deputy Collector · {{ case.region|default:"Region unassigned" }}</p>{% endif %}
 {% if form %}<section class="panel network-form mb-4"><h2>{{ label }}</h2>{% include "case_form.html" %}</section>{% endif %}
