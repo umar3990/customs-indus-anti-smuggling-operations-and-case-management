@@ -70,6 +70,9 @@ if __name__ == "__main__":
             from config.clean_reset import apply_once
 
             apply_once()
+            from config.multan_bootstrap import apply_once as apply_multan
+
+            apply_multan()
         else:
             initialize()
         if secret:
