@@ -67,6 +67,9 @@ if __name__ == "__main__":
 
         if render_target():
             release(secret)
+            from config.clean_reset import apply_once
+
+            apply_once()
         else:
             initialize()
         if secret:
