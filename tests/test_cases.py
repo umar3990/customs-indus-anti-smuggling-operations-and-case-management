@@ -315,6 +315,10 @@ def test_command_values_and_scope(group, django_user_model):
     result = client.get(path)
     assert result.status_code == 200
     data = result.context
+    assert data["extra_station_count"] == 2
+    assert list(data["form"].fields["station"].queryset.values_list("code", flat=True)) == [
+        "INDUS26-6-A"
+    ]
     total = data["total"]
     assert (
         total.count == 1 and total.goods == 1300 and total.transport == 1100 and total.total == 2400
@@ -680,3 +684,18 @@ def test_structured_detention_form_fields(group):
     assert b"S/o Muhammad Ali" in people_page and b"42301-9930194-7" in people_page
     goods_page = mis.get(url(case, "goods/")).content
     assert b"Subject to final measurement" in goods_page and b"PKR 305.00 / litres" in goods_page
+
+
+def test_deactivate_sandbox_stations_command(group):
+    from django.core.management import call_command
+
+    from organization.models import Unit
+
+    codes = ("SIM-DES1", "SIM-MES1", "SIM-DES2")
+    active = Unit.objects.filter(code__in=codes, active=True)
+    assert active.count() == 3
+    call_command("deactivate_sandbox_stations")
+    assert active.count() == 3
+    call_command("deactivate_sandbox_stations", "--apply")
+    assert not active.exists()
+    assert Unit.objects.filter(code__in=codes).count() == 3

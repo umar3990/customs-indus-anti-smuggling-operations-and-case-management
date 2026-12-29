@@ -266,9 +266,7 @@ class Goods(forms.ModelForm):
         self.fields["category"].queryset = Lookup.objects.filter(kind="goods", active=True)
         self.fields["unit"].queryset = Lookup.objects.filter(kind="measure", active=True)
         self.fields["vehicle"].queryset = case.vehicles.all()
-        self.fields["unit_rate"].help_text = (
-            "Optional PKR rate per unit. Leave value blank to auto-calculate from quantity × rate."
-        )
+        self.fields["unit_rate"].help_text = "Optional PKR rate per unit. Blank auto-calculates."
         self.fields[
             "attributes"
         ].help_text = "Record characteristics specific to the selected category."

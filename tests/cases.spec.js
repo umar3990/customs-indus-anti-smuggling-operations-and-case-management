@@ -105,7 +105,7 @@ for (const [width,mode] of [[360,'light'],[360,'dark'],[1280,'light'],[1280,'dar
     const detail = page.locator(width >= 900 ? '.maplibregl-popup' : '.corridor-info');
     await expect(detail).toContainText('Thakot Battagram');
     await expect(detail).toContainText('No linked report');
-    await page.getByRole('link',{name:'Reporting units',exact:true}).click();
+    await page.getByRole('link',{name:/^Other stations · \d+$/}).click();
     await page.getByLabel('Find a station').fill('River Gate');
     await page.locator('#station-directory summary:visible').first().click();
     await expect(page.locator('#station-directory details[open]')).toContainText('Illustrative station position');

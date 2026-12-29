@@ -65,9 +65,7 @@ def test_moachko_detention_case_seeded(settings):
     petrol, _ = Lookup.objects.get_or_create(
         kind="goods", code="PETROLEUM", defaults={"label": "Petroleum & POL"}
     )
-    litres, _ = Lookup.objects.get_or_create(
-        kind="measure", code="L", defaults={"label": "litres"}
-    )
+    litres, _ = Lookup.objects.get_or_create(kind="measure", code="L", defaults={"label": "litres"})
     moachko_detention_case(
         station=station,
         region=region,

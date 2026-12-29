@@ -12,10 +12,12 @@
       <span class="map-key high" data-level="high">Higher activity <b></b></span>
     </div>
   </div>
+  {% if extra_station_count or reporting_layer %}
   <nav class="reference-tabs" aria-label="Station map layers">
-    <a href="{% querystring map_layer=None %}#station-map-title" {% if not reporting_layer %}aria-current="page"{% endif %}>Indus corridor · {{ corridor|length }}</a>
-    <a href="{% querystring map_layer='reporting' %}#station-map-title" {% if reporting_layer %}aria-current="page"{% endif %}>Reporting units</a>
+    <a href="{% querystring map_layer=None %}#station-map-title" {% if not reporting_layer %}aria-current="page"{% endif %}>Indus stations · {{ corridor|length }}</a>
+    <a href="{% querystring map_layer='reporting' %}#station-map-title" {% if reporting_layer %}aria-current="page"{% endif %}>Other stations · {{ extra_station_count }}</a>
   </nav>
+  {% endif %}
   <div class="station-map-tools" hidden>
     <label>Marker measure <select id="map-measure"><option value="cases">Reported cases</option><option value="goods">Goods estimate · PKR</option><option value="vehicles">Vehicle estimate · PKR</option></select></label>
     <div class="station-map-actions">

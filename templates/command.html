@@ -4,13 +4,13 @@
 <div class="command">
 <nav class="reference-tabs" aria-label="Headquarters dashboards">
 {% if request.access.command_view %}<a href="{% querystring view=None export=None %}" {% if view != "control" %}aria-current="page"{% endif %}>Collector</a>{% endif %}
-<a href="{% querystring view='control' export=None %}" {% if view == "control" %}aria-current="page"{% endif %}>Control Room · {{ control_count }}</a>
+<a href="{% querystring view='control' export=None %}" title="Missing or overdue returns, review differences and draft cases in this selection" {% if view == "control" %}aria-current="page"{% endif %}>Control Room · {{ control_count }}</a>
 </nav>
 <div class="links justify-between">
   <div><h1>{% if view == "control" %}Control Room{% else %}Collector dashboard{% endif %}</h1><p class="meta">Indus Collectorate · Operations and shift returns · PKT</p></div>
   {% if request.access.control_view or request.access.command_view %}<div class="links"><a href="{% if reporting_layer %}{% querystring export='csv' focus=None page=None %}{% else %}{% querystring export='statement-csv' focus=None page=None %}{% endif %}">Spreadsheet CSV</a><a class="primary" href="{% if reporting_layer %}{% querystring export='pdf' focus=None page=None %}{% else %}{% querystring export='statement-pdf' focus=None page=None %}{% endif %}">Download PDF</a></div>{% endif %}
 </div>
-{% if view != "control" %}<nav class="reference-tabs" aria-label="Report coverage"><a href="{% querystring map_layer=None station=None %}" {% if not reporting_layer %}aria-current="page"{% endif %}>Indus stations · 25</a><a href="{% querystring map_layer='reporting' station=None %}" {% if reporting_layer %}aria-current="page"{% endif %}>All reporting units</a></nav>{% endif %}
+{% if view != "control" %}{% if extra_station_count or reporting_layer %}<nav class="reference-tabs" aria-label="Report coverage"><a href="{% querystring map_layer=None station=None %}" {% if not reporting_layer %}aria-current="page"{% endif %}>Indus stations · 25</a><a href="{% querystring map_layer='reporting' station=None %}" {% if reporting_layer %}aria-current="page"{% endif %}>Other stations · {{ extra_station_count }}</a></nav>{% endif %}{% endif %}
 <section class="panel scope">
   <form method="get" class="command-filters">
     {% if view == "control" %}<input type="hidden" name="view" value="control">{% endif %}{% if reporting_layer %}<input type="hidden" name="map_layer" value="reporting">{% endif %}

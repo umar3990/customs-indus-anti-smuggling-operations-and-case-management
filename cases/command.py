@@ -83,11 +83,15 @@ class Filters(forms.Form):
         empty_label="All goods",
     )
 
-    def __init__(self, params):
+    def __init__(self, params, station_codes=None):
         data = params.copy()
         data.setdefault("period", "recent")
         data.setdefault("stage", "submitted")
         super().__init__(data)
+        stations = Unit.objects.filter(kind__in=STATIONS)
+        if station_codes is not None:
+            stations = stations.filter(code__in=station_codes)
+        self.fields["station"].queryset = stations
         self.fields["shift"].choices = [("", "All shifts")] + [
             (s, s) for s in Shift.objects.order_by("name").values_list("name", flat=True).distinct()
         ]
@@ -494,20 +498,24 @@ def dashboard(request):
         raise PermissionDenied
     if not control and not request.access.command_view:
         raise PermissionDenied
-    form = Filters(request.GET)
-    context = {
-        "form": form,
-        "title": "Control Room" if control else "Collector dashboard",
-        "view": "control" if control else "collector",
-    }
-    if not form.is_valid():
-        return render(request, "command.html", context, status=400)
-    f = form.cleaned_data
     reporting = request.GET.get("map_layer") == "reporting"
     references = {
         f"{ref['source_id']}-{ref['table_row']}-{ref['entry']}".upper(): ref
         for ref in corridor_references()
     }
+    extra_station_count = (
+        Unit.objects.filter(kind__in=STATIONS, active=True).exclude(code__in=references).count()
+    )
+    form = Filters(request.GET, station_codes=None if reporting else references.keys())
+    context = {
+        "form": form,
+        "title": "Control Room" if control else "Collector dashboard",
+        "view": "control" if control else "collector",
+        "extra_station_count": extra_station_count,
+    }
+    if not form.is_valid():
+        return render(request, "command.html", context, status=400)
+    f = form.cleaned_data
     data = summary(request.access, f, None if reporting else references.keys())
     view = request.GET.get("view", "collector")
     if view == "control" and not (request.access.control_view or request.access.command_view):
@@ -530,7 +538,7 @@ def dashboard(request):
             ],
         )
     )
-    data["reporting_layer"] = request.GET.get("map_layer") == "reporting"
+    data["reporting_layer"] = reporting
     scoped_units = {station.code: station for station in data["stations"]}
     duties = defaultdict(list)
     for duty in data["rows"]:
