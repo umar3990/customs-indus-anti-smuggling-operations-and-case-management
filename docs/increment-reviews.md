@@ -245,3 +245,12 @@ Completed in the AI Studio remote workspace ahead of GitHub push and local pull 
 Owner authorized the [self-entry review rule](verification-outcomes.md#i32--officer-entered-intake) for the independent demonstration. Functional acceptance and Indus delegation confirmation remain pending. No account provisioning, data backfill or schema migration is required.
 
 Local release checks passed with 100 backend tests. Both officer-entry routes also passed a focused submit, acknowledge, reject replay and convert-with-notice test. Hosted deployment and visual review remain pending.
+
+### I75 · Control Room map interaction
+
+Requirement: keep every corridor station selectable, including sites with no linked return. Show volume for the selected reporting period using the existing case and valuation measures.
+Acceptance: selecting a station highlights its card and marker, search narrows cards and directory entries, and reset restores the displayed stations. Test all 25 cards, the mobile diagram, desktop camera reset and reduced-motion behavior. Patrol events and vehicle plates have no source in this view. Station positions remain illustrative.
+
+Focused Chromium tests passed on mobile in light mode and desktop in dark mode, with external tiles blocked. Both selected the last of 25 corridor stations by code. Desktop opened the popup and reset the selection; mobile showed the station detail on the schematic. Owner and hosted review remain pending.
+
+The owner requested less text on each selector card. Show the full wrapping station name and selected metric; retain reporting details on selection and station-code search. The corridor opens with the illustrative Pakistan outline in view on both loaded and fallback map styles.

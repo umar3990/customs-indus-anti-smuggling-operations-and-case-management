@@ -3,13 +3,13 @@
   <div class="station-map-head">
     <div>
       <h2 id="station-map-title">Reported station activity</h2>
-      <p class="meta">Reporting period · {{ f.first|portal_date }} – {{ f.last|portal_date }}. Positions follow an illustrative Indus corridor.</p>
+      <p class="meta">Reporting period · {{ f.first|portal_date }} – {{ f.last|portal_date }}. The Pakistan outline and station positions are illustrative.</p>
     </div>
     <div class="station-map-legend" aria-label="Activity key">
-      <span class="map-key no-report">No linked report</span>
-      <span class="map-key zero">Zero visible activity</span>
-      <span class="map-key active">Activity</span>
-      <span class="map-key high">Higher activity</span>
+      <span class="map-key no-report" data-level="unknown">No linked report <b></b></span>
+      <span class="map-key zero" data-level="zero">Zero visible activity <b></b></span>
+      <span class="map-key active" data-level="active">Activity <b></b></span>
+      <span class="map-key high" data-level="high">Higher activity <b></b></span>
     </div>
   </div>
   <nav class="reference-tabs" aria-label="Station map layers">
@@ -20,7 +20,7 @@
     <label>Marker measure <select id="map-measure"><option value="cases">Reported cases</option><option value="goods">Goods estimate · PKR</option><option value="vehicles">Vehicle estimate · PKR</option></select></label>
     <div class="station-map-actions">
       <button type="button" id="map-tilt">Tilt view</button>
-      <button type="button" id="map-fit">Fit stations</button>
+      <button type="button" id="map-fit">Reset map</button>
       {% if f.station or f.region %}<a href="{% querystring station=None region=None focus=None page=None %}#station-map-title">Show all stations</a>{% endif %}
     </div>
     <p class="station-map-hint">Larger radar rings indicate higher values in this selection. Select a pin or station card to inspect returns.</p>
@@ -28,13 +28,14 @@
   <div id="station-map-canvas" hidden aria-label="Station activity map"></div>
   {% if not reporting_layer %}
   <div id="corridor-diagram">
-    <div class="corridor-track"><svg viewBox="0 0 400 700" preserveAspectRatio="none" aria-hidden="true"><path d="M345 24 C355 52 275 48 280 85 S302 132 258 162 S228 205 242 240 S192 281 205 325 S167 365 178 405 S147 445 135 478 S85 505 99 540 S139 578 103 610 S89 642 51 676"/></svg></div>
+    <div class="corridor-track"><svg viewBox="0 0 400 700" preserveAspectRatio="none" aria-hidden="true"><path id="corridor-watercourse" d="M345 24 C355 52 275 48 280 85 S302 132 258 162 S228 205 242 240 S192 281 205 325 S167 365 178 405 S147 445 135 478 S85 505 99 540 S139 578 103 610 S89 642 51 676"/><use href="#corridor-watercourse" class="corridor-flow"/></svg></div>
     <div class="corridor-info" aria-live="polite">Select a station dot to inspect its reporting status.</div>
   </div>
   {% endif %}
+  <label class="station-search-label">Find a station <input type="search" id="station-search" placeholder="Station name or code"></label>
   <div id="station-selector" class="station-selector" hidden aria-label="Station quick selector"></div>
   <p class="meta" id="map-status" role="status"></p>
-  <label class="station-search-label">Find a station <input type="search" id="station-search" placeholder="Station name or code"></label>
+
   <div id="station-directory" data-layer="{% if reporting_layer %}reporting{% else %}corridor{% endif %}">
     {% if not reporting_layer %}
       {% for ref in corridor %}{% localize off %}<details data-corridor-index="{{ forloop.counter0 }}" data-station="{{ ref.code }}" data-name="{{ ref.display_name }}" {% if ref.station %}data-cases="{{ ref.station.totals.count }}" data-goods="{{ ref.station.totals.goods }}" data-vehicles="{{ ref.station.totals.transport }}" data-gaps="{{ ref.station.gaps }}" data-differences="{{ ref.station.differences }}"{% endif %}>{% endlocalize %}

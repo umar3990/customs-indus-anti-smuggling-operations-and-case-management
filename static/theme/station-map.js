@@ -5,7 +5,7 @@
     ['SIM-MES1', [68.40, 26.24]],
     ['SIM-DES2', [68.34, 25.39]],
   ]);
-  // Simplified illustrative boundary outline for offline fallback framing.
+  // Simplified illustrative boundary outline for country framing on both basemaps.
   const pakistanBoundary = [
     [61.62, 25.18], [61.82, 26.25], [62.78, 27.10], [63.28, 28.05], [62.65, 29.05],
     [60.88, 29.86], [62.45, 29.55], [64.75, 29.55], [66.28, 29.85], [66.35, 30.95],
@@ -71,13 +71,16 @@
     });
   }
 
-  search.addEventListener('input', () => {
+  function filterStations() {
     const term = search.value.trim().toLowerCase();
     for (const row of rows) {
       const haystack = `${row.dataset.name} ${row.dataset.station}`.toLowerCase();
       row.hidden = !haystack.includes(term);
+      const card = cards.get(row.dataset.station);
+      if (card) card.hidden = row.hidden;
     }
-  });
+  }
+  search.addEventListener('input', filterStations);
 
   function buildPin(row, idx) {
     const pin = document.createElement('button');
@@ -111,12 +114,14 @@
   function paint() {
     const key = measure.value;
     const list = allPins();
+    const levels = new Map();
     const max = Math.max(1, ...list.map(({row}) => Number(row.dataset[key] || 0)));
     for (const {row, pin} of list) {
       const value = Number(row.dataset[key] || 0);
       const intensity = Math.sqrt(value / max);
       const known = row.dataset[key] !== undefined;
       const level = !known ? 'unknown' : !value ? 'zero' : intensity > 0.7 ? 'high' : 'active';
+      levels.set(row.dataset.station, level);
       pin.dataset.level = level;
       pin.style.setProperty('--pin-spread', `${(4 + 11 * intensity).toFixed(1)}px`);
       pin.style.setProperty('--pin-strength', known ? (0.38 + intensity * 0.52).toFixed(2) : '0.28');
@@ -135,6 +140,10 @@
             : 'No report';
         }
       }
+    }
+    for (const key of document.querySelectorAll('.map-key[data-level]')) {
+      const count = [...levels.values()].filter(level => level === key.dataset.level).length;
+      key.querySelector('b').textContent = count.toLocaleString();
     }
   }
 
@@ -196,10 +205,7 @@
 
   function buildSelector() {
     if (!selector) return;
-    const items = corridor
-      ? rows.filter(row => row.dataset.cases !== undefined)
-      : rows.filter(row => locations.has(row.dataset.station));
-    const displayRows = items.length ? items.slice(0, 6) : rows.slice(0, 5);
+    const displayRows = corridor ? rows : rows.filter(row => locations.has(row.dataset.station));
     selector.replaceChildren();
     cards.clear();
     if (!displayRows.length) {
@@ -213,50 +219,33 @@
       btn.className = 'station-card';
       btn.setAttribute('aria-pressed', 'false');
 
-      const top = document.createElement('span');
-      top.className = 'station-card-top';
-      const codeWrap = document.createElement('span');
-      codeWrap.className = 'station-card-code';
-      const dot = document.createElement('span');
-      dot.className = 'station-card-dot';
-      dot.setAttribute('aria-hidden', 'true');
-      const codeText = document.createElement('span');
-      codeText.textContent = row.dataset.station;
-      codeWrap.append(dot, codeText);
-
-      const count = document.createElement('span');
-      count.className = 'station-card-count';
-      const caseTotal = Number(row.dataset.cases || 0);
-      count.textContent = row.dataset.cases !== undefined
-        ? `${caseTotal.toLocaleString()}${caseTotal === 1 ? ' case' : ' cases'}`
-        : 'No report';
-      top.append(codeWrap, count);
-
       const name = document.createElement('span');
       name.className = 'station-card-name';
       name.textContent = row.dataset.name;
 
-      const meta = document.createElement('span');
-      meta.className = 'station-card-meta';
-      const gaps = Number(row.dataset.gaps || 0);
-      const diffs = Number(row.dataset.differences || 0);
-      meta.textContent = row.dataset.cases !== undefined
-        ? `${gaps} missing · ${diffs} discrepancies`
-        : 'Public corridor reference';
-
-      btn.append(top, name, meta);
+      const metric = document.createElement('span');
+      metric.className = 'station-card-metric';
+      const dot = document.createElement('span');
+      dot.className = 'station-card-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      const count = document.createElement('span');
+      count.className = 'station-card-count';
+      metric.append(dot, count);
+      btn.append(name, metric);
       btn.addEventListener('click', () => selectStation(row.dataset.station, {fly: true, openPopup: true}));
       selector.append(btn);
       cards.set(row.dataset.station, btn);
     }
+    filterStations();
   }
 
   function fit() {
     const points = rows.map(row => locations.get(row.dataset.station)).filter(Boolean);
     if (!points.length) return;
     const bounds = new maplibregl.LngLatBounds();
+    if (corridor) pakistanBoundary.forEach(point => bounds.extend(point));
     points.forEach(point => bounds.extend(point));
-    map.fitBounds(bounds, {padding: 72, maxZoom: 9, duration: 0});
+    map.fitBounds(bounds, {padding: corridor ? 32 : 72, maxZoom: 9, duration: 0});
   }
 
   // A curved rehearsal alignment through the mapped stations, ordered downstream.
@@ -286,34 +275,32 @@
     const layers = offlineFallback
       ? [{id: 'map-backdrop', type: 'background', paint: {'background-color': dark ? '#0b1220' : '#eaf0f6'}}]
       : [...style.layers];
-    if (offlineFallback) {
-      sources['pakistan-boundary'] = {
-        type: 'geojson',
-        data: {type: 'Feature', geometry: {type: 'Polygon', coordinates: [pakistanBoundary]}},
-      };
-      layers.push(
-        {
-          id: 'pakistan-boundary-fill',
-          type: 'fill',
-          source: 'pakistan-boundary',
-          paint: {'fill-color': infoColor, 'fill-opacity': dark ? 0.12 : 0.06},
-        },
-        {
-          id: 'pakistan-boundary-glow',
-          type: 'line',
-          source: 'pakistan-boundary',
-          layout: {'line-cap': 'round', 'line-join': 'round'},
-          paint: {'line-color': infoColor, 'line-width': 7, 'line-opacity': dark ? 0.28 : 0.16, 'line-blur': 3},
-        },
-        {
-          id: 'pakistan-boundary-line',
-          type: 'line',
-          source: 'pakistan-boundary',
-          layout: {'line-cap': 'round', 'line-join': 'round'},
-          paint: {'line-color': infoColor, 'line-width': 2, 'line-opacity': 0.85},
-        }
-      );
-    }
+    sources['pakistan-boundary'] = {
+      type: 'geojson',
+      data: {type: 'Feature', geometry: {type: 'Polygon', coordinates: [pakistanBoundary]}},
+    };
+    layers.push(
+      {
+        id: 'pakistan-boundary-fill',
+        type: 'fill',
+        source: 'pakistan-boundary',
+        paint: {'fill-color': infoColor, 'fill-opacity': dark ? 0.12 : 0.06},
+      },
+      {
+        id: 'pakistan-boundary-glow',
+        type: 'line',
+        source: 'pakistan-boundary',
+        layout: {'line-cap': 'round', 'line-join': 'round'},
+        paint: {'line-color': infoColor, 'line-width': 8, 'line-opacity': dark ? 0.44 : 0.32, 'line-blur': 3},
+      },
+      {
+        id: 'pakistan-boundary-line',
+        type: 'line',
+        source: 'pakistan-boundary',
+        layout: {'line-cap': 'round', 'line-join': 'round'},
+        paint: {'line-color': infoColor, 'line-width': 2.6, 'line-opacity': 0.95},
+      }
+    );
     if (river.length >= 2) {
       sources['station-river'] = {
         type: 'geojson',
@@ -346,7 +333,7 @@
 
   function syncTagVisibility() {
     if (!map) return;
-    canvas.classList.toggle('show-pin-tags', !corridor || map.getZoom() >= 6.8);
+    canvas.classList.toggle('show-pin-tags', map.getZoom() >= 7);
   }
 
   if (corridor && diagram) {
@@ -395,7 +382,7 @@
         style: withRiver({version: 8, sources: {}, layers: []}),
         center: [69.5, 30.2],
         zoom: 5.2,
-        minZoom: 4.2,
+        minZoom: 3,
         maxZoom: 14,
         maxBounds: [[52, 18], [86, 42]],
         renderWorldCopies: false,
@@ -515,6 +502,9 @@
         const current = popup;
         popup = null;
         current?.remove();
+        map.jumpTo({pitch: 0, bearing: 0});
+        search.value = '';
+        filterStations();
         fit();
         syncTagVisibility();
         clearSelection();

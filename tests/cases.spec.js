@@ -146,3 +146,35 @@ test('Control Room role access is separate', async ({page}) => {
   await page.goto(home+'cases/command/?view=control');
   await expect(page.getByText('Error 403',{exact:true})).toBeVisible();
 });
+
+for (const [width, mode] of [[360, 'light'], [1280, 'dark']]) {
+  test('Control Room station selector ' + mode, async ({page}) => {
+    await page.setViewportSize({width, height:900});
+    await page.emulateMedia({colorScheme:mode, reducedMotion:'reduce'});
+    await page.route('https://tiles.openfreemap.org/**', route => route.fulfill({
+      json: {version:8, sources:{}, layers:[{id:'test-background', type:'background'}]},
+    }));
+    await login(page, 'trial.collector', process.env.CASE_TEST_PASSWORD);
+    await page.goto(new URL('/cases/command/?view=control', home).href);
+    const cards = page.locator('#station-selector .station-card');
+    await expect(cards).toHaveCount(25);
+    for (const part of ['.station-card-name', '.station-card-count']) {
+      expect(await cards.first().locator(part).evaluate(el => getComputedStyle(el).whiteSpace)).toBe('normal');
+    }
+    const last = cards.last();
+    const code = await page.locator('#station-directory details').last().getAttribute('data-station');
+    await page.getByLabel('Find a station').fill(code.trim());
+    await expect(page.locator('#station-selector .station-card:visible')).toHaveCount(1);
+    await last.click();
+    await expect(last).toHaveAttribute('aria-pressed', 'true');
+    if (width >= 900) {
+      await expect(page.locator('.maplibregl-popup')).toBeVisible();
+      await page.getByRole('button', {name:'Reset map'}).click();
+      await expect(last).toHaveAttribute('aria-pressed', 'false');
+    } else {
+      await expect(page.locator('.corridor-info strong')).toBeVisible();
+      await page.getByLabel('Find a station').fill('');
+    }
+    await expect(page.locator('#station-selector .station-card:visible')).toHaveCount(25);
+  });
+}
