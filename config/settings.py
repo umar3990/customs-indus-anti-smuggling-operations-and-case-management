@@ -70,8 +70,10 @@ AUTH_PASSWORD_VALIDATORS = [
         "NumericPasswordValidator",
     )
 ]
-IDLE_SECONDS = 60 * policy_number(os.environ, "SESSION_IDLE_MINUTES", 30)
-PASSWORD_MIN_LENGTH = policy_number(os.environ, "PASSWORD_MIN_LENGTH", 12, 12)
+SESSION_COOKIE_AGE = 24 * 60 * 60
+IDLE_SECONDS = min(SESSION_COOKIE_AGE, 60 * policy_number(os.environ, "SESSION_IDLE_MINUTES", 1440))
+# Temporary presentation baseline; restore the 12-character floor after review.
+PASSWORD_MIN_LENGTH = policy_number(os.environ, "PASSWORD_MIN_LENGTH", 10, 10)
 for validator in AUTH_PASSWORD_VALIDATORS:
     if validator["NAME"].endswith(".MinimumLengthValidator"):
         validator["OPTIONS"] = {"min_length": PASSWORD_MIN_LENGTH}

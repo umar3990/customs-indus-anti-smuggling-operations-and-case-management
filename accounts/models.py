@@ -22,7 +22,9 @@ def start_session(sender, request, user, **kwargs):
     state, _ = AccessState.objects.get_or_create(user=user)
     record(user, "Sign in")
     request.session["generation"] = state.generation
-    request.session["last_activity"] = timezone.now().timestamp()
+    now = timezone.now()
+    request.session["last_activity"] = now.timestamp()
+    request.session.set_expiry(now + timezone.timedelta(seconds=settings.SESSION_COOKIE_AGE))
 
 
 class Role(models.Model):

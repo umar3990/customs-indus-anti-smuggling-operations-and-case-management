@@ -7,7 +7,7 @@ from accounts.models import AccessState
 
 pytestmark = pytest.mark.django_db
 TEMP = "Fictional-Warehouse-284"
-NEW = "Clear-river-6512-new"
+NEW = "Vx7-tL9pQ2"
 
 
 @pytest.fixture
@@ -69,7 +69,7 @@ def test_issue_change_and_reset(admin, client, django_user_model):
             "/password/", {"old_password": old, "new_password1": new, "new_password2": new}
         )
 
-    for old, new in [("wrong", NEW), (TEMP, "aB7!xy92Qwe"), (TEMP, TEMP)]:
+    for old, new in [("wrong", NEW), (TEMP, "aB7!xy92Q"), (TEMP, TEMP)]:
         assert change(old, new).context["form"].errors
         assert client.get("/").url == "/password/"
     other = Client()
@@ -194,3 +194,16 @@ def test_directory_shows_roles_and_posting_for_admin(admin, client, officer, dja
     assert "Roles and posting" not in officer_content
     assert "Quetta DES · MIS" not in officer_content
     assert "EMP-01" not in officer_content
+
+
+def test_activity_does_not_extend_one_day_session(client, officer, monkeypatch):
+    client.force_login(officer)
+    deadline = client.session.get_expiry_date()
+    start = timezone.now()
+    assert abs((deadline - start).total_seconds() - 86400) < 2
+    monkeypatch.setattr(timezone, "now", lambda: deadline - timezone.timedelta(minutes=1))
+    assert client.get("/").status_code == 200
+    assert client.session.get_expiry_date() == deadline
+    monkeypatch.setattr(timezone, "now", lambda: deadline + timezone.timedelta(seconds=1))
+    assert client.get("/").status_code == 302
+    assert SESSION_KEY not in client.session

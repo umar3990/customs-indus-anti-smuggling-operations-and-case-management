@@ -5,8 +5,8 @@ Django reads the process environment at startup. Restart the service after chang
 | Variable | Meaning and default |
 |---|---|
 | APP_ENV | local, test, demo or production. Defaults to local, or demo when Render supplies a hostname. |
-| SESSION_IDLE_MINUTES | Positive integer, default 30. Idle time is checked on the next authenticated request. Health probes do not renew it. |
-| PASSWORD_MIN_LENGTH | Minimum 12, default 12 for this demonstration. Applies to new passwords. The separate demo bootstrap also requires at least 16 characters. |
+| SESSION_IDLE_MINUTES | Positive integer, default 1440. Sessions expire 24 hours after sign-in even with continued activity. Idle time is checked on the next authenticated request. Health probes do not renew it. |
+| PASSWORD_MIN_LENGTH | Temporary minimum 10, default 10 for this demonstration. Applies to new passwords. The separate demo bootstrap also requires at least 16 characters. |
 | SECRET_KEY | Required. Use a separate random value per environment. Keep it stable across restarts. |
 | DATABASE_URL | Required PostgreSQL URL with a database name. Encode reserved characters in credentials. Compose and Render generate it. |
 | APP_MASTER_KEY | Optional private [demo provisioning key](render-setup.md#one-time-encrypted-setup-i05a). Never reuse Django SECRET_KEY. Keep separate per environment. |

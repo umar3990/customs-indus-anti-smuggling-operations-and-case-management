@@ -254,3 +254,7 @@ Acceptance: selecting a station highlights its card and marker, search narrows c
 Focused Chromium tests passed on mobile in light mode and desktop in dark mode, with external tiles blocked. Both selected the last of 25 corridor stations by code. Desktop opened the popup and reset the selection; mobile showed the station detail on the schematic. Owner and hosted review remain pending.
 
 The owner requested less text on each selector card. Show the full wrapping station name and selected metric; retain reporting details on selection and station-code search. The corridor opens with the illustrative Pakistan outline in view on both loaded and fallback map styles.
+
+### I01–I02 · Presentation session and station access
+
+Owner requested a temporary 10-character password minimum and a one-day session. The sign-in expiry is absolute; the backend can still enforce a shorter configured idle timeout. Existing temporary-password accounts must complete the password change before opening station files. The MIS guide distinguishes paper entry from the assigned officer’s verification and seizure decision. Local verification after applying the existing cases.0006 migration returned HTTP 200 for the posted MIS register and case-entry form, with 55 station cases in the register. The local validator rejected nine characters and accepted ten.

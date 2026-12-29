@@ -17,6 +17,12 @@ def session_policy(get_response):
             return get_response(request)
         now = timezone.now().timestamp()
         state = AccessState.objects.filter(user=request.user.pk).first()
+        # Bound sessions issued before fixed sign-in expiry was introduced.
+        if "_session_expiry" not in request.session:
+            remaining = settings.SESSION_COOKIE_AGE - (
+                now - request.session.get("last_activity", 0)
+            )
+            request.session.set_expiry(timezone.now() + timezone.timedelta(seconds=remaining))
         if (
             not state
             or request.session.get("generation") != state.generation

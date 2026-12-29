@@ -372,8 +372,15 @@ def roles(request, pk=None):
                 "Assign bay/rack storage locations and log movements",
                 "Record near-expiry inspections (never authorizes sale)",
             )
+        elif acc.intake and acc.posting.duty == "mis":
+            profile_key = "Station MIS Officer"
+            flow_steps = (
+                "Open the station case register (/cases/) and enter signed paper memos (/cases/new/)",
+                "Upload evidence and submit the entry for the named officer to verify",
+                "File shift returns (/shifts/) and package eligible seized inventory (/custody/)",
+            )
         elif acc.intake and acc.shift_reporter:
-            profile_key = "Station Lead / MIS Officer"
+            profile_key = "Station Lead"
             flow_steps = (
                 "File shift returns or confirmed zero (/shifts/)",
                 "Register detention/direct seizure (/cases/new/), upload evidence & print papers",
