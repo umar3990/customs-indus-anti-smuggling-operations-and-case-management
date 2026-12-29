@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+
+if docker compose version >/dev/null 2>&1; then
+    set -- docker compose
+elif command -v docker-compose >/dev/null 2>&1; then
+    set -- docker-compose
+else
+    echo 'Install Docker with Compose to start the project.' >&2
+    exit 1
+fi
+
+if [ ! -e .env ]; then
+    umask 077
+    secret=$(openssl rand -hex 40)
+    password=$(openssl rand -hex 24)
+    (set -C; printf 'SECRET_KEY=%s\nPOSTGRES_PASSWORD=%s\n' "$secret" "$password" > .env)
+fi
+
+if [ "$1" = docker-compose ]; then
+    # Compose v1 cannot recreate existing containers on newer Docker engines.
+    # Build first, then replace the containers while retaining the named volumes.
+    "$@" build
+    "$@" down
+    exec "$@" up --no-build -d
+fi
+
+exec "$@" up --build --force-recreate -d

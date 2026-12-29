@@ -2,7 +2,7 @@
 
 ## Development environment
 
-The [container instructions](../README.md) build the runtime without installing development tools in the image. Rebuild after editing sources. For interactive development, use Python 3.12, Node 22, PostgreSQL 16, Pango and a system font. Create a dedicated local database and login. Allow that login to create test databases only in a development environment.
+The [container instructions](../README.md) build the runtime without installing development tools in the image. Run `./start` from the repository root to rebuild and restart after editing sources. For interactive development, use Python 3.12, Node 22, PostgreSQL 16, Pango and a system font. Create a dedicated local database and login. Allow that login to create test databases only in a development environment.
 
 Export a random SECRET_KEY and DATABASE_URL in the shell. The native application reads environment variables directly. Compose reads .env automatically. Use a PostgreSQL URL of the form `postgresql://user:password@127.0.0.1:5432/database` with URL-encoded credentials.
 

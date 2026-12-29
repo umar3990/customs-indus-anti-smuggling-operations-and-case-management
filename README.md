@@ -10,18 +10,13 @@ Follow the [Render setup guide](docs/render-setup.md) to deploy from GitHub.
 
 ## Local start
 
-Install Docker with Compose. On a fresh checkout, generate local credentials once in the repository root with OpenSSL.
+With Docker running, start or restart the project from this folder:
 
 ```sh
-(umask 077; set -C; printf 'SECRET_KEY=%s\nPOSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 40)" "$(openssl rand -hex 24)" > .env)
+./start
 ```
 
-If you already have a configured `.env`, keep it. Run the following commands with the Docker daemon available.
-
-```sh
-docker compose up --build -d
-docker compose exec web python manage.py createsuperuser
-```
+The launcher rebuilds the app and recreates the containers while retaining named volumes. On first use it generates local credentials with OpenSSL if `.env` is missing. To create your first administrator account, run `docker compose exec web python manage.py createsuperuser` once.
 
 Open [localhost](http://127.0.0.1:8000/) and sign in with the account you created. Use **Account management** to create an ordinary account. Use **My profile** to edit your details or change your password, then sign out. Check [readiness](http://127.0.0.1:8000/health/) separately. Use [administration](http://127.0.0.1:8000/admin/) with the account you created. Stop services with `docker compose down`. Named volumes retain database and media files.
 
