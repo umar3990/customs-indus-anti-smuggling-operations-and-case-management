@@ -76,6 +76,9 @@ if __name__ == "__main__":
             from config.indus_lookups import apply_once as apply_lookups
 
             apply_lookups()
+            from config.multan_support import apply_once as apply_support
+
+            apply_support()
         else:
             initialize()
         if secret:

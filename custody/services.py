@@ -27,6 +27,13 @@ EXPIRY_WARNING_DAYS = 30
 
 STORAGE_GUIDANCE = {
     "FOOD": "Store in dry, ventilated shelving; inspect packaging integrity and expiry dates.",
+    "MEDICINE": "Store in cool, dry, restricted shelving; monitor batch numbers and expiry dates.",
+    "CIGARETTES": "Keep dry and sealed in locked cage storage; record brand-wise carton counts.",
+    "PETROLEUM": "Store in ventilated flammable-goods area away from ignition; check dip/seals.",
+    "BETEL_NUT": "Keep elevated in dry, pest-free zone; inspect sacks for moisture or spoilage.",
+    "LIQUOR": "Store in locked high-security bay with intact seals; log bottle-by-bottle counts.",
+    "NARCOTICS": "Store in double-locked vault with dual witness access and tamper-evident seals.",
+    "TYRES": "Stack flat on dry pallets away from direct heat and fuel sources.",
     "ELECTRONICS": "Store in climate-protected, dry shelving away from moisture and impact.",
     "TEXTILES": "Keep elevated on dry racks with moisture barrier.",
     "GENERAL": "Store by bay and rack with intact seal verification.",
