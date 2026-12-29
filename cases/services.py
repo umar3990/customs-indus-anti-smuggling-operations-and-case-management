@@ -1,3 +1,4 @@
+from decimal import Decimal
 from pathlib import Path
 
 from django.contrib.staticfiles import finders
@@ -169,6 +170,16 @@ def case_progress(case, custody_access=False):
     files_count = case.files.exclude(kind="draft").count()
     records_count = case.records.count()
     custody_count = Package.objects.filter(item__case=case).count()
+    goods_values = list(case.goods.values_list("value", flat=True))
+    vehicle_rows = list(case.vehicles.values_list("status", "value"))
+    goods_total = sum((v for v in goods_values if v is not None), Decimal("0"))
+    vehicles_total = sum(
+        (v for status, v in vehicle_rows if status != "Recorded only" and v is not None),
+        Decimal("0"),
+    )
+    valuation_gaps = sum(1 for v in goods_values if v is None) + sum(
+        1 for status, v in vehicle_rows if status != "Recorded only" and v is None
+    )
 
     actions = list(case.decisions.order_by("pk").values("action", "item_id"))
     acknowledged = any(row["action"] == "acknowledge" for row in actions)
@@ -346,6 +357,13 @@ def case_progress(case, custody_access=False):
             "files": files_count,
             "records": records_count,
             "custody": custody_count,
+        },
+        "totals": {
+            "goods": goods_total,
+            "vehicles": vehicles_total,
+            "combined": goods_total + vehicles_total,
+            "has_value": bool(goods_total or vehicles_total),
+            "gaps": valuation_gaps,
         },
     }
 

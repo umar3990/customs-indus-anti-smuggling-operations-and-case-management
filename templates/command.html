@@ -29,9 +29,9 @@
 <details {% if view != "control" %}open{% endif %}><summary>View shift statement</summary><div class="matrix" tabindex="0" role="region" aria-label="Scrollable headquarters statement">{% include "shift_statement_table.html" %}</div></details></section>
 <section class="command-metrics" aria-label="Intake totals">
   <article><span>Visible cases</span><strong>{{ total.count }}</strong><small>{{ total.counts.detention }} detentions · {{ total.counts.seizure }} direct seizures</small></article>
-  <article><span>Goods · estimated</span><strong>{{ total.goods|pkr }}</strong><small>Detained {{ total.amounts.detention|pkr }}<br>Seized {{ total.amounts.seizure|pkr }}</small></article>
-  <article><span>Vehicles · estimated</span><strong>{{ total.transport|pkr }}</strong><small>Detained ({{ total.counts.Detained }}) {{ total.amounts.Detained|pkr }}<br>Seized ({{ total.counts.Seized }}) {{ total.amounts.Seized|pkr }}</small></article>
-  <article><span>Combined estimate</span><strong>{{ total.total|pkr }}</strong><small>{{ total.missing }} valuation gaps · {{ total.late }} cases entered after shift</small></article>
+  <article><span>Goods · estimated</span><strong>{{ total.goods|pkr_dual }}</strong><small>Detained {{ total.amounts.detention|pkr_dual }}<br>Seized {{ total.amounts.seizure|pkr_dual }}</small></article>
+  <article><span>Vehicles · estimated</span><strong>{{ total.transport|pkr_dual }}</strong><small>Detained ({{ total.counts.Detained }}) {{ total.amounts.Detained|pkr_dual }}<br>Seized ({{ total.counts.Seized }}) {{ total.amounts.Seized|pkr_dual }}</small></article>
+  <article><span>Combined estimate</span><strong>{{ total.total|pkr_dual }}</strong><small>{{ total.missing }} valuation gaps · {{ total.late }} cases entered after shift</small></article>
 </section>
 <p class="meta">Only known estimates contribute. A gap means a missing line estimate or a case without inventory. Recorded-only vehicles are excluded. {% if f.category %}Goods totals cover the selected category. Vehicle values cover matching cases and can overlap across category reports.{% endif %}</p>
 <div class="command-grid">

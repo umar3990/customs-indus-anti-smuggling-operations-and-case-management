@@ -5,7 +5,7 @@ import pytest
 from django.utils import timezone
 from django.views.defaults import server_error
 
-from config.presentation import pkr, portal_date, portal_time, quantity
+from config.presentation import pkr, pkr_dual, pkr_million, portal_date, portal_time, quantity
 from organization.models import Unit
 
 
@@ -18,7 +18,11 @@ def test_display_formats():
     assert quantity(Decimal("0.0000001230"), "g") == "0.000000123 g"
     assert pkr(Decimal("1200")) == "PKR 1,200.00"
     assert pkr(Decimal("1.005")) == "PKR 1.005"
-    assert quantity(None) == pkr(None) == portal_time(None) == "—"
+    assert pkr_million(Decimal("999999")) == ""
+    assert pkr_million(Decimal("8000000")) == "Rs. 8.00 million"
+    assert pkr_dual(Decimal("1200")) == "PKR 1,200.00"
+    assert pkr_dual(Decimal("4120000")) == "PKR 4,120,000.00 (Rs. 4.12 million)"
+    assert quantity(None) == pkr(None) == pkr_dual(None) == portal_time(None) == "—"
 
 
 @pytest.mark.django_db

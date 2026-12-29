@@ -24,6 +24,7 @@ def seed(*, local=False):
             "MEDICINE": "Medicine",
             "ELECTRONICS": "Electronics",
             "TEXTILES": "Textiles",
+            "PETROLEUM": "Petroleum & POL",
             "OTHER": "Other",
         },
         "measure": {"KG": "kg", "L": "litres", "PCS": "pieces", "BOX": "boxes", "M": "metres"},

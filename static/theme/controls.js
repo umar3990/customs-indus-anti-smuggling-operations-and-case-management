@@ -1,6 +1,8 @@
 (() => {
   const colors = document.querySelector('#colors');
   const feedback = document.querySelector('#feedback');
+  const picker = document.querySelector('#theme');
+  if (!colors || !feedback || !picker) return;
   function renderColors() {
     picker.value = Theme.mode();
     colors.replaceChildren();
@@ -27,7 +29,6 @@
     };
     colors.append(reset);
   }
-  const picker = document.querySelector('#theme');
   picker.value = Theme.mode();
   picker.onchange = () => { feedback.textContent = Theme.select(picker.value); };
   window.addEventListener('themechange', renderColors);

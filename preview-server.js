@@ -32,7 +32,8 @@ const STATION_ACTIVITY = new Map([
   ['INDUS26-4-B', { pk: 17, cases: 2, goods: 691440, transport: 0, gaps: 0, zero: 17, diffs: 0 }],
   ['INDUS26-4-F', { pk: 18, cases: 5, goods: 4820000, transport: 3900000, gaps: 1, zero: 6, diffs: 2 }],
   ['INDUS26-3-C', { pk: 19, cases: 4, goods: 3150000, transport: 1750000, gaps: 1, zero: 7, diffs: 1 }],
-  ['INDUS26-1-B', { pk: 20, cases: 6, goods: 5400000, transport: 4200000, gaps: 2, zero: 4, diffs: 2 }],
+  ['INDUS26-1-A', { pk: 20, cases: 1, goods: 4120000, transport: 8000000, gaps: 0, zero: 12, diffs: 0, note: 'Oil Tanker TTA-007 · 13,500 L Iranian Petrol (pending dip)' }],
+  ['INDUS26-1-B', { pk: 21, cases: 6, goods: 5400000, transport: 4200000, gaps: 2, zero: 4, diffs: 2 }],
 ]);
 
 const REPORTING_UNITS = [
@@ -50,7 +51,9 @@ function escapeHtml(text) {
 }
 
 function pkr(amount) {
-  return `PKR ${Number(amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const num = Number(amount || 0);
+  const base = `PKR ${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return num >= 1000000 ? `${base} (Rs. ${(num / 1000000).toFixed(2)} million)` : base;
 }
 
 function loadCorridorStations() {
@@ -87,7 +90,8 @@ function renderControlRoomPreview(reportingLayer) {
           ? ` data-cases="${st.cases}" data-goods="${st.goods}" data-vehicles="${st.transport}" data-gaps="${st.gaps}" data-differences="${st.diffs}"`
           : '';
         const body = st
-          ? `<p>${st.cases} visible cases · Goods ${pkr(st.goods)} · Vehicles ${pkr(st.transport)}</p>
+          ? `<p>${st.cases} visible case${st.cases === 1 ? '' : 's'} · Goods ${pkr(st.goods)} · Vehicles ${pkr(st.transport)}</p>
+             ${st.note ? `<p>${escapeHtml(st.note)}</p>` : ''}
              <p>${st.gaps} missing returns · ${st.zero} confirmed zero returns · ${st.diffs} discrepancies</p>
              <a href="#station-map-title">View station cases</a>`
           : '<p>No linked report in this selection.</p>';
@@ -111,7 +115,7 @@ function renderControlRoomPreview(reportingLayer) {
   <link rel="stylesheet" href="/static/build/maplibre-gl.css">
   <link rel="stylesheet" href="/static/build/theme/station-map.css">
   <script src="/static/build/theme/theme.js"></script>
-  <script defer src="/static/build/theme/controls.js"></script>
+  <script defer src="/static/build/theme/portal.js"></script>
 </head>
 <body class="app-shell limited">
   <a class="skip-link" href="#content">Skip to main content</a>

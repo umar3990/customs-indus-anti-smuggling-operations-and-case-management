@@ -533,3 +533,150 @@ def test_entering_officer_acknowledges_locked_case(group, route):
         == 302
     )
     assert case.workflow_status == "Converted to seizure"
+
+
+def test_pkr_and_millions_form_conversion(group):
+    from decimal import Decimal
+
+    from cases.services import case_progress
+
+    mis = group["004"]
+    case = create(mis)
+    assert add(mis, case, "people/", role="Driver", name="Mehmood Baloch").status_code == 302
+    driver = case.parties.get(role="Driver")
+    tanker_resp = add(
+        mis,
+        case,
+        "vehicles/",
+        registration="TTA-007",
+        make="HTV, Oil Tanker · Hino (Model 2008)",
+        chassis="AK1JRKA-89892",
+        owner="Claimant",
+        driver=driver.pk,
+        condition="Intact",
+        location="Moachko Check Post",
+        status="Detained",
+        basis="Detention Report · Misused auction documents",
+        value_scale="million",
+        value="8.00",
+    )
+    assert tanker_resp.status_code == 302
+    tanker = case.vehicles.get(registration="TTA-007")
+    assert tanker.value == Decimal("8000000.00")
+
+    petrol_resp = add(
+        mis,
+        case,
+        "goods/",
+        **item(
+            description="Iranian Petrol",
+            quantity="13500",
+            unit=Lookup.objects.get(code="L").pk,
+            packages=1,
+            vehicle=tanker.pk,
+            value_scale="million",
+            value="4.12",
+        ),
+    )
+    assert petrol_resp.status_code == 302
+    petrol = case.goods.get(description="Iranian Petrol")
+    assert petrol.value == Decimal("4120000.00")
+
+    bad = add(mis, case, "goods/", **item(value_scale="pkr", value="120.555"))
+    assert bad.status_code == 200 and b"no more than 2 decimal places" in bad.content
+
+    frac = add(
+        mis,
+        case,
+        "goods/",
+        **item(
+            description="Dip-adjusted sample",
+            quantity="13500",
+            unit=Lookup.objects.get(code="L").pk,
+            value_scale="million",
+            value="4.1175",
+        ),
+    )
+    assert frac.status_code == 302
+    assert case.goods.get(description="Dip-adjusted sample").value == Decimal("4117500.00")
+
+    summary = case_progress(case)["totals"]
+    assert summary["goods"] == Decimal("8237500.00")
+    assert summary["vehicles"] == Decimal("8000000.00")
+    assert summary["combined"] == Decimal("16237500.00")
+    overview = mis.get(url(case)).content
+    assert b"Rs. 16.24 million" in overview
+
+
+def test_structured_detention_form_fields(group):
+    from decimal import Decimal
+
+    mis = group["004"]
+    reported = (timezone.now() - timedelta(minutes=20)).astimezone(ZONE).strftime("%Y-%m-%dT%H:%M")
+    future = (timezone.now() + timedelta(hours=2)).astimezone(ZONE).strftime("%Y-%m-%dT%H:%M")
+    bad_intake = mis.post("/cases/new/", fields(reported_at=future, serial="MCK-BAD"))
+    assert bad_intake.status_code == 200 and b"not a future event" in bad_intake.content
+
+    case = create(
+        mis,
+        serial="MCK-001",
+        subject="Detention of Oil Tanker TTA-007",
+        reported_at=reported,
+        findings="Engine number mismatch on auction papers.",
+        statement="Admitted using the same plate on two vehicles.",
+    )
+    assert case.subject == "Detention of Oil Tanker TTA-007"
+    assert case.findings == "Engine number mismatch on auction papers."
+    assert case.statement == "Admitted using the same plate on two vehicles."
+
+    bad_cnic = add(mis, case, "people/", role="Driver", name="Mehmood Baloch", cnic="12345")
+    assert bad_cnic.status_code == 200 and b"13-digit CNIC" in bad_cnic.content
+
+    driver_resp = add(
+        mis,
+        case,
+        "people/",
+        role="Driver",
+        name="Mehmood Baloch",
+        father_name="Muhammad Ali",
+        cnic="4230199301947",
+    )
+    assert driver_resp.status_code == 302
+    driver = case.parties.get(role="Driver")
+    assert driver.father_name == "Muhammad Ali"
+    assert driver.cnic == "42301-9930194-7"
+
+    for role, name in (
+        ("Conductor", "Ali Asghar"),
+        ("Seizing officer", "SI Mushtaq"),
+        ("Assisting staff", "MIS Saqibullah"),
+        ("Sepoy", "Karim Dinno"),
+    ):
+        assert add(mis, case, "people/", role=role, name=name).status_code == 302
+
+    auto_resp = add(
+        mis,
+        case,
+        "goods/",
+        **item(
+            description="Iranian Petrol",
+            quantity="13500",
+            unit=Lookup.objects.get(code="L").pk,
+            unit_rate="305",
+            provisional_measurement="on",
+        ),
+    )
+    assert auto_resp.status_code == 302
+    petrol = case.goods.get(description="Iranian Petrol")
+    assert petrol.unit_rate == Decimal("305.00")
+    assert petrol.value == Decimal("4117500.00")
+    assert petrol.provisional_measurement is True
+
+    overview = mis.get(url(case)).content
+    assert b"Detention of Oil Tanker TTA-007" in overview
+    assert b"Engine number mismatch" in overview
+    assert b"Admitted using the same plate" in overview
+    people_page = mis.get(url(case, "people/")).content
+    assert b"S/o Muhammad Ali" in people_page and b"42301-9930194-7" in people_page
+    goods_page = mis.get(url(case, "goods/")).content
+    assert b"Subject to final measurement" in goods_page and b"PKR 305.00 / litres" in goods_page

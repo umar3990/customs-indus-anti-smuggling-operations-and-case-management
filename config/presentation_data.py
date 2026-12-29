@@ -2,6 +2,7 @@
 
 from calendar import monthrange
 from datetime import datetime, timedelta
+from decimal import Decimal
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -194,9 +195,14 @@ def station_history(actor, anchor, index, ref):
             ("ELECTRONICS", "Electronics", "Electrical control modules"),
             ("FOOD", "Food", "Packaged tea cartons"),
             ("GENERAL", "General merchandise", "Industrial bearing assemblies"),
+            ("PETROLEUM", "Petroleum & POL", "Iranian Petrol (bulk POL)"),
         )
     ]
+    petrol_cat = catalogue[-1][0]
     unit, _ = Lookup.objects.get_or_create(kind="measure", code="PCS", defaults={"label": "pieces"})
+    unit_litres, _ = Lookup.objects.get_or_create(
+        kind="measure", code="L", defaults={"label": "litres"}
+    )
     first = six_months_before(anchor)
     shifts = []
     reports = []
@@ -344,6 +350,144 @@ def station_history(actor, anchor, index, ref):
     Item.objects.bulk_create(items)
     Vehicle.objects.bulk_create(vehicles)
     Event.objects.bulk_create(events)
+    if code == "INDUS26-1-A":
+        moachko_detention_case(
+            station=station,
+            region=region,
+            operator=mis[0].account,
+            officer=inspectors[0],
+            petrol_cat=petrol_cat,
+            unit_litres=unit_litres,
+            now=now,
+        )
+
+
+def moachko_detention_case(*, station, region, operator, officer, petrol_cat, unit_litres, now):
+    occurred = min(datetime(2026, 12, 28, 9, 35, tzinfo=ZONE), now - timedelta(hours=1))
+    submitted = min(datetime(2026, 12, 28, 18, 0, tzinfo=ZONE), now)
+    if submitted <= occurred:
+        submitted = occurred + timedelta(minutes=30)
+    interception = (
+        "On 28 December 2026 at 9:35 AM, the Customs staff were on routine patrolling duty. "
+        "A Hino oil tanker was observed going through a katcha route, apparently to avoid the "
+        "check post. On suspicion, the staff acted promptly, intercepted the tanker and took it "
+        "into custody. It was brought, along with the persons on board, to Moachko Check Post."
+    )
+    findings = (
+        "The persons concerned produced Lakpass auction documents, which were being misused, as "
+        "the same number plate was to be used on a different vehicle. The engine number on the "
+        "vehicle did not match the handwritten number on the documents. Further inquiry "
+        "established that Iranian petrol was being smuggled by misusing these auction documents."
+    )
+    statement = (
+        "He admitted operating two different vehicles on the same number plate, TTA-007, with "
+        "different body frames and other particulars. On an earlier trip, he passed through "
+        "katcha route with goods, and unloaded that vehicle on the 26th. This time, he fixed "
+        "the same number plate on his other vehicle with the intention of smuggling. He bypassed "
+        "the check post through a katcha route, which he stated they often did. He stated that "
+        "the staff had caused him no physical harm."
+    )
+    case = Case.objects.create(
+        station=station,
+        region=region,
+        station_label=str(station),
+        kind="detention",
+        route="paper",
+        serial="MCK/DT/0007",
+        subject="Detention of Oil Tanker TTA-007 Carrying Iranian Petrol",
+        occurred=occurred,
+        reported_at=submitted,
+        operator=operator,
+        officer=officer,
+        officer_label=f"{officer.code} · {officer.name} · {officer.designation}",
+        preparer="SI Mushtaq · Moachko Customs Check Post",
+        place="DES Mochko · Moachko Customs Check Post",
+        authority="Detention Report · Moachko Customs Check Post (28 Dec 2026 · 06:00 PM)",
+        grounds=interception,
+        findings=findings,
+        statement=statement,
+        submitted=submitted,
+    )
+    case.entered = submitted - timedelta(minutes=15)
+    case.save(update_fields=["entered"])
+
+    driver = Party.objects.create(
+        case=case,
+        role="Driver",
+        name="Mehmood Baloch",
+        father_name="Muhammad Ali",
+        cnic="42301-9930194-7",
+        details="Admitted operating two different vehicles on plate TTA-007",
+    )
+    Party.objects.create(
+        case=case,
+        role="Conductor",
+        name="Ali Asghar",
+        father_name="Junaid",
+        cnic="42301-2149090-7",
+        details="Apprehended with oil tanker TTA-007",
+    )
+    for role, officer_name, detail in (
+        ("Seizing officer", "SI Mushtaq", "Sub-Inspector · Moachko Check Post"),
+        ("Seizing officer", "SI Abdul Haq", "Sub-Inspector · Moachko Check Post"),
+        ("Seizing officer", "SI Mashail Khan", "Sub-Inspector · Moachko Check Post"),
+        ("Assisting staff", "MIS Muhammad Fayaz", "MIS Officer · Assisting seizing party"),
+        ("Assisting staff", "MIS Saqibullah", "MIS Officer · Assisting seizing party"),
+    ):
+        Party.objects.create(case=case, role=role, name=officer_name, details=detail)
+    for sepoy_name in (
+        "Muhammad Waqas",
+        "Abdul Jabbar",
+        "Sami Ullah",
+        "Asif Ali",
+        "Karim Dinno",
+    ):
+        Party.objects.create(
+            case=case,
+            role="Sepoy",
+            name=sepoy_name,
+            details="Seizing patrol party · Moachko Customs Check Post",
+        )
+    tanker = Vehicle.objects.create(
+        case=case,
+        registration="TTA-007",
+        make="HTV, Oil Tanker · Hino (Model 2008)",
+        chassis="AK1JRKA-89892",
+        engine="Mismatch against handwritten Lakpass auction document",
+        owner="Lakpass auction document claimant (under inquiry)",
+        driver=driver,
+        carrier="Driver Mehmood Baloch · Conductor Ali Asghar",
+        condition="Intercepted on katcha route; different body frame from prior trip",
+        location="Moachko Customs Check Post",
+        status="Detained",
+        basis="Detention Report 28 Dec 2026 · Misused Lakpass auction documents & plate TTA-007",
+        value=Decimal("8000000.00"),
+    )
+    Item.objects.create(
+        case=case,
+        vehicle=tanker,
+        category=petrol_cat,
+        category_label=petrol_cat.label,
+        unit=unit_litres,
+        unit_label=unit_litres.label,
+        description="Iranian Petrol (approx. quantity pending dip measurement)",
+        marks="Oil Tanker TTA-007",
+        quantity=Decimal("13500"),
+        packages=1,
+        packing="Oil tanker bulk compartments",
+        quality="Iranian origin (suspected smuggled POL)",
+        condition="Bulk liquid in tanker; exact quantity and value after dip measurement",
+        unit_rate=Decimal("305.00"),
+        value=Decimal("4120000.00"),
+        provisional_measurement=True,
+        attributes="Note: The exact quantity and value will be determined after dip measurement.",
+    )
+    Event.objects.create(
+        case=case,
+        actor=operator,
+        at=submitted,
+        action="Submitted for officer verification",
+    )
 
 
 def review_file(actor, anchor, index, ref):

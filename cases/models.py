@@ -33,7 +33,11 @@ class Case(models.Model):
     preparer = models.CharField("Memo prepared by", max_length=160)
     place = models.CharField("Place of interception", max_length=220)
     authority = models.CharField("Authority and provision reference", max_length=240)
-    grounds = models.TextField(max_length=2000)
+    subject = models.CharField("Subject", max_length=240, blank=True)
+    reported_at = models.DateTimeField("Report date and time (PKT)", null=True, blank=True)
+    grounds = models.TextField("Interception and grounds", max_length=2000)
+    findings = models.TextField("Inquiry and findings", max_length=2000, blank=True)
+    statement = models.TextField("Driver or possessor statement", max_length=2000, blank=True)
     personal_search = models.BooleanField("Section 158 personal search involved", default=False)
     restricted = models.BooleanField("Restrict access to cleared accounts", default=False)
     submitted = models.DateTimeField(null=True)
@@ -85,14 +89,20 @@ class Party(models.Model):
                 "Witness",
                 "Supporting officer",
                 "Driver",
+                "Conductor",
                 "Transport staff",
                 "Carrier",
                 "Agent",
+                "Seizing officer",
+                "Assisting staff",
+                "Sepoy",
             )
         ],
     )
     officer = models.ForeignKey("organization.Officer", on_delete=KEEP, null=True, blank=True)
     name = models.CharField("Name or description", max_length=240, blank=True)
+    father_name = models.CharField("Father's name", max_length=160, blank=True)
+    cnic = models.CharField("CNIC", max_length=15, blank=True)
     details = models.CharField("Contact, address or interest", max_length=300, blank=True)
     snapshot = models.CharField(max_length=500, blank=True)
 
@@ -159,6 +169,14 @@ class Item(models.Model):
     packing = models.CharField("Packaging, dimensions and seals", max_length=240, blank=True)
     quality = models.CharField(max_length=160)
     condition = models.CharField(max_length=180)
+    unit_rate = models.DecimalField(
+        "Estimated rate per unit (PKR)",
+        max_digits=18,
+        decimal_places=2,
+        blank=True,
+        null=True,
+        validators=[MinValueValidator(0)],
+    )
     value = models.DecimalField(
         "Estimated value (PKR)",
         max_digits=18,
@@ -166,6 +184,9 @@ class Item(models.Model):
         blank=True,
         null=True,
         validators=[MinValueValidator(0)],
+    )
+    provisional_measurement = models.BooleanField(
+        "Subject to dip, weighment or final measurement", default=False
     )
     expiry = models.DateField("Expiry date", null=True, blank=True)
     attributes = models.CharField("Category-specific details", max_length=400, blank=True)

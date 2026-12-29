@@ -12,11 +12,15 @@
   <section class="panel"><h2>Operation details</h2>
     <dl class="case-data">
       <dt>Paper serial</dt><dd>{{ case.serial|default:"Not recorded" }}</dd>
+      {% if case.subject %}<dt>Subject</dt><dd>{{ case.subject }}</dd>{% endif %}
       <dt>Operator and entry</dt><dd>{{ case.operator|person_name }} · {{ case.entered|portal_time }}</dd>
+      {% if case.reported_at %}<dt>Report date and time</dt><dd>{{ case.reported_at|portal_time }}</dd>{% endif %}
       <dt>Operational officer</dt><dd>{{ case.officer_label }}</dd>
       <dt>Memo prepared by</dt><dd>{{ case.preparer }}</dd>
       <dt>Authority reference</dt><dd>{{ case.authority }}</dd>
-      <dt>Recorded grounds</dt><dd>{{ case.grounds }}</dd>
+      <dt>Interception and grounds</dt><dd>{{ case.grounds|linebreaksbr }}</dd>
+      {% if case.findings %}<dt>Inquiry and findings</dt><dd>{{ case.findings|linebreaksbr }}</dd>{% endif %}
+      {% if case.statement %}<dt>Driver or possessor statement</dt><dd>{{ case.statement|linebreaksbr }}</dd>{% endif %}
       <dt>Personal search recorded</dt><dd>{{ case.personal_search|yesno:"Yes,No" }}</dd>
       {% if case.submitted %}<dt>Submitted</dt><dd>{{ case.submitted|portal_time }}</dd>{% endif %}
     </dl>
@@ -83,10 +87,12 @@
   {% for row in page %}
   <article class="shift-entry">
     {% if tab == "people" %}
-      <h3>{{ row }}</h3><p>{{ row.snapshot }} {{ row.details }}</p>
+      <h3>{{ row }}</h3>
+      {% if row.father_name or row.cnic %}<p>{% if row.father_name %}S/o {{ row.father_name }}{% endif %}{% if row.father_name and row.cnic %} · {% endif %}{% if row.cnic %}CNIC {{ row.cnic }}{% endif %}</p>{% endif %}
+      <p>{{ row.snapshot }} {{ row.details }}</p>
     {% elif tab == "vehicles" %}
       <h3>V{{ row.pk }} · {{ row.registration }} · {{ row.make }}</h3>
-      <p>{{ row.status }} · Vehicle estimate {{ row.value|pkr }} · {{ row.basis }} · {{ row.condition }} · {{ row.location }}</p>
+      <p>{{ row.status }} · Vehicle estimate {{ row.value|pkr_dual }} · {{ row.basis }} · {{ row.condition }} · {{ row.location }}</p>
       <p>Owner · {{ row.owner }} · {{ row.driver|default:"Driver unrecorded" }} · {{ row.carrier }}</p>
       <p>Engine {{ row.engine|default:"—" }} · Chassis {{ row.chassis|default:"—" }}</p>
     {% elif tab == "goods" %}

@@ -1,4 +1,8 @@
+import re
+from decimal import Decimal
+
 from django import forms
+from django.core.validators import DecimalValidator
 from django.utils import timezone
 
 from organization.models import Lookup, Officer
@@ -32,16 +36,26 @@ class Intake(forms.ModelForm):
             "kind",
             "route",
             "serial",
+            "subject",
             "occurred",
+            "reported_at",
             "officer",
             "preparer",
             "place",
             "authority",
             "grounds",
+            "findings",
+            "statement",
             "personal_search",
             "restricted",
         )
-        widgets = {"occurred": Moment(), "grounds": forms.Textarea(attrs={"rows": 4})}
+        widgets = {
+            "occurred": Moment(),
+            "reported_at": Moment(),
+            "grounds": forms.Textarea(attrs={"rows": 4}),
+            "findings": forms.Textarea(attrs={"rows": 4}),
+            "statement": forms.Textarea(attrs={"rows": 4}),
+        }
 
     def __init__(self, *args, access, **kwargs):
         super().__init__(*args, **kwargs)
@@ -67,6 +81,9 @@ class Intake(forms.ModelForm):
 
     def clean_occurred(self):
         return past(self.cleaned_data["occurred"])
+
+    def clean_reported_at(self):
+        return past(self.cleaned_data.get("reported_at"))
 
     def clean(self):
         data = super().clean()
@@ -98,13 +115,24 @@ class Intake(forms.ModelForm):
 class Participant(forms.ModelForm):
     class Meta:
         model = Party
-        fields = ("role", "officer", "name", "details")
+        fields = ("role", "officer", "name", "father_name", "cnic", "details")
+        widgets = {"cnic": forms.TextInput(attrs={"placeholder": "42301-0000000-0"})}
 
     def __init__(self, *args, case, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["officer"].queryset = Officer.objects.filter(
             postings__unit=case.station
         ).distinct()
+        self.fields["cnic"].help_text = "Format: 13 digits (XXXXX-XXXXXXX-X)."
+
+    def clean_cnic(self):
+        raw = self.cleaned_data.get("cnic", "").strip()
+        if not raw:
+            return ""
+        digits = re.sub(r"[-\s]", "", raw)
+        if re.fullmatch(r"\d{13}", digits):
+            return f"{digits[:5]}-{digits[5:12]}-{digits[12]}"
+        raise forms.ValidationError("Enter a valid 13-digit CNIC (XXXXX-XXXXXXX-X).")
 
     def clean(self):
         data = super().clean()
@@ -122,6 +150,53 @@ class Participant(forms.ModelForm):
         else:
             self.instance.snapshot = ""
         return data
+
+
+VALUE_SCALES = [("pkr", "PKR (Rs.)"), ("million", "Rs. million")]
+MAX_PKR_VALUE = Decimal("9999999999999999.99")
+
+
+def _configure_value_scale(form):
+    form.fields["value_scale"] = forms.ChoiceField(
+        label="Value entry unit",
+        choices=VALUE_SCALES,
+        required=False,
+        initial="pkr",
+        help_text="Enter exact rupees (PKR) or millions (Rs. million). Stored in PKR.",
+    )
+    form.fields["value_scale"].widget.attrs["data-pkr-scale"] = "1"
+    field = form.fields["value"]
+    field.decimal_places = 6
+    field.validators = [
+        DecimalValidator(field.max_digits, 6) if isinstance(v, DecimalValidator) else v
+        for v in field.validators
+    ]
+    field.widget.attrs["step"] = "any"
+    field.widget.attrs["data-pkr-value"] = "1"
+    ordered = []
+    for key in form.fields:
+        if key == "value_scale":
+            continue
+        if key == "value":
+            ordered.append("value_scale")
+        ordered.append(key)
+    form.order_fields(ordered)
+
+
+def _normalize_scaled_value(form, data):
+    value = data.get("value")
+    if value is None:
+        return
+    scale = data.get("value_scale") or "pkr"
+    if scale == "million":
+        converted = (value * Decimal("1000000")).quantize(Decimal("0.01"))
+        if converted > MAX_PKR_VALUE:
+            form.add_error("value", "Estimated value exceeds the maximum allowed PKR amount.")
+            return
+        data["value"] = converted
+        return
+    if value.as_tuple().exponent < -2:
+        form.add_error("value", "Ensure that there are no more than 2 decimal places in PKR.")
 
 
 class Transport(forms.ModelForm):
@@ -145,9 +220,11 @@ class Transport(forms.ModelForm):
     def __init__(self, *args, case, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["driver"].queryset = case.parties.filter(role="Driver")
+        _configure_value_scale(self)
 
     def clean(self):
         data = super().clean()
+        _normalize_scaled_value(self, data)
         if data.get("status") != "Recorded only" and not data.get("basis"):
             self.add_error("basis", "Record the separate vehicle decision reference.")
         registration = data.get("registration", "").upper()
@@ -175,7 +252,9 @@ class Goods(forms.ModelForm):
             "packing",
             "quality",
             "condition",
+            "unit_rate",
             "value",
+            "provisional_measurement",
             "expiry",
             "attributes",
             "vehicle",
@@ -187,12 +266,27 @@ class Goods(forms.ModelForm):
         self.fields["category"].queryset = Lookup.objects.filter(kind="goods", active=True)
         self.fields["unit"].queryset = Lookup.objects.filter(kind="measure", active=True)
         self.fields["vehicle"].queryset = case.vehicles.all()
+        self.fields["unit_rate"].help_text = (
+            "Optional PKR rate per unit. Leave value blank to auto-calculate from quantity × rate."
+        )
         self.fields[
             "attributes"
         ].help_text = "Record characteristics specific to the selected category."
+        _configure_value_scale(self)
 
     def clean(self):
         data = super().clean()
+        _normalize_scaled_value(self, data)
+        if (
+            data.get("value") is None
+            and data.get("quantity") is not None
+            and data.get("unit_rate") is not None
+        ):
+            calculated = (data["quantity"] * data["unit_rate"]).quantize(Decimal("0.01"))
+            if calculated > MAX_PKR_VALUE:
+                self.add_error("value", "Calculated value exceeds the maximum allowed PKR amount.")
+            else:
+                data["value"] = calculated
         if category := data.get("category"):
             self.instance.category_label = category.label
             if (

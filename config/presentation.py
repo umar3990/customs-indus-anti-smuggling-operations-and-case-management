@@ -42,6 +42,24 @@ def pkr(value: Decimal | int | None) -> str:
 
 
 @register.filter
+def pkr_million(value: Decimal | int | None) -> str:
+    if value is None:
+        return ""
+    amount = Decimal(value)
+    if abs(amount) < Decimal("1000000"):
+        return ""
+    millions = amount / Decimal("1000000")
+    return f"Rs. {millions:,.2f} million"
+
+
+@register.filter
+def pkr_dual(value: Decimal | int | None) -> str:
+    base = pkr(value)
+    million = pkr_million(value)
+    return f"{base} ({million})" if million else base
+
+
+@register.filter
 def person_name(user):
     if not user:
         return ""
