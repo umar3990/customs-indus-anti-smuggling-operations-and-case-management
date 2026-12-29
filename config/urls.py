@@ -36,6 +36,7 @@ urlpatterns = [
     path("admin/password_change/", views.password, name="admin-password"),
     path("roles/", views.roles, name="roles"),
     path("roles/<int:pk>/", views.roles, name="role"),
+    path("roles/<int:pk>/delete/", views.delete_role, name="role-delete"),
     path("accounts/<int:pk>/access/", views.assignment, name="assignment"),
     path("activity/", views.activity, name="activity"),
     path("accounts/", views.directory, name="directory"),

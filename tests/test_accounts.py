@@ -207,3 +207,25 @@ def test_activity_does_not_extend_one_day_session(client, officer, monkeypatch):
     monkeypatch.setattr(timezone, "now", lambda: deadline + timezone.timedelta(seconds=1))
     assert client.get("/").status_code == 302
     assert SESSION_KEY not in client.session
+
+
+def test_delete_role_guards_and_audit(admin, client, officer):
+    from accounts.models import Event, Role
+
+    role = Role.objects.create(name="Temporary Reviewer", audit_read=True)
+    url = f"/roles/{role.pk}/delete/"
+    assert admin.get(url).status_code == 405
+    client.force_login(officer)
+    assert client.post(url).status_code == 403
+
+    state, _ = AccessState.objects.get_or_create(user=officer)
+    state.roles.add(role)
+    assert "Clear this role" in admin.get(f"/roles/{role.pk}/").content.decode()
+    assert admin.post(url).status_code == 302
+    assert Role.objects.filter(pk=role.pk).exists()
+
+    state.roles.remove(role)
+    assert "Delete role" in admin.get(f"/roles/{role.pk}/").content.decode()
+    assert admin.post(url, follow=True).status_code == 200
+    assert not Role.objects.filter(pk=role.pk).exists()
+    assert Event.objects.filter(action="Role deleted", target=f"Role {role.pk}").exists()

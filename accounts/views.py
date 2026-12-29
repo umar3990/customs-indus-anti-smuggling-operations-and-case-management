@@ -473,8 +473,30 @@ def roles(request, pk=None):
             "controls": controls,
             "form": form,
             "editing": role,
+            "editing_assigned": role.accessstate_set.count() if role else 0,
         },
     )
+
+
+@administrator
+@require_POST
+@transaction.atomic
+def delete_role(request, pk):
+    role = get_object_or_404(Role.objects.select_for_update(), pk=pk)
+    assigned = role.accessstate_set.count()
+    if assigned:
+        suffix = "" if assigned == 1 else "s"
+        messages.error(
+            request,
+            f'Cannot delete "{role.name}" while assigned to {assigned} account{suffix}.',
+        )
+        return redirect("role", pk=pk)
+    before = model_to_dict(role, fields=RoleForm.Meta.fields)
+    name = role.name
+    role.delete()
+    record(request.user, "Role deleted", f"Role {pk}", changes={"before": before})
+    messages.success(request, f'Role "{name}" deleted.')
+    return redirect("roles")
 
 
 @administrator
