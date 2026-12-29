@@ -421,18 +421,18 @@ def moachko_detention_case(*, station, region, operator, officer, petrol_cat, un
     )
     Party.objects.create(
         case=case,
-        role="Conductor",
+        role="Carrier",
         name="Ali Asghar",
         father_name="Junaid",
         cnic="42301-2149090-7",
-        details="Apprehended with oil tanker TTA-007",
+        details="Conductor · Apprehended with oil tanker TTA-007",
     )
     for role, officer_name, detail in (
         ("Seizing officer", "SI Mushtaq", "Sub-Inspector · Moachko Check Post"),
         ("Seizing officer", "SI Abdul Haq", "Sub-Inspector · Moachko Check Post"),
         ("Seizing officer", "SI Mashail Khan", "Sub-Inspector · Moachko Check Post"),
-        ("Assisting staff", "MIS Muhammad Fayaz", "MIS Officer · Assisting seizing party"),
-        ("Assisting staff", "MIS Saqibullah", "MIS Officer · Assisting seizing party"),
+        ("Seizing officer", "MIS Muhammad Fayaz", "MIS Officer · Assisting seizing party"),
+        ("Seizing officer", "MIS Saqibullah", "MIS Officer · Assisting seizing party"),
     ):
         Party.objects.create(case=case, role=role, name=officer_name, details=detail)
     for sepoy_name in (

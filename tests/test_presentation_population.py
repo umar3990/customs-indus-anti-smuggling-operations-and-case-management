@@ -92,8 +92,8 @@ def test_moachko_detention_case_seeded(settings):
         role="Driver", name="Mehmood Baloch", father_name="Muhammad Ali", cnic="42301-9930194-7"
     ).exists()
     assert case.parties.filter(
-        role="Conductor", name="Ali Asghar", father_name="Junaid", cnic="42301-2149090-7"
+        role="Carrier", name="Ali Asghar", father_name="Junaid", cnic="42301-2149090-7"
     ).exists()
     assert case.parties.filter(role="Seizing officer", name="SI Mushtaq").exists()
-    assert case.parties.filter(role="Assisting staff", name="MIS Muhammad Fayaz").exists()
+    assert case.parties.filter(role="Seizing officer", name="MIS Muhammad Fayaz").exists()
     assert case.parties.filter(role="Sepoy", name="Karim Dinno").exists()

@@ -651,9 +651,9 @@ def test_structured_detention_form_fields(group):
     assert driver.cnic == "42301-9930194-7"
 
     for role, name in (
-        ("Conductor", "Ali Asghar"),
+        ("Carrier", "Ali Asghar"),
         ("Seizing officer", "SI Mushtaq"),
-        ("Assisting staff", "MIS Saqibullah"),
+        ("Seizing officer", "MIS Saqibullah"),
         ("Sepoy", "Karim Dinno"),
     ):
         assert add(mis, case, "people/", role=role, name=name).status_code == 302

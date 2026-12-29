@@ -73,6 +73,9 @@ if __name__ == "__main__":
             from config.multan_bootstrap import apply_once as apply_multan
 
             apply_multan()
+            from config.indus_lookups import apply_once as apply_lookups
+
+            apply_lookups()
         else:
             initialize()
         if secret:

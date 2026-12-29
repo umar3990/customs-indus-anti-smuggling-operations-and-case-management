@@ -440,3 +440,22 @@ a.case-step-title {color:var(--info);text-decoration:underline;text-underline-of
   .custody-workspace td[data-label] > .cell-value {min-width:0}
   .custody-workspace td form {min-width:0}
 }
+
+/* Searchable select combobox and station checkbox filter */
+.ss-wrap {position:relative;width:100%;min-width:0;max-width:100%}
+.ss-native {position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;margin:0;padding:0;border:0}
+.workspace .ss-input {box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:var(--target);padding:9px 38px 9px 11px;border:1px solid var(--control);border-radius:7px;background:var(--surface);color:var(--ink);font:inherit;text-overflow:ellipsis}
+.workspace .ss-input:focus-visible {outline:2px solid var(--focus,var(--action));outline-offset:1px;border-color:var(--action)}
+.workspace .ss-input[aria-invalid=true] {border-color:var(--danger);box-shadow:0 0 0 1px var(--danger)}
+.ss-clear {position:absolute;inset:0 2px 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;min-height:0;padding:0;border:0;background:transparent;color:var(--muted);font-size:1.25rem;line-height:1;cursor:pointer;box-shadow:none}
+.ss-clear:hover {color:var(--ink);background:transparent}
+.ss-list {position:absolute;z-index:40;inset-inline:0;top:calc(100% + 4px);max-height:16rem;overflow-y:auto;margin:0;padding:4px;list-style:none;border:1px solid var(--control);border-radius:8px;background:var(--surface);color:var(--ink);box-shadow:0 10px 24px rgb(0 0 0 / .16)}
+.ss-option {padding:9px 10px;border-radius:6px;cursor:pointer;font-size:.94rem;overflow-wrap:anywhere}
+.ss-option.is-active,.ss-option:hover {background:var(--info-bg);color:var(--info)}
+.ss-option[aria-selected=true] {font-weight:700;box-shadow:inset 3px 0 var(--gold)}
+.ss-empty {padding:10px 12px;color:var(--muted);font-size:.9rem}
+.ss-check-bar {margin:6px 0 10px;display:grid;gap:6px}
+.workspace .ss-check-filter {box-sizing:border-box;width:100%;min-height:var(--target);padding:9px 11px;border:1px solid var(--control);border-radius:7px;background:var(--surface);color:var(--ink)}
+.ss-check-status {margin:0}
+@media print {.ss-clear,.ss-list,.ss-check-bar {display:none!important}}
+
