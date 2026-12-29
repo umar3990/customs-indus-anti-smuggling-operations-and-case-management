@@ -699,3 +699,25 @@ def test_deactivate_sandbox_stations_command(group):
     call_command("deactivate_sandbox_stations", "--apply")
     assert not active.exists()
     assert Unit.objects.filter(code__in=codes).count() == 3
+
+
+def test_custom_stations_default_to_reporting_layer(group, django_user_model):
+    client, _ = collector(django_user_model)
+    source = group["003"]
+    case = create(source, route="field")
+    Case.objects.filter(pk=case.pk).update(submitted=timezone.now())
+    case.station.code = "DES-MCK"
+    case.station.name = "Moachko Check Post"
+    case.station.save(update_fields=["code", "name"])
+
+    default = client.get("/cases/command/")
+    assert default.status_code == 200
+    assert default.context["reporting_layer"] is True
+    assert default.context["total"].count == 1
+    assert "Moachko Check Post" in [row["name"] for row in default.context["statement"]]
+
+    corridor = client.get("/cases/command/", {"map_layer": "corridor"})
+    assert corridor.status_code == 200
+    assert corridor.context["reporting_layer"] is False
+    assert len(corridor.context["corridor"]) == 25
+    assert corridor.context["total"].count == 0

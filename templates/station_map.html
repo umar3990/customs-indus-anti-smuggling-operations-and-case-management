@@ -14,9 +14,16 @@
   </div>
   {% if extra_station_count or reporting_layer %}
   <nav class="reference-tabs" aria-label="Station map layers">
-    <a href="{% querystring map_layer=None %}#station-map-title" {% if not reporting_layer %}aria-current="page"{% endif %}>Indus stations · {{ corridor|length }}</a>
+    <a href="{% querystring map_layer='corridor' %}#station-map-title" {% if not reporting_layer %}aria-current="page"{% endif %}>Indus stations · {{ corridor|length }}</a>
     <a href="{% querystring map_layer='reporting' %}#station-map-title" {% if reporting_layer %}aria-current="page"{% endif %}>Other stations · {{ extra_station_count }}</a>
   </nav>
+  {% endif %}
+  {% if not reporting_layer and not has_indus_ref %}
+  <details class="notice">
+    <summary>About these 25 reference stations (no live stations linked yet)</summary>
+    <p class="meta">These 25 entries are a read-only reference list from public Indus corridor mentions — they are not database stations. They stay visible so unconfigured or silent stations are not missed and to preserve the north-to-south corridor order.</p>
+    <p class="meta">Next step: {% if request.access.manage_units %}add your real <code>DES</code>/<code>MES</code> stations in <a href="{% url 'unit-create' %}">Organization units</a>{% else %}ask an administrator to add your real <code>DES</code>/<code>MES</code> stations in Organization units{% endif %} under their parent Region. Custom codes automatically become the default view here; use the matching <code>INDUS26-*</code> code only if you want a station linked into one of these 25 slots.</p>
+  </details>
   {% endif %}
   <div class="station-map-tools" hidden>
     <label>Marker measure <select id="map-measure"><option value="cases">Reported cases</option><option value="goods">Goods estimate · PKR</option><option value="vehicles">Vehicle estimate · PKR</option></select></label>

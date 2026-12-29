@@ -498,20 +498,33 @@ def dashboard(request):
         raise PermissionDenied
     if not control and not request.access.command_view:
         raise PermissionDenied
-    reporting = request.GET.get("map_layer") == "reporting"
     references = {
         f"{ref['source_id']}-{ref['table_row']}-{ref['entry']}".upper(): ref
         for ref in corridor_references()
     }
-    extra_station_count = (
-        Unit.objects.filter(kind__in=STATIONS, active=True).exclude(code__in=references).count()
+    active_stations = Unit.objects.filter(kind__in=STATIONS, active=True)
+    has_indus_ref = active_stations.filter(code__in=references).exists()
+    extra_station_count = active_stations.exclude(code__in=references).count()
+    has_custom_stations = (
+        active_stations.exclude(code__in=references).exclude(code__startswith="SIM-").exists()
     )
+    requested_layer = request.GET.get("map_layer")
+    if requested_layer == "reporting":
+        reporting = True
+    elif requested_layer == "corridor":
+        reporting = False
+    else:
+        reporting = has_custom_stations and not has_indus_ref
     form = Filters(request.GET, station_codes=None if reporting else references.keys())
     context = {
         "form": form,
         "title": "Control Room" if control else "Collector dashboard",
         "view": "control" if control else "collector",
         "extra_station_count": extra_station_count,
+        "reporting_layer": reporting,
+        "requested_layer": requested_layer or "",
+        "active_station_count": active_stations.count(),
+        "has_indus_ref": has_indus_ref,
     }
     if not form.is_valid():
         return render(request, "command.html", context, status=400)
@@ -539,6 +552,10 @@ def dashboard(request):
         )
     )
     data["reporting_layer"] = reporting
+    data["requested_layer"] = requested_layer or ""
+    data["active_station_count"] = active_stations.count()
+    data["extra_station_count"] = extra_station_count
+    data["has_indus_ref"] = has_indus_ref
     scoped_units = {station.code: station for station in data["stations"]}
     duties = defaultdict(list)
     for duty in data["rows"]:
@@ -547,7 +564,15 @@ def dashboard(request):
     for key, ref in references.items():
         data["corridor"].append(dict(ref, code=key, station=scoped_units.get(key)))
     data["statement_columns"] = STATEMENT_COLUMNS
-    data["statement"] = station_statement(data["corridor"], duties)
+    statement_rows = (
+        [
+            {"code": site.code, "display_name": site.name, "station": site}
+            for site in data["stations"]
+        ]
+        if reporting
+        else data["corridor"]
+    )
+    data["statement"] = station_statement(statement_rows, duties)
     export = request.GET.get("export")
     if export == "statement-csv":
         response = HttpResponse(content_type="text/csv; charset=utf-8")

@@ -10,10 +10,11 @@
   <div><h1>{% if view == "control" %}Control Room{% else %}Collector dashboard{% endif %}</h1><p class="meta">Indus Collectorate · Operations and shift returns · PKT</p></div>
   {% if request.access.control_view or request.access.command_view %}<div class="links"><a href="{% if reporting_layer %}{% querystring export='csv' focus=None page=None %}{% else %}{% querystring export='statement-csv' focus=None page=None %}{% endif %}">Spreadsheet CSV</a><a class="primary" href="{% if reporting_layer %}{% querystring export='pdf' focus=None page=None %}{% else %}{% querystring export='statement-pdf' focus=None page=None %}{% endif %}">Download PDF</a></div>{% endif %}
 </div>
-{% if view != "control" %}{% if extra_station_count or reporting_layer %}<nav class="reference-tabs" aria-label="Report coverage"><a href="{% querystring map_layer=None station=None %}" {% if not reporting_layer %}aria-current="page"{% endif %}>Indus stations · 25</a><a href="{% querystring map_layer='reporting' station=None %}" {% if reporting_layer %}aria-current="page"{% endif %}>Other stations · {{ extra_station_count }}</a></nav>{% endif %}{% endif %}
+{% if view != "control" %}{% if extra_station_count or reporting_layer %}<nav class="reference-tabs" aria-label="Report coverage"><a href="{% querystring map_layer='corridor' station=None %}" {% if not reporting_layer %}aria-current="page"{% endif %}>Indus stations · 25</a><a href="{% querystring map_layer='reporting' station=None %}" {% if reporting_layer %}aria-current="page"{% endif %}>Other stations · {{ extra_station_count }}</a></nav>{% endif %}
+{% if not reporting_layer and not has_indus_ref %}<details class="notice"><summary>About these 25 reference stations (no live stations linked yet)</summary><p class="meta">These 25 entries are a read-only reference list from public Indus corridor mentions — they are not database stations. They stay visible so unconfigured or silent stations are not missed and to preserve the north-to-south corridor order.</p><p class="meta">Next step: {% if request.access.manage_units %}add your real <code>DES</code>/<code>MES</code> stations in <a href="{% url 'unit-create' %}">Organization units</a>{% else %}ask an administrator to add your real <code>DES</code>/<code>MES</code> stations in Organization units{% endif %} under their parent Region. Custom codes automatically become the default view here; use the matching <code>INDUS26-*</code> code only if you want a station linked into one of these 25 slots.</p></details>{% endif %}{% endif %}
 <section class="panel scope">
   <form method="get" class="command-filters">
-    {% if view == "control" %}<input type="hidden" name="view" value="control">{% endif %}{% if reporting_layer %}<input type="hidden" name="map_layer" value="reporting">{% endif %}
+    {% if view == "control" %}<input type="hidden" name="view" value="control">{% endif %}{% if requested_layer %}<input type="hidden" name="map_layer" value="{{ requested_layer }}">{% elif reporting_layer %}<input type="hidden" name="map_layer" value="reporting">{% endif %}
     {% include "fields.html" %}
     <div class="links"><button class="primary">Apply filters</button><a href="{% url 'command' %}{% if view == 'control' %}?view=control{% endif %}">Reset</a></div>
   </form>
@@ -24,7 +25,7 @@
 <p class="meta">{{ caption }}</p>
 {% if view == "control" %}{% include "station_map.html" %}{% endif %}
 <section class="panel" id="hq-statement"><h2>Headquarters shift statement · {{ statement|length }} stations</h2>
-<p class="meta">Choose the duty dates and shift above. Every Indus station is listed. A dash denotes unavailable particulars; confirmed zero requires a filed zero return.</p>
+<p class="meta">Choose the duty dates and shift above. {% if reporting_layer %}Every active station in this selection is listed.{% else %}Every Indus station is listed.{% endif %} A dash denotes unavailable particulars; confirmed zero requires a filed zero return.</p>
 <div class="links"><a href="{% querystring export='statement-pdf' %}">Statement PDF</a><a href="{% querystring export='statement-csv' %}">Statement CSV</a></div>
 <details {% if view != "control" %}open{% endif %}><summary>View shift statement</summary><div class="matrix" tabindex="0" role="region" aria-label="Scrollable headquarters statement">{% include "shift_statement_table.html" %}</div></details></section>
 <section class="command-metrics" aria-label="Intake totals">
