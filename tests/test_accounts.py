@@ -61,7 +61,7 @@ def test_issue_change_and_reset(admin, client, django_user_model):
     assert admin.post("/accounts/new/", data).context["form"].errors["username"]
     assert client.login(username=user.username, password=TEMP)
     for path in ["/", "/profile/", "/admin/", "/accounts/"]:
-        assert client.get(path).url == "/password/"
+        assert client.get(path).url.startswith("/password/")
     assert b"temporary password" in client.get("/password/").content
 
     def change(old, new):
@@ -229,3 +229,56 @@ def test_delete_role_guards_and_audit(admin, client, officer):
     assert admin.post(url, follow=True).status_code == 200
     assert not Role.objects.filter(pk=role.pk).exists()
     assert Event.objects.filter(action="Role deleted", target=f"Role {role.pk}").exists()
+
+
+def test_next_redirect_preserved_for_qr_and_expired_session(client, officer, settings, monkeypatch):
+    state, _ = AccessState.objects.get_or_create(user=officer)
+    state.temporary = True
+    state.save(update_fields=["temporary"])
+
+    scanned = "/custody/packages/PK-000001/?scan=1"
+    login_redirect = client.get(scanned)
+    assert login_redirect.status_code == 302
+    assert login_redirect.url == "/login/?next=/custody/packages/PK-000001/%3Fscan%3D1"
+
+    signed_in = client.post(
+        "/login/", {"username": officer.username, "password": TEMP, "next": scanned}
+    )
+    assert signed_in.url == scanned
+
+    pw_redirect = client.get(scanned)
+    assert pw_redirect.url == "/password/?next=%2Fcustody%2Fpackages%2FPK-000001%2F%3Fscan%3D1"
+
+    assert f'value="{scanned}"' in client.get(pw_redirect.url).content.decode()
+    changed = client.post(
+        "/password/",
+        {
+            "old_password": TEMP,
+            "new_password1": NEW,
+            "new_password2": NEW,
+            "next": scanned,
+        },
+    )
+    assert changed.url == scanned
+
+    state.temporary = True
+    state.save(update_fields=["temporary"])
+    unsafe = client.post(
+        "/password/",
+        {
+            "old_password": NEW,
+            "new_password1": TEMP,
+            "new_password2": TEMP,
+            "next": "https://evil.example/steal",
+        },
+    )
+    assert unsafe.url == "/profile/"
+
+    settings.IDLE_SECONDS = 60
+    start = timezone.now()
+    later = start + timezone.timedelta(seconds=120)
+    monkeypatch.setattr(timezone, "now", lambda: start)
+    assert client.get("/").status_code == 200
+    monkeypatch.setattr(timezone, "now", lambda: later)
+    expired = client.get(scanned)
+    assert expired.url == "/login/?expired=1&next=%2Fcustody%2Fpackages%2FPK-000001%2F%3Fscan%3D1"

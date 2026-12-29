@@ -79,6 +79,9 @@ if __name__ == "__main__":
             from config.multan_support import apply_once as apply_support
 
             apply_support()
+            from config.multan_handover_demo import apply_once as apply_demo_cases
+
+            apply_demo_cases()
         else:
             initialize()
         if secret:

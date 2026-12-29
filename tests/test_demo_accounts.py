@@ -74,7 +74,7 @@ def test_single_secret_setup(credentials, client, django_user_model, monkeypatch
     initialize()
     assert users.count() == 1 + int(populated)
     assert client.login(username="admin", password=credentials[0])
-    assert client.get("/accounts/").url == "/password/"
+    assert client.get("/accounts/").url == "/password/?next=%2Faccounts%2F"
     replacement = secrets.token_urlsafe(24)
     assert (
         client.post(

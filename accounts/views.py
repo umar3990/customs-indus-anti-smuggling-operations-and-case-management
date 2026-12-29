@@ -1,4 +1,5 @@
 from functools import wraps
+from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.contrib import messages
@@ -10,6 +11,8 @@ from django.db.models import Prefetch, Value
 from django.db.models.functions import Concat
 from django.forms.models import model_to_dict
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_POST
 
@@ -47,7 +50,20 @@ def ordinary(pk, lock=False):
     return get_object_or_404(users.select_for_update() if lock else users, pk=pk)
 
 
-def editor(request, title, form, action, target=None, note=""):
+def _safe_next(request):
+    target = request.POST.get("next") or request.GET.get("next") or ""
+    if not target or not url_has_allowed_host_and_scheme(
+        url=target,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return ""
+    if urlsplit(target).path in (reverse("login"), reverse("logout"), reverse("password")):
+        return ""
+    return target
+
+
+def editor(request, title, form, action, target=None, note="", next_url=""):
     return render(
         request,
         "account_form.html",
@@ -57,6 +73,7 @@ def editor(request, title, form, action, target=None, note=""):
             "action": action,
             "target": target,
             "note": note,
+            "next": next_url,
         },
     )
 
@@ -263,6 +280,7 @@ def reset(request, pk):
 @transaction.atomic
 def password(request):
     posting = request.method == "POST"
+    next_url = _safe_next(request)
     user = request.user
     if posting:
         locked = User.objects.select_for_update().get(pk=user.pk)
@@ -276,13 +294,13 @@ def password(request):
         update_session_auth_hash(request, user)
         record(user, "Password changed", f"Account {user.pk}")
         messages.success(request, "Password changed. Other sessions have ended.")
-        return redirect("profile")
+        return redirect(next_url or "profile")
     note = (
         "Enter your temporary password as the old password. Choose a new password to continue."
         if request.temporary_password
         else "Changing your password signs you out on other devices."
     )
-    return editor(request, "Change password", form, "Change password", note=note)
+    return editor(request, "Change password", form, "Change password", note=note, next_url=next_url)
 
 
 @administrator
