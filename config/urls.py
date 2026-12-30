@@ -6,6 +6,7 @@ from django.urls import include, path
 
 from accounts import views
 from accounts.forms import PortalLoginForm
+from accounts.snapshot_views import presentation_snapshot
 from organization.dashboard import home
 
 
@@ -18,7 +19,10 @@ def health(request):
     return HttpResponse("Ready")
 
 
+admin.site.index_template = "snapshot_admin_index.html"
+
 urlpatterns = [
+    path("accounts/presentation/snapshot/", presentation_snapshot, name="presentation-snapshot"),
     path("", home, name="home"),
     path(
         "login/",

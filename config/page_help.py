@@ -1,6 +1,11 @@
 """Short, optional task guidance keyed by Django route name."""
 
 GUIDES = {
+    "presentation-snapshot": (
+        "Save the starting point for your presentation.",
+        "Before practice, download a snapshot. Before the presentation, choose that file, review its date and case count, then confirm the restore.",
+        "Use a file from this installation. Sign back in with credentials that were valid when you saved it.",
+    ),
     "presentation-setup": (
         "Prepare the local or hosted demonstration dataset.",
         "Keep this page open while stations are populated. Reopen it and continue after an interruption.",

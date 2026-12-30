@@ -10,6 +10,13 @@ from django.utils.formats import date_format
 register = template.Library()
 
 
+@register.simple_tag(takes_context=True)
+def presentation_snapshots_allowed(context):
+    from .snapshots import enabled
+
+    return context["request"].user.is_superuser and enabled()
+
+
 @register.filter
 def portal_date(value):
     if isinstance(value, datetime):

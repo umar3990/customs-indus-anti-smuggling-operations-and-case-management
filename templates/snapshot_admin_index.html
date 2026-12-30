@@ -1,0 +1,4 @@
+{% extends "admin/index.html" %}
+{% block content %}{% presentation_snapshots_allowed as snapshots_allowed %}{% if snapshots_allowed %}
+<p><a href="{% url 'presentation-snapshot' %}">Presentation snapshot</a></p>
+{% endif %}{{ block.super }}{% endblock %}

@@ -263,3 +263,7 @@ Owner requested a temporary 10-character password minimum and a one-day session.
 ### I31–I44 · Case corrections and warehouse receipt wording
 
 Owner requested existing Customs and project terminology. The tracker uses the custody screen’s “Dispatch and warehouse receipt” heading. The regional correction process retains the original attachment and displays an approved note. See [scope, source and delegation gap](verification-outcomes.md#case-tracker-and-attachment-corrections). Local verification passed 115 backend tests and eight Chromium layout checks on the tracker and correction form at 360 and 1366 pixels in light and dark modes. The local portal passed readiness after `./start`. Owner acceptance remains open.
+
+### I74a · Presentation snapshot
+
+Owner requested a reusable starting point for the handover rehearsal. [Requirements and operator walkthrough](presentation-snapshot.md). The repository regression suite passed 118 backend tests, including two restores of the same saved file and rollback after a simulated late failure. Chromium completed download, file review, cancel, restore confirmation and sign-out at 360 and 1366 pixels in both themes. Verification used disposable PostgreSQL databases. Same-installation export and restore require the existing database schema and installation secret. Hosted verification and owner acceptance remain pending.

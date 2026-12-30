@@ -37,3 +37,6 @@ playwright-report/
 # Render demo key and initial passwords
 APP_MASTER_KEY*
 *-logins.txt
+
+# Private presentation database exports
+*.snapshot

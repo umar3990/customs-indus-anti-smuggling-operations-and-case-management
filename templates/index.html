@@ -35,6 +35,7 @@
       <a href="{% url 'references' %}?filter=conflicts">{% include "glyph.html" with icon="references" %}<span>Review flagged entries<small>Check ambiguous FBR references</small></span>{% include "glyph.html" with icon="arrow" %}</a>
     {% endif %}
     {% if request.access.technical %}
+      {% presentation_snapshots_allowed as snapshots_allowed %}{% if snapshots_allowed %}<a href="{% url 'presentation-snapshot' %}">{% include "glyph.html" with icon="activity" %}<span>Presentation snapshot<small>Save or restore the rehearsal database</small></span>{% include "glyph.html" with icon="arrow" %}</a>{% endif %}
       <a href="{% url 'create' %}">{% include "glyph.html" with icon="directory" %}<span>Issue a login<small>Create an individual account</small></span>{% include "glyph.html" with icon="arrow" %}</a>
     {% endif %}
     {% if request.access.audit %}

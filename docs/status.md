@@ -1,5 +1,7 @@
 # Current status
 
+[I74a presentation snapshot](presentation-snapshot.md) adds administrator download and restore for the rehearsal database. Hosted rollout and owner walkthrough remain pending.
+
 [Shared portal standards](application-standards.md) S01–S03 are implemented locally for review. Consult the [component registry](component-registry.md) before extending a screen. S04–S06 started with intake. [I15–I20](increment-reviews.md#i15-i20-r01) implemented locally, awaiting owner review. [I21–I30](increment-reviews.md#i21-i30-r01) implemented for local review. I31–I37 are implemented locally for review with documented delegation and form gaps. See [verification and controlled outcomes](verification-outcomes.md).
 
 I01 confirmed. [I02 confirmed](increment-reviews.md#i02-confirmation). [I03–I05](increment-reviews.md#i03-i05-r01) approved for demo deployment, pending functional confirmation. [I05a](I05a.md) ready for review locally. [I06–I11](increment-reviews.md#i06-i11-r01) ready for review locally. [I12–I14](increment-reviews.md#i12-i14-r01) ready for local review. I00 remains open. [On-commit deployment](increment-reviews.md#fast-deployment) is approved for the demo. [Local verification](increment-reviews.md#render-automation-verification) passed. See [one-time administrator setup](render-setup.md#first-demo-login). Hosted sign-in remains pending.

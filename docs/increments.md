@@ -1,5 +1,7 @@
 # Incremental development tracker
 
+**I74a** · [Presentation snapshot](presentation-snapshot.md) is a rehearsal aid under I74. Local review pending.
+
 **I01 and I02 confirmed. I03–I05 ready for review.** See [master plan v2](master-development-plan.md). I06–I11 and I12–I14 ready for review. I15–I20 authorized together and awaiting review. I21–I30 authorized together for intake and evidence. I31–I37 are implemented locally for review. See [verification and controlled outcomes](verification-outcomes.md). The existing generic starter is the prerequisite. IDs are stable. Never renumber them when work changes.
 
 **I05a** · [Demo data provisioning](I05a.md) is a child of I05, ready for review. No change to parent counts.

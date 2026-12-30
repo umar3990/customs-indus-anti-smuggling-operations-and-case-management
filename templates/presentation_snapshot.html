@@ -1,0 +1,22 @@
+{% extends "workspace.html" %}{% load static %}
+{% block title %}Presentation snapshot · Customs Indus{% endblock %}
+{% block workspace %}
+<section class="panel mb-4"><h1>Presentation snapshot</h1>
+<p>Save the current {{ environment }} database before practising your handover. Keep the downloaded file in a private location.</p>
+<form method="post" data-download>{% csrf_token %}<button class="primary" name="action" value="download">Download snapshot</button></form>
+</section>
+<section class="panel"><h2>Restore a snapshot</h2>
+<p class="notice warn">Restoring replaces this installation’s cases, attachments, accounts and activity history with the saved records. Changes made after the snapshot will be lost. Everyone will be signed out.</p>
+<form method="post" enctype="multipart/form-data" id="snapshot-form">{% csrf_token %}
+{% include "fields.html" %}
+<p><button type="submit" name="action" value="review">Review snapshot</button></p>
+<p id="snapshot-error" role="alert"></p>
+<div id="snapshot-review" {% if not review %}hidden{% endif %}>
+<h3>Confirm restore</h3>
+<p>Saved <strong id="snapshot-date">{{ review.saved }}</strong> · <span id="snapshot-count">{{ review.cases }}</span> cases. Destination: <strong>{{ environment }}</strong>.</p>
+{% if review %}<p>Select the same file again to confirm.</p>{% endif %}
+<input type="hidden" name="token" value="{{ review.token }}">
+<button class="danger" name="action" value="restore" data-confirm="Replace the current presentation database with this snapshot and sign everyone out?">Restore this snapshot</button>
+</div></form></section>
+{% endblock %}
+{% block scripts %}{{ block.super }}<script defer src="{% static 'theme/snapshot.js' %}"></script>{% endblock %}
