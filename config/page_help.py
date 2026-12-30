@@ -8,7 +8,7 @@ GUIDES = {
     ),
     "presentation-setup": (
         "Prepare the local or hosted demonstration dataset.",
-        "Keep this page open while stations are populated. Reopen it and continue after an interruption.",
+        "Keep this page open while stations are populated. Reopen it and continue after an interruption. Open Presentation snapshot to save the prepared database or restore it before rehearsal.",
         "The generator preserves existing records and passwords. Use Account management to issue an individual temporary password.",
     ),
     "case-packaging": (

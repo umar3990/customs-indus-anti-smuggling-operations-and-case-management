@@ -29,6 +29,8 @@ def test_presentation_round_trip(client, django_user_model, settings):
     client.force_login(admin)
     assert url.encode() in client.get("/").content
     assert url.encode() in client.get("/admin/").content
+    assert url.encode() in client.get(reverse("presentation-setup")).content
+    assert b"<dialog" not in Client().get(reverse("login")).content
     case = Case.objects.create(
         station=Unit.objects.create(code="TEST", name="Test station"),
         officer=Officer.objects.create(code="TEST", name="Example"),

@@ -267,3 +267,5 @@ Owner requested existing Customs and project terminology. The tracker uses the c
 ### I74a · Presentation snapshot
 
 Owner requested a reusable starting point for the handover rehearsal. [Requirements and operator walkthrough](presentation-snapshot.md). The repository regression suite passed 118 backend tests, including two restores of the same saved file and rollback after a simulated late failure. Chromium completed download, file review, cancel, restore confirmation and sign-out at 360 and 1366 pixels in both themes. Verification used disposable PostgreSQL databases. Same-installation export and restore require the existing database schema and installation secret. Hosted verification and owner acceptance remain pending.
+
+I74a follow-up — Presentation data now links to Presentation snapshot. The login page displays restore messages separately from the workspace confirmation dialog. Chromium checked sign-in, navigation from presentation setup, and restore feedback at 360 and 1366 pixels in both themes. The refreshed local login response contains no confirmation dialog.
